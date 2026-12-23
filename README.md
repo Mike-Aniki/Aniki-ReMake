@@ -6,13 +6,13 @@
 
 <p>
   <a href="https://github.com/Mike-Aniki/Aniki-ReMake/releases/latest">
-    <img src="https://img.shields.io/github/v/release/Mike-Aniki/Aniki-ReMake?style=for-the-badge&label=Latest%20Release&color=blue" alt="Latest release">
+    <img src="https://img.shields.io/github/v/release/Mike-Aniki/Aniki-ReMake?style=for-the-badge&label=Latest%20Release&labelColor=252422&color=C9A96A" alt="Latest release">
   </a>
   <a href="https://github.com/Mike-Aniki/Aniki-ReMake/releases/latest">
-    <img src="https://img.shields.io/github/downloads/Mike-Aniki/Aniki-ReMake/latest/total?style=for-the-badge&label=Latest%20Release%20Downloads&color=blue" alt="Latest release downloads">
+    <img src="https://img.shields.io/github/downloads/Mike-Aniki/Aniki-ReMake/latest/total?style=for-the-badge&label=Latest%20Release%20Downloads&labelColor=252422&color=C9A96A" alt="Latest release downloads">
   </a>
   <a href="https://github.com/Mike-Aniki/Aniki-ReMake/stargazers">
-    <img src="https://img.shields.io/github/stars/Mike-Aniki/Aniki-ReMake?style=for-the-badge&label=Stars&color=blue" alt="GitHub stars">
+    <img src="https://img.shields.io/github/stars/Mike-Aniki/Aniki-ReMake?style=for-the-badge&label=Stars&labelColor=252422&color=C9A96A" alt="GitHub stars">
   </a>
 </p>
 
@@ -44,16 +44,46 @@
 
 ---
 
+<h2 align="center">What's New in v4</h2>
+
+Version 4 is a complete redesign of Aniki ReMake.
+
+- **A new look**: anthracite and gold by default, with every color open to customization.
+- **One top bar for everything**: Home, My games, Library, Apps, Social, Store and Settings.
+- **New game pages**: overview, information, My Journey, news, DLC and similar games.
+- **Apps**: Media Center, Explore, YouTube, web browser, music, captures, files, notes and your own applications.
+- **Social**: your Steam and Discord friends, messages and voice channels.
+- **Lock screen, in-game overlay and capture gallery**, all made for the controller.
+- **Community packs**: change the visuals, colors, sounds and login video in a few steps.
+
+<div align="center">
+
+### **[See everything new in v4](https://mike-aniki.github.io/Aniki-ReMake/guide/Whats-New-in-v4.html)**
+
+</div>
+
+---
+
 <h2 align="center">Screenshots</h2>
 
 <p align="center">
-  <img src="https://github.com/Mike-Aniki/Aniki-ReMake/blob/main/Images/MainViewSquare.png?raw=true" alt="Aniki ReMake main library view" width="40%">
-  <img src="https://github.com/Mike-Aniki/Aniki-ReMake/blob/main/Images/DetailsViewMiniTrailer.png?raw=true" alt="Aniki ReMake game details view" width="40%">
+  <img src="https://github.com/Mike-Aniki/Aniki-ReMake/blob/main/docs/guide/images/home.jpg?raw=true" alt="The Home page" width="48%">
+  <img src="https://github.com/Mike-Aniki/Aniki-ReMake/blob/main/docs/guide/images/my-games.jpg?raw=true" alt="The My games page" width="48%">
 </p>
 
 <p align="center">
-  <img src="https://github.com/Mike-Aniki/Aniki-ReMake/blob/main/Images/ViewVertical2.png?raw=true" alt="Aniki ReMake vertical library view" width="40%">
-  <img src="https://github.com/Mike-Aniki/Aniki-ReMake/blob/main/Images/ViewSuccess.png?raw=true" alt="Aniki ReMake achievements view" width="40%">
+  <img src="https://github.com/Mike-Aniki/Aniki-ReMake/blob/main/docs/guide/images/game-details.jpg?raw=true" alt="The page of a game" width="48%">
+  <img src="https://github.com/Mike-Aniki/Aniki-ReMake/blob/main/docs/guide/images/my-journey.jpg?raw=true" alt="My Journey, the history of a game" width="48%">
+</p>
+
+<p align="center">
+  <img src="https://github.com/Mike-Aniki/Aniki-ReMake/blob/main/docs/guide/images/library.jpg?raw=true" alt="The Library page" width="48%">
+  <img src="https://github.com/Mike-Aniki/Aniki-ReMake/blob/main/docs/guide/images/store.jpg?raw=true" alt="The Steam Store page" width="48%">
+</p>
+
+<p align="center">
+  <img src="https://github.com/Mike-Aniki/Aniki-ReMake/blob/main/docs/guide/images/apps.jpg?raw=true" alt="The Apps page" width="48%">
+  <img src="https://github.com/Mike-Aniki/Aniki-ReMake/blob/main/docs/guide/images/explore.jpg?raw=true" alt="The Explore page" width="48%">
 </p>
 
 ---
@@ -100,7 +130,7 @@ Aniki ReMake goes beyond changing the appearance of the game library. The goal i
 
 Aniki ReMake is built first and foremost for **Fullscreen navigation**.
 
-Browse your library, open Game Details, switch views, use Quick Access, access additional features, and navigate secondary screens without constantly reaching for a keyboard or mouse.
+Browse your library, open a game page, change settings, chat with friends, and watch or listen to something without constantly reaching for a keyboard or mouse.
 
 Controller-oriented tools such as shortcuts, the virtual keyboard, gamepad mouse, Web Browser, and In-Game Overlay help keep you inside the Fullscreen experience.
 
@@ -114,9 +144,9 @@ Controller-oriented tools such as shortcuts, the virtual keyboard, gamepad mouse
 
 <h2 align="center">More Than a Game Library</h2>
 
-The **Welcome Hub**, **Quick Access**, **Extras**, and secondary views extend Playnite beyond the normal game list.
+The **Home**, **Apps**, **Social**, **Store** and **Explore** pages extend Playnite beyond the normal game list.
 
-Achievements, captures, Steam features, news, music, applications, Video Center, browser tools, statistics, and other supported features can all become part of the same controller-friendly environment.
+Achievements, captures, friends, news, music, movies, files, notes, a web browser, and your statistics all become part of the same controller-friendly environment.
 
 <div align="center">
 
@@ -146,7 +176,11 @@ It powers the advanced features, integrations, menus, customization, and control
 
 Aniki ReMake is designed to adapt to the experience **you** want.
 
-Keep it clean and simple or build a richer console-style environment with your own visual identity, layouts, media, animations, and additional features.
+Keep it clean and simple or build a richer console-style environment with your own colors, backgrounds, layouts, sounds, and login video.
+
+Install packs made by the community from the **Themes** app, or create and share your own with **Aniki Pack Creator**.
+
+### **[Community Packs & Pack Creator](https://mike-aniki.github.io/Aniki-ReMake/guide/Community-Packs-and-Pack-Creator.html)**
 
 ### **There is no single Aniki setup — make it yours.**
 
@@ -219,7 +253,7 @@ If you enjoy the theme and want to support its continued development, you can bu
 
 </div>
 
-As a thank you, **every Ko-fi supporter gets access to our private Discord community**, whether you make a one-time contribution.
+As a thank you, **every Ko-fi supporter gets access to our private Discord community**, even with a one-time contribution.
 
 Connect with other supporters, follow development progress, get sneak peeks of upcoming features, share ideas, and help shape the future of ANIKI ReMake.
 

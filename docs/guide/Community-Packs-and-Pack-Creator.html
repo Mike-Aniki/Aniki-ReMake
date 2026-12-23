@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><meta content="Aniki ReMake step-by-step user guide for Playnite." name="description"/><title>Community Packs &amp; Pack Creator — Aniki ReMake User Guide</title><style>
+:root{
+ --bg:#171615;--side:#1e1d1c;--panel:#252422;--border:#3d3a37;
+ --text:#f3f0ea;--muted:#a5a29b;--blue:#d9be8a;--soft:#2c2a28;--code:#121110
+}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.66}
+.shell{display:grid;grid-template-columns:315px minmax(0,1fr);min-height:100vh}
+.sidebar{position:sticky;top:0;height:100vh;overflow:auto;background:var(--side);border-right:1px solid var(--border);padding:20px 17px 40px}
+.brand{font-size:20px;font-weight:850;padding:5px 10px 17px;border-bottom:1px solid var(--border)}
+.search{width:100%;margin:12px 0;padding:10px 12px;border-radius:8px;border:1px solid var(--border);background:#171615;color:var(--text)}
+.nav-group{margin:20px 10px 7px;color:var(--muted);font-size:11px;font-weight:850;letter-spacing:.1em;text-transform:uppercase}
+.nav-link{display:block;padding:8px 10px;border-radius:8px;color:#d5d2cb;text-decoration:none;font-size:14px}
+.nav-link:hover{background:var(--soft);color:#fff}.nav-link.active{background:#c9a96a2e;color:#e6cf9f;font-weight:750}.nav-link.hidden{display:none}
+.main{min-width:0}.topbar{height:58px;border-bottom:1px solid var(--border);padding:0 34px;display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:13px;position:sticky;top:0;background:#171615f3;z-index:5}
+.content{max-width:1000px;margin:0 auto;padding:44px 48px 70px}
+h1,h2,h3,h4{line-height:1.24;scroll-margin-top:78px}
+h1{font-size:38px;margin-top:0;border-bottom:1px solid var(--border);padding-bottom:15px}
+h2{font-size:25px;margin-top:46px;border-bottom:1px solid #2c2a28;padding-bottom:8px}
+h3{font-size:19px;margin-top:30px}
+p,li{font-size:16px}li{margin:5px 0}ul,ol{padding-left:28px}
+a{color:var(--blue)}strong{color:#faf7f1}
+code{background:var(--code);border:1px solid #2c2a28;border-radius:5px;padding:2px 6px}
+blockquote{margin:22px 0;padding:14px 16px;border-left:4px solid #c9a96a;background:var(--panel);border-radius:0 8px 8px 0}
+hr{border:0;border-top:1px solid var(--border);margin:36px 0}
+
+.image-slot{margin:26px 0}
+.image-slot>a{display:block}
+.image-slot img{display:none;max-width:100%;height:auto;margin:0 auto;border:1px solid var(--border);border-radius:12px;box-shadow:0 16px 40px rgba(0,0,0,.3)}
+.image-slot.loaded img{display:block}
+.image-slot.loaded .image-placeholder{display:none}
+.image-slot.missing-hidden{display:none}
+.image-placeholder{display:none;min-height:165px;border:2px dashed #524d43;border-radius:12px;background:#22201e;align-items:center;justify-content:center;gap:18px;padding:26px;color:var(--muted)}
+.image-slot.missing-preview .image-placeholder{display:flex}
+.ph-icon{font-size:40px;color:#6a6357}
+.image-placeholder strong{display:block;color:#bcb7ad;font-size:12px;letter-spacing:.08em;margin-bottom:6px}
+.image-placeholder span{display:block;max-width:620px;margin-bottom:10px}
+.image-placeholder code{display:inline-block;color:#e6cf9f}
+
+.page-nav{max-width:1000px;margin:0 auto 60px;padding:0 48px;display:flex;gap:20px}
+.page-nav a{flex:1;border:1px solid var(--border);border-radius:10px;padding:14px 16px;text-decoration:none;background:#22201e;color:#d5d2cb}
+.page-nav .next{text-align:right}.page-nav small{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+
+
+/* Section permalinks --------------------------------------------------- */
+h1[id], h2[id], h3[id], h4[id], h5[id], h6[id]{
+  position:relative;
+}
+
+.section-anchor{
+  position:absolute;
+  right:100%;
+  top:50%;
+  transform:translateY(-50%);
+  width:30px;
+  height:30px;
+  margin-right:7px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  border:0;
+  border-radius:7px;
+  padding:0;
+  background:transparent;
+  color:var(--muted);
+  opacity:0;
+  cursor:pointer;
+  text-decoration:none;
+  transition:opacity .14s ease, color .14s ease, background .14s ease;
+}
+
+.section-anchor svg{
+  width:17px;
+  height:17px;
+  fill:currentColor;
+}
+
+h1[id]:hover > .section-anchor,
+h2[id]:hover > .section-anchor,
+h3[id]:hover > .section-anchor,
+h4[id]:hover > .section-anchor,
+h5[id]:hover > .section-anchor,
+h6[id]:hover > .section-anchor,
+.section-anchor:focus-visible{
+  opacity:1;
+}
+
+.section-anchor:hover,
+.section-anchor:focus-visible{
+  color:var(--blue);
+  background:var(--soft);
+  outline:none;
+}
+
+h1[id]:target,
+h2[id]:target,
+h3[id]:target,
+h4[id]:target,
+h5[id]:target,
+h6[id]:target{
+  border-radius:6px;
+  animation:section-target-flash 1.4s ease;
+}
+
+@keyframes section-target-flash{
+  0%,35%{background:rgba(217,190,138,.16)}
+  100%{background:transparent}
+}
+
+.section-copy-toast{
+  position:fixed;
+  left:50%;
+  bottom:24px;
+  z-index:1000;
+  transform:translate(-50%,16px);
+  padding:9px 13px;
+  border:1px solid var(--border);
+  border-radius:8px;
+  background:#252422;
+  color:var(--text);
+  box-shadow:0 10px 35px rgba(0,0,0,.4);
+  font-size:13px;
+  font-weight:650;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .16s ease, transform .16s ease;
+}
+
+.section-copy-toast.show{
+  opacity:1;
+  transform:translate(-50%,0);
+}
+
+@media (hover:none){
+  .section-anchor{opacity:.65}
+}
+
+@media(max-width:1100px){
+  .section-anchor{
+    position:static;
+    transform:none;
+    margin:0 7px 0 0;
+    vertical-align:middle;
+  }
+}
+
+
+
+/* V3.8 navigation ------------------------------------------------------ */
+:root{
+  --left-nav: 285px;
+  --right-nav: 255px;
+  --topbar-h: 58px;
+}
+
+.shell{
+  display:grid;
+  grid-template-columns:var(--left-nav) minmax(0,1fr) var(--right-nav);
+  min-height:100vh;
+}
+
+.sidebar{
+  position:sticky;
+  top:0;
+  height:100vh;
+  overflow-y:auto;
+  overflow-x:hidden;
+  background:var(--side);
+  border-right:1px solid var(--border);
+  padding:0 14px 28px;
+  z-index:20;
+  scrollbar-width:thin;
+}
+
+.sidebar-head{
+  position:sticky;
+  top:0;
+  z-index:3;
+  min-height:62px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:13px 8px 10px;
+  background:linear-gradient(to bottom,var(--side) 82%,rgba(30,29,28,0));
+}
+
+.sidebar-brand{
+  color:var(--text);
+  text-decoration:none;
+  font-size:19px;
+  font-weight:850;
+}
+
+.drawer-close{
+  display:none;
+  width:36px;
+  height:36px;
+  border:1px solid var(--border);
+  border-radius:8px;
+  background:var(--soft);
+  color:var(--text);
+  font-size:24px;
+  line-height:1;
+  cursor:pointer;
+}
+
+.guide-search-wrap{
+  position:relative;
+  z-index:4;
+  margin:0 2px 9px;
+}
+
+.search{
+  width:100%;
+  margin:0;
+  padding:10px 12px;
+}
+
+.search-results{
+  display:none;
+  margin-top:8px;
+  border:1px solid var(--border);
+  border-radius:10px;
+  background:#171615;
+  overflow:hidden;
+}
+
+.search-results.active{display:block}
+
+.search-result{
+  display:block;
+  padding:10px 11px;
+  border-bottom:1px solid #2c2a28;
+  color:var(--text);
+  text-decoration:none;
+}
+
+.search-result:last-child{border-bottom:0}
+.search-result:hover,.search-result.active{background:var(--soft)}
+.search-result-title{display:block;font-size:13px;font-weight:700;line-height:1.35}
+.search-result-page{display:block;margin-top:3px;color:var(--muted);font-size:11px;line-height:1.3}
+.search-empty{padding:12px;color:var(--muted);font-size:13px}
+
+.nav-sections{padding-bottom:20px}
+.nav-section{margin:4px 0}
+.nav-group-button{
+  width:100%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:10px 9px;
+  border:0;
+  border-radius:8px;
+  background:transparent;
+  color:var(--muted);
+  cursor:pointer;
+  font-size:11px;
+  font-weight:850;
+  letter-spacing:.09em;
+  text-transform:uppercase;
+  text-align:left;
+}
+.nav-group-button:hover{background:var(--soft);color:var(--text)}
+.nav-chevron{
+  flex:0 0 auto;
+  display:inline-block;
+  font-size:18px;
+  line-height:1;
+  transform:rotate(90deg);
+  transition:transform .16s ease;
+}
+.nav-group-button[aria-expanded="false"] .nav-chevron{transform:rotate(0deg)}
+.nav-group-links{display:block}
+.nav-group-button[aria-expanded="false"] + .nav-group-links{display:none}
+.nav-link{padding:7px 10px 7px 13px}
+.nav-link.active{
+  background:#c9a96a2e;
+  color:#e6cf9f;
+  font-weight:750;
+  box-shadow:inset 2px 0 0 #d9be8a;
+}
+
+.main{min-width:0}
+
+.topbar{
+  height:var(--topbar-h);
+  border-bottom:1px solid var(--border);
+  padding:0 28px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  position:sticky;
+  top:0;
+  background:#171615f3;
+  backdrop-filter:blur(10px);
+  z-index:12;
+}
+
+.topbar-title{
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  color:var(--muted);
+  font-size:13px;
+}
+
+.topbar-actions{display:flex;align-items:center;gap:8px}
+.topbar-action{
+  display:none;
+  align-items:center;
+  gap:7px;
+  height:36px;
+  padding:0 10px;
+  border:1px solid var(--border);
+  border-radius:8px;
+  background:var(--soft);
+  color:var(--text);
+  cursor:pointer;
+  font-size:12px;
+  font-weight:700;
+}
+.topbar-action svg{width:16px;height:16px;fill:currentColor}
+.version{color:var(--muted);font-size:12px}
+
+.content{
+  max-width:980px;
+  margin:0 auto;
+  padding:44px 48px 70px;
+}
+
+.toc-sidebar{
+  position:sticky;
+  top:0;
+  height:100vh;
+  overflow-y:auto;
+  border-left:1px solid var(--border);
+  background:var(--bg);
+  z-index:10;
+  scrollbar-width:thin;
+}
+
+.toc-inner{padding:78px 18px 40px}
+.toc-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin:0 0 12px;
+}
+.toc-title{
+  color:var(--muted);
+  font-size:11px;
+  font-weight:850;
+  letter-spacing:.09em;
+  text-transform:uppercase;
+}
+.toc-close{display:none}
+
+.toc-list{display:flex;flex-direction:column;gap:2px}
+.toc-link{
+  display:block;
+  position:relative;
+  padding:5px 8px;
+  border-radius:6px;
+  color:var(--muted);
+  text-decoration:none;
+  font-size:12px;
+  line-height:1.35;
+  transition:color .13s ease,background .13s ease;
+}
+.toc-link:hover{background:var(--soft);color:var(--text)}
+.toc-link.depth-2{padding-left:18px;font-size:11.5px}
+.toc-link.depth-3{padding-left:29px;font-size:11px}
+.toc-link.active{
+  color:#e6cf9f;
+  background:#c9a96a20;
+  font-weight:700;
+}
+.toc-link.active::before{
+  content:"";
+  position:absolute;
+  left:0;
+  top:7px;
+  bottom:7px;
+  width:2px;
+  border-radius:2px;
+  background:#d9be8a;
+}
+
+.toc-empty{color:var(--muted);font-size:12px}
+.nav-backdrop{
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:40;
+  background:rgba(0,0,0,.58);
+  backdrop-filter:blur(2px);
+}
+body.drawer-open{overflow:hidden}
+body.drawer-open .nav-backdrop{display:block}
+
+@media(max-width:1250px){
+  .shell{grid-template-columns:270px minmax(0,1fr)}
+  .toc-sidebar{
+    position:fixed;
+    top:0;
+    right:0;
+    width:min(340px,88vw);
+    transform:translateX(105%);
+    transition:transform .2s ease;
+    z-index:50;
+    border-left:1px solid var(--border);
+    box-shadow:-18px 0 50px rgba(0,0,0,.35);
+    background:var(--side);
+  }
+  .toc-sidebar.open{transform:translateX(0)}
+  .toc-inner{padding:18px 16px 40px}
+  .toc-head{
+    min-height:42px;
+    position:sticky;
+    top:0;
+    z-index:2;
+    background:var(--side);
+  }
+  .toc-close{display:block}
+  #tocMenuBtn{display:inline-flex}
+}
+
+@media(max-width:900px){
+  :root{--topbar-h:56px}
+  .shell{display:block}
+  .sidebar{
+    position:fixed;
+    top:0;
+    left:0;
+    width:min(330px,90vw);
+    height:100dvh;
+    transform:translateX(-105%);
+    transition:transform .2s ease;
+    z-index:50;
+    box-shadow:18px 0 50px rgba(0,0,0,.35);
+  }
+  .sidebar.open{transform:translateX(0)}
+  .drawer-close{display:block}
+  .sidebar-head{background:var(--side)}
+  #guideMenuBtn{display:inline-flex}
+  .topbar{
+    padding:0 12px;
+    position:sticky;
+    top:0;
+  }
+  .topbar-title{display:none}
+  .content{padding:28px 20px 60px}
+  .page-nav{padding:0 20px;flex-direction:column}
+  .nav-group-button{padding-top:11px;padding-bottom:11px}
+  .nav-link{padding-top:9px;padding-bottom:9px}
+  .section-anchor{
+    position:static;
+    transform:none;
+    margin:0 7px 0 0;
+    vertical-align:middle;
+  }
+}
+
+@media(max-width:520px){
+  .topbar-action .action-label{display:none}
+  .topbar-action{width:38px;justify-content:center;padding:0}
+  .version{font-size:11px}
+}
+
+
+/* V4.0 navigation + document styling -------------------------------- */
+:root{
+  --left-nav:285px;
+  --right-nav:255px;
+  --side-collapsed:50px;
+  --left-nav-current:var(--left-nav);
+  --right-nav-current:var(--right-nav);
+}
+
+body.left-collapsed{--left-nav-current:var(--side-collapsed)}
+body.right-collapsed{--right-nav-current:var(--side-collapsed)}
+
+.shell{
+  grid-template-columns:var(--left-nav-current) minmax(0,1fr) var(--right-nav-current);
+  transition:grid-template-columns .18s ease;
+}
+
+.home-page .home-shell{
+  grid-template-columns:var(--left-nav-current) minmax(0,1fr);
+}
+
+.desktop-collapse{
+  width:31px;
+  height:31px;
+  flex:0 0 31px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  border:1px solid var(--border);
+  border-radius:8px;
+  background:#22201e;
+  color:var(--muted);
+  cursor:pointer;
+  font-size:22px;
+  line-height:1;
+  transition:color .14s ease,border-color .14s ease,background .14s ease;
+}
+.desktop-collapse:hover{
+  color:#e6cf9f;
+  border-color:#726b5d;
+  background:#272520;
+}
+
+.sidebar-head{gap:8px}
+.sidebar-brand{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.left-collapse{margin-left:auto}
+.drawer-close{margin-left:0}
+
+body.left-collapsed .sidebar{
+  padding-left:7px;
+  padding-right:7px;
+  overflow:hidden;
+}
+body.left-collapsed .sidebar-head{
+  justify-content:center;
+  padding-left:0;
+  padding-right:0;
+}
+body.left-collapsed .sidebar-brand,
+body.left-collapsed .guide-search-wrap,
+body.left-collapsed .nav-sections{
+  display:none;
+}
+body.left-collapsed .left-collapse{
+  margin:0;
+}
+
+.toc-head{gap:7px}
+.right-collapse{margin-left:auto}
+
+body.right-collapsed .toc-sidebar{overflow:hidden}
+body.right-collapsed .toc-inner{
+  padding-left:7px;
+  padding-right:7px;
+}
+body.right-collapsed .toc-head{
+  justify-content:center;
+}
+body.right-collapsed .toc-title,
+body.right-collapsed .toc-list{
+  display:none;
+}
+body.right-collapsed .right-collapse{
+  margin:0;
+}
+
+/* Slight Aniki-style identity for documentation pages. */
+.doc-page .content{
+  max-width:980px;
+  padding-top:38px;
+}
+.doc-kicker{
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  min-height:34px;
+  margin-bottom:10px;
+  padding:6px 11px;
+  border:1px solid rgba(217,190,138,.22);
+  border-radius:999px;
+  background:rgba(201,169,106,.08);
+  color:#e6cf9f;
+  font-size:10px;
+  font-weight:850;
+  letter-spacing:.11em;
+  text-transform:uppercase;
+}
+.doc-kicker img{
+  width:22px;
+  height:22px;
+  object-fit:contain;
+}
+.doc-kicker .doc-css-icon{
+  width:21px;
+  height:21px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  border:1.5px solid currentColor;
+  border-radius:50%;
+  font-size:12px;
+  font-weight:900;
+}
+.doc-page .doc-title{
+  margin:0 0 15px;
+  padding:27px 30px;
+  border:1px solid var(--border);
+  border-radius:17px;
+  background:
+    radial-gradient(circle at 90% 0%,rgba(217,190,138,.13),transparent 31%),
+    linear-gradient(135deg,rgba(201,169,106,.09),rgba(255,255,255,.018));
+  box-shadow:0 20px 55px rgba(0,0,0,.18);
+  font-size:clamp(34px,4vw,46px);
+  letter-spacing:-.045em;
+}
+.doc-page .doc-lead{
+  color:#c8c6c1;
+  font-size:17px;
+  line-height:1.62;
+}
+.doc-page .content > h1:not(.doc-title),
+.doc-page .content > h2{
+  border-bottom:0;
+  padding-bottom:10px;
+  position:relative;
+}
+.doc-page .content > h1:not(.doc-title)::after,
+.doc-page .content > h2::after{
+  content:"";
+  position:absolute;
+  left:0;
+  bottom:0;
+  width:54px;
+  height:2px;
+  border-radius:2px;
+  background:linear-gradient(90deg,#d9be8a,rgba(217,190,138,.12));
+}
+.doc-page blockquote{
+  border:1px solid rgba(217,190,138,.16);
+  border-left:4px solid #d9be8a;
+  background:linear-gradient(135deg,rgba(201,169,106,.08),rgba(255,255,255,.015));
+}
+.doc-page .image-slot.loaded img{
+  box-shadow:0 22px 60px rgba(0,0,0,.28);
+}
+
+/* Search result polish. */
+.search-results{
+  max-height:min(66vh,520px);
+  overflow:auto;
+  box-shadow:0 18px 48px rgba(0,0,0,.38);
+}
+.search-result-title mark{
+  background:transparent;
+  color:#e6cf9f;
+}
+
+/* Home image override assets. */
+.home-logo,
+.home-hero-media img,
+.feature-card .feature-image img{
+  image-rendering:auto;
+}
+
+@media(max-width:1250px){
+  /* Right side becomes a drawer; desktop collapse is no longer relevant. */
+  body.right-collapsed{--right-nav-current:var(--right-nav)}
+  .right-collapse{display:none}
+  body.right-collapsed .toc-title,
+  body.right-collapsed .toc-list{display:block}
+  body.right-collapsed .toc-inner{padding:18px 16px 40px}
+  body.right-collapsed .toc-head{justify-content:space-between}
+}
+
+@media(max-width:900px){
+  /* Left side becomes a drawer; never hide its content because of a saved desktop state. */
+  body.left-collapsed{--left-nav-current:var(--left-nav)}
+  .left-collapse{display:none}
+  body.left-collapsed .sidebar{
+    padding:0 14px 28px;
+    overflow-y:auto;
+    overflow-x:hidden;
+  }
+  body.left-collapsed .sidebar-head{
+    justify-content:space-between;
+    padding:13px 8px 10px;
+  }
+  body.left-collapsed .sidebar-brand,
+  body.left-collapsed .guide-search-wrap,
+  body.left-collapsed .nav-sections{
+    display:block;
+  }
+  .doc-page .content{padding-top:26px}
+  .doc-page .doc-title{padding:22px 20px;font-size:34px}
+}
+
+
+/* V4.1 standalone Home + collapsed-by-default navigation ------------- */
+.nav-home-link{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin:8px 2px 13px;
+  padding:10px 11px;
+  border:1px solid transparent;
+  border-radius:9px;
+  color:#d5d2cb;
+  text-decoration:none;
+  font-size:14px;
+  font-weight:700;
+}
+.nav-home-link:hover{
+  background:var(--soft);
+  color:#fff;
+}
+.nav-home-link.active{
+  background:#c9a96a2e;
+  border-color:rgba(217,190,138,.20);
+  color:#e6cf9f;
+  box-shadow:inset 2px 0 0 #d9be8a;
+}
+.nav-home-icon{
+  width:20px;
+  height:20px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  color:inherit;
+  font-size:17px;
+  line-height:1;
+}
+body.left-collapsed .nav-home-link{
+  display:none;
+}
+@media(max-width:900px){
+  body.left-collapsed .nav-home-link{
+    display:flex;
+  }
+}
+
+/* V4.2 standalone Home separation ------------------------------------ */
+.nav-home-block{
+  margin:8px 2px 0;
+}
+.nav-home-link{
+  margin:0;
+}
+.nav-home-divider{
+  height:1px;
+  margin:14px 4px 13px;
+  background:linear-gradient(90deg,transparent,var(--border) 14%,var(--border) 86%,transparent);
+}
+body.left-collapsed .nav-home-block,
+body.left-collapsed .nav-home-divider{
+  display:none;
+}
+@media(max-width:900px){
+  body.left-collapsed .nav-home-block{display:block}
+  body.left-collapsed .nav-home-divider{display:block}
+}
+
+.shot{margin:26px 0}.shot a{display:block;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--code)}
+.shot img{display:block;width:100%;height:auto}.shot a:hover{border-color:#766850}.shot figcaption{margin-top:8px;text-align:center;color:var(--muted);font-size:13px}
+.table-wrap{overflow-x:auto;margin:20px 0;border:1px solid var(--border);border-radius:10px}
+.table-wrap table{width:100%;border-collapse:collapse;margin:0}
+.table-wrap th,.table-wrap td{padding:11px 15px;text-align:left;border:0;border-bottom:1px solid var(--border);font-size:15px;vertical-align:top}
+.table-wrap th{background:var(--panel);color:var(--blue);font-size:12px;letter-spacing:.05em;text-transform:uppercase}
+.table-wrap tr:last-child td{border-bottom:0}
+.content pre{overflow-x:auto;background:var(--code);border:1px solid var(--border);border-radius:10px;padding:14px 16px}.content pre code{background:none;border:0;padding:0}
+.home-btn.primary,.beginner-steps li>span{color:#171514!important}
+::selection{background:#c9a96a;color:#171514}
+@media(max-width:1250px){.shell{grid-template-columns:var(--left-nav-current) minmax(0,1fr)}}
+@media(max-width:1100px){.section-anchor{position:absolute;right:0;top:50%;transform:translateY(-50%);margin:0;background:var(--soft)}}
+@media(max-width:1100px) and (hover:none){.section-anchor{display:none}}
+</style></head><body class="doc-page"><div class="shell"><aside aria-label="Guide navigation" class="sidebar" id="guideSidebar"><div class="sidebar-head"><a class="sidebar-brand" href="index.html">Aniki ReMake Guide</a><button aria-label="Collapse guide navigation" class="desktop-collapse left-collapse" id="leftCollapseBtn" title="Collapse guide navigation" type="button">‹</button><button aria-label="Close guide navigation" class="drawer-close" id="guideCloseBtn" type="button">×</button></div><div class="guide-search-wrap"><input aria-label="Search guide" autocomplete="off" class="search" id="navSearch" placeholder="Search pages and sections..." spellcheck="false"/><div aria-label="Search results" class="search-results" id="searchResults" role="listbox"></div></div><div class="nav-home-block"><a class="nav-home-link" data-title="home" href="index.html"><span aria-hidden="true" class="nav-home-icon">⌂</span><span>Home</span></a></div><div aria-hidden="true" class="nav-home-divider"></div><nav class="nav-sections" id="navSections"><section class="nav-section" data-group-index="0"><button aria-expanded="false" class="nav-group-button" type="button"><span>Start Here</span><span aria-hidden="true" class="nav-chevron">›</span></button><div class="nav-group-links"><a class="nav-link" data-title="new to playnite?" href="New-to-Playnite.html">New to Playnite?</a><a class="nav-link" data-title="install aniki remake" href="Install-Aniki-ReMake.html">Install Aniki ReMake</a><a class="nav-link" data-title="first setup assistant" href="First-Setup-Assistant.html">First Setup Assistant</a><a class="nav-link" data-title="what&#x27;s new in v4" href="Whats-New-in-v4.html">What's New in v4</a><a class="nav-link" data-title="controller &amp; navigation" href="Controller-and-Navigation.html">Controller &amp; Navigation</a></div></section><section class="nav-section" data-group-index="1"><button aria-expanded="false" class="nav-group-button" type="button"><span>Set Up Your Library</span><span aria-hidden="true" class="nav-chevron">›</span></button><div class="nav-group-links"><a class="nav-link" data-title="artwork &amp; metadata" href="Artwork-and-Metadata.html">Artwork &amp; Metadata</a><a class="nav-link" data-title="logos &amp; trailers" href="Logos-and-Trailers.html">Logos &amp; Trailers</a><a class="nav-link" data-title="screenshots &amp; capture gallery" href="Screenshots-and-Capture-Gallery.html">Screenshots &amp; Capture Gallery</a></div></section><section class="nav-section" data-group-index="2"><button aria-expanded="false" class="nav-group-button" type="button"><span>Customize Aniki</span><span aria-hidden="true" class="nav-chevron">›</span></button><div class="nav-group-links"><a class="nav-link" data-title="settings &amp; customization" href="Theme-Customization.html">Settings &amp; Customization</a><a class="nav-link" data-title="my games, library &amp; game details" href="Library-and-Game-Details.html">My Games, Library &amp; Game Details</a><a class="nav-link" data-title="backgrounds &amp; visual packs" href="Backgrounds-and-Visual-Packs.html">Backgrounds &amp; Visual Packs</a><a class="nav-link" data-title="covers, banners &amp; custom assets" href="Covers-Banners-and-Custom-Assets.html">Covers, Banners &amp; Custom Assets</a><a class="nav-link" data-title="community packs &amp; pack creator" href="Community-Packs-and-Pack-Creator.html">Community Packs &amp; Pack Creator</a><a class="nav-link" data-title="dynamic colors &amp; statistics" href="Dynamic-Colors-News-and-Statistics.html">Dynamic Colors &amp; Statistics</a><a class="nav-link" data-title="profiles &amp; startup" href="Profile-and-Startup.html">Profiles &amp; Startup</a></div></section><section class="nav-section" data-group-index="3"><button aria-expanded="false" class="nav-group-button" type="button"><span>Aniki Features</span><span aria-hidden="true" class="nav-chevron">›</span></button><div class="nav-group-links"><a class="nav-link" data-title="home, quick access &amp; notifications" href="Hub-Quick-Access-and-Extra.html">Home, Quick Access &amp; Notifications</a><a class="nav-link" data-title="apps, files &amp; notes" href="Apps-Files-and-Notes.html">Apps, Files &amp; Notes</a><a class="nav-link" data-title="explore &amp; news" href="Explore-and-News.html">Explore &amp; News</a><a class="nav-link" data-title="social &amp; discord" href="Social-and-Discord.html">Social &amp; Discord</a><a class="nav-link" data-title="lock screen" href="Lock-Screen.html">Lock Screen</a><a class="nav-link" data-title="aniki screensaver" href="Aniki-ScreenSaver.html">Aniki ScreenSaver</a><a class="nav-link" data-title="splash screens" href="Splash-Screens.html">Splash Screens</a><a class="nav-link" data-title="in-game overlay" href="In-Game-Overlay.html">In-Game Overlay</a><a class="nav-link" data-title="keyboard, mouse &amp; web browser" href="Keyboard-Mouse-and-Web-Browser.html">Keyboard, Mouse &amp; Web Browser</a><a class="nav-link" data-title="aniki media center" href="Aniki-Video-Center.html">Aniki Media Center</a></div></section><section class="nav-section" data-group-index="4"><button aria-expanded="false" class="nav-group-button" type="button"><span>Add-ons &amp; Integrations</span><span aria-hidden="true" class="nav-chevron">›</span></button><div class="nav-group-links"><a class="nav-link" data-title="steam" href="Steam.html">Steam</a><a class="nav-link" data-title="achievements &amp; music" href="Achievements-and-Music.html">Achievements &amp; Music</a><a class="nav-link" data-title="other integrations" href="Other-Integrations-and-Software-Tools.html">Other Integrations</a></div></section><section class="nav-section" data-group-index="5"><button aria-expanded="false" class="nav-group-button" type="button"><span>Help</span><span aria-hidden="true" class="nav-chevron">›</span></button><div class="nav-group-links"><a class="nav-link" data-title="performance &amp; recommended settings" href="Performance-and-Recommended-Settings.html">Performance &amp; Recommended Settings</a><a class="nav-link" data-title="backup, reset &amp; diagnostics" href="Backup-Reset-and-Diagnostics.html">Backup, Reset &amp; Diagnostics</a><a class="nav-link" data-title="troubleshooting &amp; faq" href="Troubleshooting-and-FAQ.html">Troubleshooting &amp; FAQ</a></div></section></nav></aside><main class="main"><div class="topbar"><button aria-label="Open guide navigation" class="topbar-action" id="guideMenuBtn" type="button">
+<svg aria-hidden="true" viewbox="0 0 16 16">
+<path d="M1.75 3.5a.75.75 0 0 1 .75-.75h11a.75.75 0 0 1 0 1.5h-11a.75.75 0 0 1-.75-.75Zm0 4.5a.75.75 0 0 1 .75-.75h11a.75.75 0 0 1 0 1.5h-11A.75.75 0 0 1 1.75 8Zm0 4.5a.75.75 0 0 1 .75-.75h11a.75.75 0 0 1 0 1.5h-11a.75.75 0 0 1-.75-.75Z"></path>
+</svg>
+<span class="action-label">Guide</span></button><span class="topbar-title">Aniki ReMake Guide  /  Community Packs &amp; Pack Creator</span><div class="topbar-actions"><button aria-label="Open sections on this page" class="topbar-action" id="tocMenuBtn" type="button">
+<svg aria-hidden="true" viewbox="0 0 16 16">
+<path d="M2.5 3a1 1 0 1 1 0 2 1 1 0 0 1 0-2Zm3-.25h8a.75.75 0 0 1 0 1.5h-8a.75.75 0 0 1 0-1.5ZM2.5 7a1 1 0 1 1 0 2 1 1 0 0 1 0-2Zm3-.25h8a.75.75 0 0 1 0 1.5h-8a.75.75 0 0 1 0-1.5ZM2.5 11a1 1 0 1 1 0 2 1 1 0 0 1 0-2Zm3-.25h8a.75.75 0 0 1 0 1.5h-8a.75.75 0 0 1 0-1.5Z"></path>
+</svg>
+<span class="action-label">On this page</span></button></div></div><article class="content"><div class="doc-kicker"><span aria-hidden="true" class="doc-css-icon">!</span><span>Customize Aniki</span></div><h1 class="doc-title" id="community-packs-pack-creator">Community Packs &amp; Pack Creator</h1>
+<p class="doc-lead">Packs change the look and the sound of Aniki ReMake. You can install the ones made by the community, or create your own.</p>
+<hr/>
+<h1 id="the-types-of-packs">The types of packs</h1>
+<div class="table-wrap"><table><thead><tr><th>Pack</th><th>What it changes</th></tr></thead><tbody><tr><td><strong>Visual Pack</strong></td><td>The backgrounds and pictures of the interface</td></tr><tr><td><strong>Color Pack</strong></td><td>All the colors of the theme</td></tr><tr><td><strong>Sound Pack</strong></td><td>The interface sounds and the ambient music</td></tr><tr><td><strong>Login Pack</strong></td><td>The video of the login screen</td></tr><tr><td><strong>Complete Pack</strong></td><td>Several packs together, applied in one step</td></tr></tbody></table></div>
+<hr/>
+<h1 id="install-a-community-pack">Install a community pack</h1>
+<figure class="shot"><a href="images/theme-packs.jpg" rel="noopener noreferrer" target="_blank"><img alt="The community packs" loading="lazy" src="images/theme-packs.jpg"/></a><figcaption>The community packs</figcaption></figure>
+<ol><li>Open the <strong>Apps</strong> page.</li><li>Select <strong>Themes</strong>.</li><li>Choose a category, then a pack.</li><li>Select <strong>Install</strong>.</li><li>Select <strong>Apply</strong> to use it.</li></ol>
+<p>You can like the packs you enjoy. If a pack has a new version, you can update it from the same page.</p>
+<hr/>
+<h1 id="use-an-installed-pack">Use an installed pack</h1>
+<p>Open <strong>Settings → Appearance → Theme and packs</strong>:</p>
+<ul><li><strong>Apply a Complete Pack</strong> for a Complete Pack;</li><li><strong>Theme color style → Community</strong> for a Color Pack;</li><li><strong>Visual Pack type → Community</strong> for a Visual Pack.</li></ul>
+<p>A Sound Pack is chosen in <strong>Settings → Audio and video → Sound pack</strong>. A Login Pack is chosen in <strong>Settings → Startup → Login screen</strong>.</p>
+<hr/>
+<h1 id="import-a-pack-from-a-file">Import a pack from a file</h1>
+<ol><li>Open <strong>Aniki Helper settings → Aniki Packs</strong>.</li><li>Choose the type of pack.</li><li>Click <strong>Import</strong> and select the ZIP file.</li></ol>
+<p>You can keep up to 20 packs of each type. In the same place you can export or delete them.</p>
+<hr/>
+<h1 id="create-your-own-pack">Create your own pack</h1>
+<p>Aniki Pack Creator is a free Windows app.</p>
+<p><a href="https://github.com/Mike-Aniki/AnikiPackCreator/releases/latest" rel="noopener noreferrer" target="_blank">Download Aniki Pack Creator</a></p>
+<figure class="shot"><a href="images/pack-creator.jpg" rel="noopener noreferrer" target="_blank"><img alt="Aniki Pack Creator" loading="lazy" src="images/pack-creator.jpg"/></a><figcaption>Aniki Pack Creator</figcaption></figure>
+<ol><li>Choose a type of pack.</li><li>Add your images, sounds, colors or video.</li><li>Look at the previews.</li><li>Select <strong>Test in the theme</strong> to see the result in Aniki ReMake, without changing your settings.</li><li>Export your pack, or install it directly in Playnite.</li></ol>
+<p>It is available as an installer with automatic updates, or as a portable version.</p>
+<hr/>
+<h1 id="share-your-pack">Share your pack</h1>
+<ol><li>In Pack Creator, use <strong>Share</strong>.</li><li>Follow the steps to submit your pack.</li><li>Once approved, it appears in the community packs for everyone.</li></ol>
+<blockquote>Only share images, sounds and videos that you are allowed to share.</blockquote>
+<hr/>
+<h1 id="report-a-pack">Report a pack</h1>
+<p>If a pack contains something seriously inappropriate or stolen, open it and select <strong>Report Pack</strong>.</p>
+</article><nav class="page-nav"><a href="Covers-Banners-and-Custom-Assets.html"><small>Previous</small>← Covers, Banners &amp; Custom Assets</a><a class="next" href="Dynamic-Colors-News-and-Statistics.html"><small>Next</small>Dynamic Colors &amp; Statistics →</a></nav></main><aside aria-label="Sections on this page" class="toc-sidebar" id="tocSidebar"><div class="toc-inner"><div class="toc-head"><div class="toc-title">On this page</div><button aria-label="Collapse section navigation" class="desktop-collapse right-collapse" id="rightCollapseBtn" title="Collapse section navigation" type="button">›</button><button aria-label="Close section navigation" class="drawer-close toc-close" id="tocCloseBtn" type="button">×</button></div><nav class="toc-list" id="tocList"></nav></div></aside></div><div class="nav-backdrop" id="navBackdrop"></div><script>
+(() => {
+  'use strict';
+
+  const SEARCH_INDEX = [{"title":"New to Playnite?","page":"New to Playnite?","href":"New-to-Playnite.html","type":"page"},{"title":"What is Playnite?","page":"New to Playnite?","href":"New-to-Playnite.html#what-is-playnite","type":"section"},{"title":"Install Playnite","page":"New to Playnite?","href":"New-to-Playnite.html#install-playnite","type":"section"},{"title":"Desktop mode and Fullscreen mode","page":"New to Playnite?","href":"New-to-Playnite.html#desktop-mode-and-fullscreen-mode","type":"section"},{"title":"Desktop mode","page":"New to Playnite?","href":"New-to-Playnite.html#desktop-mode","type":"section"},{"title":"Fullscreen mode","page":"New to Playnite?","href":"New-to-Playnite.html#fullscreen-mode","type":"section"},{"title":"Switch to Fullscreen when a controller connects","page":"New to Playnite?","href":"New-to-Playnite.html#switch-to-fullscreen-when-a-controller-connects","type":"section"},{"title":"Install an add-on","page":"New to Playnite?","href":"New-to-Playnite.html#install-an-add-on","type":"section"},{"title":"Add your stores","page":"New to Playnite?","href":"New-to-Playnite.html#add-your-stores","type":"section"},{"title":"Add emulated games","page":"New to Playnite?","href":"New-to-Playnite.html#add-emulated-games","type":"section"},{"title":"1. Configure the emulator","page":"New to Playnite?","href":"New-to-Playnite.html#1-configure-the-emulator","type":"section"},{"title":"2. Import the games","page":"New to Playnite?","href":"New-to-Playnite.html#2-import-the-games","type":"section"},{"title":"More help with Playnite","page":"New to Playnite?","href":"New-to-Playnite.html#more-help-with-playnite","type":"section"},{"title":"Next step","page":"New to Playnite?","href":"New-to-Playnite.html#next-step","type":"section"},{"title":"Install Aniki ReMake","page":"Install Aniki ReMake","href":"Install-Aniki-ReMake.html","type":"page"},{"title":"1. Install the theme","page":"Install Aniki ReMake","href":"Install-Aniki-ReMake.html#1-install-the-theme","type":"section"},{"title":"2. Activate Aniki ReMake in Fullscreen","page":"Install Aniki ReMake","href":"Install-Aniki-ReMake.html#2-activate-aniki-remake-in-fullscreen","type":"section"},{"title":"3. Install or update Aniki Helper","page":"Install Aniki ReMake","href":"Install-Aniki-ReMake.html#3-install-or-update-aniki-helper","type":"section"},{"title":"If Aniki Helper is missing","page":"Install Aniki ReMake","href":"Install-Aniki-ReMake.html#if-aniki-helper-is-missing","type":"section"},{"title":"If Aniki Helper is too old","page":"Install Aniki ReMake","href":"Install-Aniki-ReMake.html#if-aniki-helper-is-too-old","type":"section"},{"title":"Install or update Aniki Helper manually","page":"Install Aniki ReMake","href":"Install-Aniki-ReMake.html#install-or-update-aniki-helper-manually","type":"section"},{"title":"Install","page":"Install Aniki ReMake","href":"Install-Aniki-ReMake.html#install","type":"section"},{"title":"Update","page":"Install Aniki ReMake","href":"Install-Aniki-ReMake.html#update","type":"section"},{"title":"4. First Setup Assistant","page":"Install Aniki ReMake","href":"Install-Aniki-ReMake.html#4-first-setup-assistant","type":"section"},{"title":"Optional add-ons","page":"Install Aniki ReMake","href":"Install-Aniki-ReMake.html#optional-add-ons","type":"section"},{"title":"Updating from version 3","page":"Install Aniki ReMake","href":"Install-Aniki-ReMake.html#updating-from-version-3","type":"section"},{"title":"First Setup Assistant","page":"First Setup Assistant","href":"First-Setup-Assistant.html","type":"page"},{"title":"Open the assistant","page":"First Setup Assistant","href":"First-Setup-Assistant.html#open-the-assistant","type":"section"},{"title":"On a new installation","page":"First Setup Assistant","href":"First-Setup-Assistant.html#on-a-new-installation","type":"section"},{"title":"Open it again later","page":"First Setup Assistant","href":"First-Setup-Assistant.html#open-it-again-later","type":"section"},{"title":"Your profile and Steam","page":"First Setup Assistant","href":"First-Setup-Assistant.html#your-profile-and-steam","type":"section"},{"title":"Startup","page":"First Setup Assistant","href":"First-Setup-Assistant.html#startup","type":"section"},{"title":"Controller","page":"First Setup Assistant","href":"First-Setup-Assistant.html#controller","type":"section"},{"title":"Look","page":"First Setup Assistant","href":"First-Setup-Assistant.html#look","type":"section"},{"title":"How should My games look?","page":"First Setup Assistant","href":"First-Setup-Assistant.html#how-should-my-games-look","type":"section"},{"title":"How much information on screen?","page":"First Setup Assistant","href":"First-Setup-Assistant.html#how-much-information-on-screen","type":"section"},{"title":"Which layout for game pages?","page":"First Setup Assistant","href":"First-Setup-Assistant.html#which-layout-for-game-pages","type":"section"},{"title":"How much animation?","page":"First Setup Assistant","href":"First-Setup-Assistant.html#how-much-animation","type":"section"},{"title":"Trailers","page":"First Setup Assistant","href":"First-Setup-Assistant.html#trailers","type":"section"},{"title":"Optional add-ons","page":"First Setup Assistant","href":"First-Setup-Assistant.html#optional-add-ons","type":"section"},{"title":"Apply your choices","page":"First Setup Assistant","href":"First-Setup-Assistant.html#apply-your-choices","type":"section"},{"title":"What's New in v4","page":"What's New in v4","href":"Whats-New-in-v4.html","type":"page"},{"title":"A new navigation","page":"What's New in v4","href":"Whats-New-in-v4.html#a-new-navigation","type":"section"},{"title":"New or redesigned","page":"What's New in v4","href":"Whats-New-in-v4.html#new-or-redesigned","type":"section"},{"title":"Where did it go?","page":"What's New in v4","href":"Whats-New-in-v4.html#where-did-it-go","type":"section"},{"title":"Controller & Navigation","page":"Controller & Navigation","href":"Controller-and-Navigation.html","type":"page"},{"title":"The buttons to remember","page":"Controller & Navigation","href":"Controller-and-Navigation.html#the-buttons-to-remember","type":"section"},{"title":"The top bar","page":"Controller & Navigation","href":"Controller-and-Navigation.html#the-top-bar","type":"section"},{"title":"Play or open a game","page":"Controller & Navigation","href":"Controller-and-Navigation.html#play-or-open-a-game","type":"section"},{"title":"Inside a game page","page":"Controller & Navigation","href":"Controller-and-Navigation.html#inside-a-game-page","type":"section"},{"title":"Search and filter","page":"Controller & Navigation","href":"Controller-and-Navigation.html#search-and-filter","type":"section"},{"title":"Quick Access","page":"Controller & Navigation","href":"Controller-and-Navigation.html#quick-access","type":"section"},{"title":"The wheel of recent apps","page":"Controller & Navigation","href":"Controller-and-Navigation.html#the-wheel-of-recent-apps","type":"section"},{"title":"Power menu","page":"Controller & Navigation","href":"Controller-and-Navigation.html#power-menu","type":"section"},{"title":"Your controllers","page":"Controller & Navigation","href":"Controller-and-Navigation.html#your-controllers","type":"section"},{"title":"Controller icons","page":"Controller & Navigation","href":"Controller-and-Navigation.html#controller-icons","type":"section"},{"title":"Keyboard","page":"Controller & Navigation","href":"Controller-and-Navigation.html#keyboard","type":"section"},{"title":"Settings for one game","page":"Controller & Navigation","href":"Controller-and-Navigation.html#settings-for-one-game","type":"section"},{"title":"Fullscreen","page":"Controller & Navigation","href":"Controller-and-Navigation.html#fullscreen","type":"section"},{"title":"Desktop","page":"Controller & Navigation","href":"Controller-and-Navigation.html#desktop","type":"section"},{"title":"Artwork & Metadata","page":"Artwork & Metadata","href":"Artwork-and-Metadata.html","type":"page"},{"title":"Where to start","page":"Artwork & Metadata","href":"Artwork-and-Metadata.html#where-to-start","type":"section"},{"title":"Backgrounds are important","page":"Artwork & Metadata","href":"Artwork-and-Metadata.html#backgrounds-are-important","type":"section"},{"title":"Choose your metadata sources","page":"Artwork & Metadata","href":"Artwork-and-Metadata.html#choose-your-metadata-sources","type":"section"},{"title":"Sources that work well with Aniki","page":"Artwork & Metadata","href":"Artwork-and-Metadata.html#sources-that-work-well-with-aniki","type":"section"},{"title":"Download metadata for your games","page":"Artwork & Metadata","href":"Artwork-and-Metadata.html#download-metadata-for-your-games","type":"section"},{"title":"Change the shape of the covers","page":"Artwork & Metadata","href":"Artwork-and-Metadata.html#change-the-shape-of-the-covers","type":"section"},{"title":"Several pictures for one game","page":"Artwork & Metadata","href":"Artwork-and-Metadata.html#several-pictures-for-one-game","type":"section"},{"title":"Feature icons","page":"Artwork & Metadata","href":"Artwork-and-Metadata.html#feature-icons","type":"section"},{"title":"A background is missing","page":"Artwork & Metadata","href":"Artwork-and-Metadata.html#a-background-is-missing","type":"section"},{"title":"Next","page":"Artwork & Metadata","href":"Artwork-and-Metadata.html#next","type":"section"},{"title":"Logos & Trailers","page":"Logos & Trailers","href":"Logos-and-Trailers.html","type":"page"},{"title":"Quick setup","page":"Logos & Trailers","href":"Logos-and-Trailers.html#quick-setup","type":"section"},{"title":"Install the add-ons","page":"Logos & Trailers","href":"Logos-and-Trailers.html#install-the-add-ons","type":"section"},{"title":"Logos","page":"Logos & Trailers","href":"Logos-and-Trailers.html#logos","type":"section"},{"title":"Download logos by hand","page":"Logos & Trailers","href":"Logos-and-Trailers.html#download-logos-by-hand","type":"section"},{"title":"Tools to download trailers","page":"Logos & Trailers","href":"Logos-and-Trailers.html#tools-to-download-trailers","type":"section"},{"title":"FFmpeg and FFprobe","page":"Logos & Trailers","href":"Logos-and-Trailers.html#ffmpeg-and-ffprobe","type":"section"},{"title":"yt-dlp","page":"Logos & Trailers","href":"Logos-and-Trailers.html#yt-dlp","type":"section"},{"title":"Deno, for YouTube","page":"Logos & Trailers","href":"Logos-and-Trailers.html#deno-for-youtube","type":"section"},{"title":"Tell Extra Metadata Loader where they are","page":"Logos & Trailers","href":"Logos-and-Trailers.html#tell-extra-metadata-loader-where-they-are","type":"section"},{"title":"Download trailers","page":"Logos & Trailers","href":"Logos-and-Trailers.html#download-trailers","type":"section"},{"title":"Downloaded or streamed?","page":"Logos & Trailers","href":"Logos-and-Trailers.html#downloaded-or-streamed","type":"section"},{"title":"Turn on trailers in the theme","page":"Logos & Trailers","href":"Logos-and-Trailers.html#turn-on-trailers-in-the-theme","type":"section"},{"title":"Watch a trailer in full screen","page":"Logos & Trailers","href":"Logos-and-Trailers.html#watch-a-trailer-in-full-screen","type":"section"},{"title":"Trailers without sound","page":"Logos & Trailers","href":"Logos-and-Trailers.html#trailers-without-sound","type":"section"},{"title":"A logo does not appear","page":"Logos & Trailers","href":"Logos-and-Trailers.html#a-logo-does-not-appear","type":"section"},{"title":"A trailer does not appear","page":"Logos & Trailers","href":"Logos-and-Trailers.html#a-trailer-does-not-appear","type":"section"},{"title":"Navigation stutters","page":"Logos & Trailers","href":"Logos-and-Trailers.html#navigation-stutters","type":"section"},{"title":"No video works at all","page":"Logos & Trailers","href":"Logos-and-Trailers.html#no-video-works-at-all","type":"section"},{"title":"Screenshots & Capture Gallery","page":"Screenshots & Capture Gallery","href":"Screenshots-and-Capture-Gallery.html","type":"page"},{"title":"Which captures are found","page":"Screenshots & Capture Gallery","href":"Screenshots-and-Capture-Gallery.html#which-captures-are-found","type":"section"},{"title":"Add your own folder","page":"Screenshots & Capture Gallery","href":"Screenshots-and-Capture-Gallery.html#add-your-own-folder","type":"section"},{"title":"Open the gallery","page":"Screenshots & Capture Gallery","href":"Screenshots-and-Capture-Gallery.html#open-the-gallery","type":"section"},{"title":"Take a capture while playing","page":"Screenshots & Capture Gallery","href":"Screenshots-and-Capture-Gallery.html#take-a-capture-while-playing","type":"section"},{"title":"Thumbnails","page":"Screenshots & Capture Gallery","href":"Screenshots-and-Capture-Gallery.html#thumbnails","type":"section"},{"title":"A capture is in the wrong game","page":"Screenshots & Capture Gallery","href":"Screenshots-and-Capture-Gallery.html#a-capture-is-in-the-wrong-game","type":"section"},{"title":"A capture is missing","page":"Screenshots & Capture Gallery","href":"Screenshots-and-Capture-Gallery.html#a-capture-is-missing","type":"section"},{"title":"Settings & Customization","page":"Settings & Customization","href":"Theme-Customization.html","type":"page"},{"title":"Open Settings","page":"Settings & Customization","href":"Theme-Customization.html#open-settings","type":"section"},{"title":"The tabs","page":"Settings & Customization","href":"Theme-Customization.html#the-tabs","type":"section"},{"title":"Where to start","page":"Settings & Customization","href":"Theme-Customization.html#where-to-start","type":"section"},{"title":"Change the theme color","page":"Settings & Customization","href":"Theme-Customization.html#change-the-theme-color","type":"section"},{"title":"Change the Visual Pack","page":"Settings & Customization","href":"Theme-Customization.html#change-the-visual-pack","type":"section"},{"title":"Change the interface style","page":"Settings & Customization","href":"Theme-Customization.html#change-the-interface-style","type":"section"},{"title":"Top bar","page":"Settings & Customization","href":"Theme-Customization.html#top-bar","type":"section"},{"title":"Quick changes","page":"Settings & Customization","href":"Theme-Customization.html#quick-changes","type":"section"},{"title":"Performance mode","page":"Settings & Customization","href":"Theme-Customization.html#performance-mode","type":"section"},{"title":"Aniki Helper settings","page":"Settings & Customization","href":"Theme-Customization.html#aniki-helper-settings","type":"section"},{"title":"My Games, Library & Game Details","page":"My Games, Library & Game Details","href":"Library-and-Game-Details.html","type":"page"},{"title":"Choose how My games looks","page":"My Games, Library & Game Details","href":"Library-and-Game-Details.html#choose-how-my-games-looks","type":"section"},{"title":"Covers","page":"My Games, Library & Game Details","href":"Library-and-Game-Details.html#covers","type":"section"},{"title":"Information around your games","page":"My Games, Library & Game Details","href":"Library-and-Game-Details.html#information-around-your-games","type":"section"},{"title":"Bottom filter bar","page":"My Games, Library & Game Details","href":"Library-and-Game-Details.html#bottom-filter-bar","type":"section"},{"title":"Readability","page":"My Games, Library & Game Details","href":"Library-and-Game-Details.html#readability","type":"section"},{"title":"The Library page","page":"My Games, Library & Game Details","href":"Library-and-Game-Details.html#the-library-page","type":"section"},{"title":"The game page","page":"My Games, Library & Game Details","href":"Library-and-Game-Details.html#the-game-page","type":"section"},{"title":"Change the layout of the game page","page":"My Games, Library & Game Details","href":"Library-and-Game-Details.html#change-the-layout-of-the-game-page","type":"section"},{"title":"Hide information on the game page","page":"My Games, Library & Game Details","href":"Library-and-Game-Details.html#hide-information-on-the-game-page","type":"section"},{"title":"HowLongToBeat","page":"My Games, Library & Game Details","href":"Library-and-Game-Details.html#howlongtobeat","type":"section"},{"title":"Current players","page":"My Games, Library & Game Details","href":"Library-and-Game-Details.html#current-players","type":"section"},{"title":"Feature icons","page":"My Games, Library & Game Details","href":"Library-and-Game-Details.html#feature-icons","type":"section"},{"title":"Backgrounds & Visual Packs","page":"Backgrounds & Visual Packs","href":"Backgrounds-and-Visual-Packs.html","type":"page"},{"title":"Use a Visual Pack","page":"Backgrounds & Visual Packs","href":"Backgrounds-and-Visual-Packs.html#use-a-visual-pack","type":"section"},{"title":"Choose what goes behind your games","page":"Backgrounds & Visual Packs","href":"Backgrounds-and-Visual-Packs.html#choose-what-goes-behind-your-games","type":"section"},{"title":"A pack in My games, the game picture on its page","page":"Backgrounds & Visual Packs","href":"Backgrounds-and-Visual-Packs.html#a-pack-in-my-games-the-game-picture-on-its-page","type":"section"},{"title":"How the pictures fit your screen","page":"Backgrounds & Visual Packs","href":"Backgrounds-and-Visual-Packs.html#how-the-pictures-fit-your-screen","type":"section"},{"title":"Animate, blur or darken","page":"Backgrounds & Visual Packs","href":"Backgrounds-and-Visual-Packs.html#animate-blur-or-darken","type":"section"},{"title":"I changed the pack but nothing changed behind my games","page":"Backgrounds & Visual Packs","href":"Backgrounds-and-Visual-Packs.html#i-changed-the-pack-but-nothing-changed-behind-my-games","type":"section"},{"title":"Covers, Banners & Custom Assets","page":"Covers, Banners & Custom Assets","href":"Covers-Banners-and-Custom-Assets.html","type":"page"},{"title":"Completion status","page":"Covers, Banners & Custom Assets","href":"Covers-Banners-and-Custom-Assets.html#completion-status","type":"section"},{"title":"Platform banners","page":"Covers, Banners & Custom Assets","href":"Covers-Banners-and-Custom-Assets.html#platform-banners","type":"section"},{"title":"Source logo","page":"Covers, Banners & Custom Assets","href":"Covers-Banners-and-Custom-Assets.html#source-logo","type":"section"},{"title":"Uninstalled games","page":"Covers, Banners & Custom Assets","href":"Covers-Banners-and-Custom-Assets.html#uninstalled-games","type":"section"},{"title":"Use your own icons and banners","page":"Covers, Banners & Custom Assets","href":"Covers-Banners-and-Custom-Assets.html#use-your-own-icons-and-banners","type":"section"},{"title":"The name must be exact","page":"Covers, Banners & Custom Assets","href":"Covers-Banners-and-Custom-Assets.html#the-name-must-be-exact","type":"section"},{"title":"Filter backgrounds","page":"Covers, Banners & Custom Assets","href":"Covers-Banners-and-Custom-Assets.html#filter-backgrounds","type":"section"},{"title":"Which picture is used","page":"Covers, Banners & Custom Assets","href":"Covers-Banners-and-Custom-Assets.html#which-picture-is-used","type":"section"},{"title":"Find the original files of the theme","page":"Covers, Banners & Custom Assets","href":"Covers-Banners-and-Custom-Assets.html#find-the-original-files-of-the-theme","type":"section"},{"title":"Community Packs & Pack Creator","page":"Community Packs & Pack Creator","href":"Community-Packs-and-Pack-Creator.html","type":"page"},{"title":"The types of packs","page":"Community Packs & Pack Creator","href":"Community-Packs-and-Pack-Creator.html#the-types-of-packs","type":"section"},{"title":"Install a community pack","page":"Community Packs & Pack Creator","href":"Community-Packs-and-Pack-Creator.html#install-a-community-pack","type":"section"},{"title":"Use an installed pack","page":"Community Packs & Pack Creator","href":"Community-Packs-and-Pack-Creator.html#use-an-installed-pack","type":"section"},{"title":"Import a pack from a file","page":"Community Packs & Pack Creator","href":"Community-Packs-and-Pack-Creator.html#import-a-pack-from-a-file","type":"section"},{"title":"Create your own pack","page":"Community Packs & Pack Creator","href":"Community-Packs-and-Pack-Creator.html#create-your-own-pack","type":"section"},{"title":"Share your pack","page":"Community Packs & Pack Creator","href":"Community-Packs-and-Pack-Creator.html#share-your-pack","type":"section"},{"title":"Report a pack","page":"Community Packs & Pack Creator","href":"Community-Packs-and-Pack-Creator.html#report-a-pack","type":"section"},{"title":"Dynamic Colors & Statistics","page":"Dynamic Colors & Statistics","href":"Dynamic-Colors-News-and-Statistics.html","type":"page"},{"title":"Dynamic colors","page":"Dynamic Colors & Statistics","href":"Dynamic-Colors-News-and-Statistics.html#dynamic-colors","type":"section"},{"title":"Turn them on","page":"Dynamic Colors & Statistics","href":"Dynamic-Colors-News-and-Statistics.html#turn-them-on","type":"section"},{"title":"Prepare the colors in advance","page":"Dynamic Colors & Statistics","href":"Dynamic-Colors-News-and-Statistics.html#prepare-the-colors-in-advance","type":"section"},{"title":"The colors do not change","page":"Dynamic Colors & Statistics","href":"Dynamic-Colors-News-and-Statistics.html#the-colors-do-not-change","type":"section"},{"title":"Statistics","page":"Dynamic Colors & Statistics","href":"Dynamic-Colors-News-and-Statistics.html#statistics","type":"section"},{"title":"Save your monthly statistics","page":"Dynamic Colors & Statistics","href":"Dynamic-Colors-News-and-Statistics.html#save-your-monthly-statistics","type":"section"},{"title":"Looking for the news?","page":"Dynamic Colors & Statistics","href":"Dynamic-Colors-News-and-Statistics.html#looking-for-the-news","type":"section"},{"title":"Profiles & Startup","page":"Profiles & Startup","href":"Profile-and-Startup.html","type":"page"},{"title":"Name and avatar","page":"Profiles & Startup","href":"Profile-and-Startup.html#name-and-avatar","type":"section"},{"title":"Add another profile","page":"Profiles & Startup","href":"Profile-and-Startup.html#add-another-profile","type":"section"},{"title":"What is personal, what is shared","page":"Profiles & Startup","href":"Profile-and-Startup.html#what-is-personal-what-is-shared","type":"section"},{"title":"Protect a profile with a PIN","page":"Profiles & Startup","href":"Profile-and-Startup.html#protect-a-profile-with-a-pin","type":"section"},{"title":"Choose the permissions","page":"Profiles & Startup","href":"Profile-and-Startup.html#choose-the-permissions","type":"section"},{"title":"Switch profile","page":"Profiles & Startup","href":"Profile-and-Startup.html#switch-profile","type":"section"},{"title":"Choose the startup page","page":"Profiles & Startup","href":"Profile-and-Startup.html#choose-the-startup-page","type":"section"},{"title":"Login screen","page":"Profiles & Startup","href":"Profile-and-Startup.html#login-screen","type":"section"},{"title":"Startup and shutdown videos","page":"Profiles & Startup","href":"Profile-and-Startup.html#startup-and-shutdown-videos","type":"section"},{"title":"Hidden surprises","page":"Profiles & Startup","href":"Profile-and-Startup.html#hidden-surprises","type":"section"},{"title":"Hide the Playnite status screen","page":"Profiles & Startup","href":"Profile-and-Startup.html#hide-the-playnite-status-screen","type":"section"},{"title":"Home, Quick Access & Notifications","page":"Home, Quick Access & Notifications","href":"Hub-Quick-Access-and-Extra.html","type":"page"},{"title":"The Home page","page":"Home, Quick Access & Notifications","href":"Hub-Quick-Access-and-Extra.html#the-home-page","type":"section"},{"title":"Customize Home","page":"Home, Quick Access & Notifications","href":"Hub-Quick-Access-and-Extra.html#customize-home","type":"section"},{"title":"Open the theme on Home","page":"Home, Quick Access & Notifications","href":"Hub-Quick-Access-and-Extra.html#open-the-theme-on-home","type":"section"},{"title":"Quick Access","page":"Home, Quick Access & Notifications","href":"Hub-Quick-Access-and-Extra.html#quick-access","type":"section"},{"title":"Choose your shortcuts","page":"Home, Quick Access & Notifications","href":"Hub-Quick-Access-and-Extra.html#choose-your-shortcuts","type":"section"},{"title":"Notifications","page":"Home, Quick Access & Notifications","href":"Hub-Quick-Access-and-Extra.html#notifications","type":"section"},{"title":"Where are the Extras?","page":"Home, Quick Access & Notifications","href":"Hub-Quick-Access-and-Extra.html#where-are-the-extras","type":"section"},{"title":"Apps, Files & Notes","page":"Apps, Files & Notes","href":"Apps-Files-and-Notes.html","type":"page"},{"title":"The Aniki apps","page":"Apps, Files & Notes","href":"Apps-Files-and-Notes.html#the-aniki-apps","type":"section"},{"title":"Add your own apps and websites","page":"Apps, Files & Notes","href":"Apps-Files-and-Notes.html#add-your-own-apps-and-websites","type":"section"},{"title":"Organize your apps in folders","page":"Apps, Files & Notes","href":"Apps-Files-and-Notes.html#organize-your-apps-in-folders","type":"section"},{"title":"Open a recent app quickly","page":"Apps, Files & Notes","href":"Apps-Files-and-Notes.html#open-a-recent-app-quickly","type":"section"},{"title":"YouTube","page":"Apps, Files & Notes","href":"Apps-Files-and-Notes.html#youtube","type":"section"},{"title":"Files","page":"Apps, Files & Notes","href":"Apps-Files-and-Notes.html#files","type":"section"},{"title":"Browse","page":"Apps, Files & Notes","href":"Apps-Files-and-Notes.html#browse","type":"section"},{"title":"Open","page":"Apps, Files & Notes","href":"Apps-Files-and-Notes.html#open","type":"section"},{"title":"Manage","page":"Apps, Files & Notes","href":"Apps-Files-and-Notes.html#manage","type":"section"},{"title":"Notes","page":"Apps, Files & Notes","href":"Apps-Files-and-Notes.html#notes","type":"section"},{"title":"Explore & News","page":"Explore & News","href":"Explore-and-News.html","type":"page"},{"title":"Open Explore","page":"Explore & News","href":"Explore-and-News.html#open-explore","type":"section"},{"title":"The sections","page":"Explore & News","href":"Explore-and-News.html#the-sections","type":"section"},{"title":"Follow your games","page":"Explore & News","href":"Explore-and-News.html#follow-your-games","type":"section"},{"title":"Choose what is followed automatically","page":"Explore & News","href":"Explore-and-News.html#choose-what-is-followed-automatically","type":"section"},{"title":"Choose your news sources","page":"Explore & News","href":"Explore-and-News.html#choose-your-news-sources","type":"section"},{"title":"Examples of feeds","page":"Explore & News","href":"Explore-and-News.html#examples-of-feeds","type":"section"},{"title":"A source does not load anymore","page":"Explore & News","href":"Explore-and-News.html#a-source-does-not-load-anymore","type":"section"},{"title":"Social & Discord","page":"Social & Discord","href":"Social-and-Discord.html","type":"page"},{"title":"Set it up","page":"Social & Discord","href":"Social-and-Discord.html#set-it-up","type":"section"},{"title":"Install DiscordBridge","page":"Social & Discord","href":"Social-and-Discord.html#install-discordbridge","type":"section"},{"title":"Use the Social page","page":"Social & Discord","href":"Social-and-Discord.html#use-the-social-page","type":"section"},{"title":"While you play","page":"Social & Discord","href":"Social-and-Discord.html#while-you-play","type":"section"},{"title":"Notifications","page":"Social & Discord","href":"Social-and-Discord.html#notifications","type":"section"},{"title":"I do not see my friends","page":"Social & Discord","href":"Social-and-Discord.html#i-do-not-see-my-friends","type":"section"},{"title":"Lock Screen","page":"Lock Screen","href":"Lock-Screen.html","type":"page"},{"title":"Lock Aniki","page":"Lock Screen","href":"Lock-Screen.html#lock-aniki","type":"section"},{"title":"Unlock","page":"Lock Screen","href":"Lock-Screen.html#unlock","type":"section"},{"title":"Add widgets","page":"Lock Screen","href":"Lock-Screen.html#add-widgets","type":"section"},{"title":"Set the weather","page":"Lock Screen","href":"Lock-Screen.html#set-the-weather","type":"section"},{"title":"Change the background","page":"Lock Screen","href":"Lock-Screen.html#change-the-background","type":"section"},{"title":"Protect an OLED screen","page":"Lock Screen","href":"Lock-Screen.html#protect-an-oled-screen","type":"section"},{"title":"Aniki ScreenSaver","page":"Aniki ScreenSaver","href":"Aniki-ScreenSaver.html","type":"page"},{"title":"Turn it on","page":"Aniki ScreenSaver","href":"Aniki-ScreenSaver.html#turn-it-on","type":"section"},{"title":"Choose the games","page":"Aniki ScreenSaver","href":"Aniki-ScreenSaver.html#choose-the-games","type":"section"},{"title":"Choose the look","page":"Aniki ScreenSaver","href":"Aniki-ScreenSaver.html#choose-the-look","type":"section"},{"title":"Screensaver or lock screen?","page":"Aniki ScreenSaver","href":"Aniki-ScreenSaver.html#screensaver-or-lock-screen","type":"section"},{"title":"It does not start","page":"Aniki ScreenSaver","href":"Aniki-ScreenSaver.html#it-does-not-start","type":"section"},{"title":"Splash Screens","page":"Splash Screens","href":"Splash-Screens.html","type":"page"},{"title":"Quick setup","page":"Splash Screens","href":"Splash-Screens.html#quick-setup","type":"section"},{"title":"Add your own images or videos","page":"Splash Screens","href":"Splash-Screens.html#add-your-own-images-or-videos","type":"section"},{"title":"For one game","page":"Splash Screens","href":"Splash-Screens.html#for-one-game","type":"section"},{"title":"Choose which one is used","page":"Splash Screens","href":"Splash-Screens.html#choose-which-one-is-used","type":"section"},{"title":"Duration","page":"Splash Screens","href":"Splash-Screens.html#duration","type":"section"},{"title":"For one game","page":"Splash Screens","href":"Splash-Screens.html#for-one-game-2","type":"section"},{"title":"Logo, picture and sound","page":"Splash Screens","href":"Splash-Screens.html#logo-picture-and-sound","type":"section"},{"title":"No splash for one game","page":"Splash Screens","href":"Splash-Screens.html#no-splash-for-one-game","type":"section"},{"title":"Problems","page":"Splash Screens","href":"Splash-Screens.html#problems","type":"section"},{"title":"It closes too quickly","page":"Splash Screens","href":"Splash-Screens.html#it-closes-too-quickly","type":"section"},{"title":"It stays too long","page":"Splash Screens","href":"Splash-Screens.html#it-stays-too-long","type":"section"},{"title":"I see the wrong picture","page":"Splash Screens","href":"Splash-Screens.html#i-see-the-wrong-picture","type":"section"},{"title":"In-Game Overlay","page":"In-Game Overlay","href":"In-Game-Overlay.html","type":"page"},{"title":"Open the overlay","page":"In-Game Overlay","href":"In-Game-Overlay.html#open-the-overlay","type":"section"},{"title":"What is inside","page":"In-Game Overlay","href":"In-Game-Overlay.html#what-is-inside","type":"section"},{"title":"Pause the game","page":"In-Game Overlay","href":"In-Game-Overlay.html#pause-the-game","type":"section"},{"title":"Never pause some games","page":"In-Game Overlay","href":"In-Game-Overlay.html#never-pause-some-games","type":"section"},{"title":"If your controller disconnects","page":"In-Game Overlay","href":"In-Game-Overlay.html#if-your-controller-disconnects","type":"section"},{"title":"The overlay does not appear","page":"In-Game Overlay","href":"In-Game-Overlay.html#the-overlay-does-not-appear","type":"section"},{"title":"The game still reacts to my controller","page":"In-Game Overlay","href":"In-Game-Overlay.html#the-game-still-reacts-to-my-controller","type":"section"},{"title":"Keyboard, Mouse & Web Browser","page":"Keyboard, Mouse & Web Browser","href":"Keyboard-Mouse-and-Web-Browser.html","type":"page"},{"title":"The virtual keyboard","page":"Keyboard, Mouse & Web Browser","href":"Keyboard-Mouse-and-Web-Browser.html#the-virtual-keyboard","type":"section"},{"title":"Settings","page":"Keyboard, Mouse & Web Browser","href":"Keyboard-Mouse-and-Web-Browser.html#settings","type":"section"},{"title":"Use the controller as a mouse","page":"Keyboard, Mouse & Web Browser","href":"Keyboard-Mouse-and-Web-Browser.html#use-the-controller-as-a-mouse","type":"section"},{"title":"The web browser","page":"Keyboard, Mouse & Web Browser","href":"Keyboard-Mouse-and-Web-Browser.html#the-web-browser","type":"section"},{"title":"Add your favorite websites","page":"Keyboard, Mouse & Web Browser","href":"Keyboard-Mouse-and-Web-Browser.html#add-your-favorite-websites","type":"section"},{"title":"Clean the browser","page":"Keyboard, Mouse & Web Browser","href":"Keyboard-Mouse-and-Web-Browser.html#clean-the-browser","type":"section"},{"title":"The browser does not open","page":"Keyboard, Mouse & Web Browser","href":"Keyboard-Mouse-and-Web-Browser.html#the-browser-does-not-open","type":"section"},{"title":"Aniki Media Center","page":"Aniki Media Center","href":"Aniki-Video-Center.html","type":"page"},{"title":"Two ways to use it","page":"Aniki Media Center","href":"Aniki-Video-Center.html#two-ways-to-use-it","type":"section"},{"title":"Open Media Center","page":"Aniki Media Center","href":"Aniki-Video-Center.html#open-media-center","type":"section"},{"title":"Play a file right away","page":"Aniki Media Center","href":"Aniki-Video-Center.html#play-a-file-right-away","type":"section"},{"title":"Create your library","page":"Aniki Media Center","href":"Aniki-Video-Center.html#create-your-library","type":"section"},{"title":"The extra library","page":"Aniki Media Center","href":"Aniki-Video-Center.html#the-extra-library","type":"section"},{"title":"FFmpeg and FFprobe","page":"Aniki Media Center","href":"Aniki-Video-Center.html#ffmpeg-and-ffprobe","type":"section"},{"title":"Posters and artwork","page":"Aniki Media Center","href":"Aniki-Video-Center.html#posters-and-artwork","type":"section"},{"title":"Get a TMDb token","page":"Aniki Media Center","href":"Aniki-Video-Center.html#get-a-tmdb-token","type":"section"},{"title":"Playback","page":"Aniki Media Center","href":"Aniki-Video-Center.html#playback","type":"section"},{"title":"The Home page","page":"Aniki Media Center","href":"Aniki-Video-Center.html#the-home-page","type":"section"},{"title":"Movies, series and anime pages","page":"Aniki Media Center","href":"Aniki-Video-Center.html#movies-series-and-anime-pages","type":"section"},{"title":"Fix a wrong match","page":"Aniki Media Center","href":"Aniki-Video-Center.html#fix-a-wrong-match","type":"section"},{"title":"Library tools","page":"Aniki Media Center","href":"Aniki-Video-Center.html#library-tools","type":"section"},{"title":"Folders on your network","page":"Aniki Media Center","href":"Aniki-Video-Center.html#folders-on-your-network","type":"section"},{"title":"Name your files well","page":"Aniki Media Center","href":"Aniki-Video-Center.html#name-your-files-well","type":"section"},{"title":"Problems","page":"Aniki Media Center","href":"Aniki-Video-Center.html#problems","type":"section"},{"title":"There are no thumbnails","page":"Aniki Media Center","href":"Aniki-Video-Center.html#there-are-no-thumbnails","type":"section"},{"title":"Movie posters do not download","page":"Aniki Media Center","href":"Aniki-Video-Center.html#movie-posters-do-not-download","type":"section"},{"title":"An episode opens like a movie","page":"Aniki Media Center","href":"Aniki-Video-Center.html#an-episode-opens-like-a-movie","type":"section"},{"title":"My network folder does not open","page":"Aniki Media Center","href":"Aniki-Video-Center.html#my-network-folder-does-not-open","type":"section"},{"title":"Steam","page":"Steam","href":"Steam.html","type":"page"},{"title":"Connect your account","page":"Steam","href":"Steam.html#connect-your-account","type":"section"},{"title":"With your phone, in the theme","page":"Steam","href":"Steam.html#with-your-phone-in-the-theme","type":"section"},{"title":"In Playnite Desktop","page":"Steam","href":"Steam.html#in-playnite-desktop","type":"section"},{"title":"Friends","page":"Steam","href":"Steam.html#friends","type":"section"},{"title":"The Store","page":"Steam","href":"Steam.html#the-store","type":"section"},{"title":"Steam Enhancer","page":"Steam","href":"Steam.html#steam-enhancer","type":"section"},{"title":"Game updates","page":"Steam","href":"Steam.html#game-updates","type":"section"},{"title":"News from your games","page":"Steam","href":"Steam.html#news-from-your-games","type":"section"},{"title":"Something does not work anymore","page":"Steam","href":"Steam.html#something-does-not-work-anymore","type":"section"},{"title":"The Steam login page keeps reloading","page":"Steam","href":"Steam.html#the-steam-login-page-keeps-reloading","type":"section"},{"title":"Achievements & Music","page":"Achievements & Music","href":"Achievements-and-Music.html","type":"page"},{"title":"Achievements","page":"Achievements & Music","href":"Achievements-and-Music.html#achievements","type":"section"},{"title":"Choose how they look","page":"Achievements & Music","href":"Achievements-and-Music.html#choose-how-they-look","type":"section"},{"title":"Something is missing or old","page":"Achievements & Music","href":"Achievements-and-Music.html#something-is-missing-or-old","type":"section"},{"title":"Music","page":"Achievements & Music","href":"Achievements-and-Music.html#music","type":"section"},{"title":"The Music Player","page":"Achievements & Music","href":"Achievements-and-Music.html#the-music-player","type":"section"},{"title":"Stop the music when a game starts","page":"Achievements & Music","href":"Achievements-and-Music.html#stop-the-music-when-a-game-starts","type":"section"},{"title":"Interface sounds","page":"Achievements & Music","href":"Achievements-and-Music.html#interface-sounds","type":"section"},{"title":"Audio outputs and microphone","page":"Achievements & Music","href":"Achievements-and-Music.html#audio-outputs-and-microphone","type":"section"},{"title":"Other Integrations","page":"Other Integrations","href":"Other-Integrations-and-Software-Tools.html","type":"page"},{"title":"Built into Aniki","page":"Other Integrations","href":"Other-Integrations-and-Software-Tools.html#built-into-aniki","type":"section"},{"title":"Add-ons shown in the theme","page":"Other Integrations","href":"Other-Integrations-and-Software-Tools.html#add-ons-shown-in-the-theme","type":"section"},{"title":"Install an add-on","page":"Other Integrations","href":"Other-Integrations-and-Software-Tools.html#install-an-add-on","type":"section"},{"title":"Your own programs","page":"Other Integrations","href":"Other-Integrations-and-Software-Tools.html#your-own-programs","type":"section"},{"title":"Your game launchers","page":"Other Integrations","href":"Other-Integrations-and-Software-Tools.html#your-game-launchers","type":"section"},{"title":"Too many add-ons?","page":"Other Integrations","href":"Other-Integrations-and-Software-Tools.html#too-many-add-ons","type":"section"},{"title":"Performance & Recommended Settings","page":"Performance & Recommended Settings","href":"Performance-and-Recommended-Settings.html","type":"page"},{"title":"1. Performance mode","page":"Performance & Recommended Settings","href":"Performance-and-Recommended-Settings.html#1-performance-mode","type":"section"},{"title":"2. Turn off the heavy effects","page":"Performance & Recommended Settings","href":"Performance-and-Recommended-Settings.html#2-turn-off-the-heavy-effects","type":"section"},{"title":"3. Animation frame rate","page":"Performance & Recommended Settings","href":"Performance-and-Recommended-Settings.html#3-animation-frame-rate","type":"section"},{"title":"4. Image loading","page":"Performance & Recommended Settings","href":"Performance-and-Recommended-Settings.html#4-image-loading","type":"section"},{"title":"5. Smooth scrolling","page":"Performance & Recommended Settings","href":"Performance-and-Recommended-Settings.html#5-smooth-scrolling","type":"section"},{"title":"6. Trailers and logos","page":"Performance & Recommended Settings","href":"Performance-and-Recommended-Settings.html#6-trailers-and-logos","type":"section"},{"title":"7. Use the right graphics card","page":"Performance & Recommended Settings","href":"Performance-and-Recommended-Settings.html#7-use-the-right-graphics-card","type":"section"},{"title":"8. G-Sync, FreeSync and VRR","page":"Performance & Recommended Settings","href":"Performance-and-Recommended-Settings.html#8-g-sync-freesync-and-vrr","type":"section"},{"title":"Suggested settings","page":"Performance & Recommended Settings","href":"Performance-and-Recommended-Settings.html#suggested-settings","type":"section"},{"title":"Still slow?","page":"Performance & Recommended Settings","href":"Performance-and-Recommended-Settings.html#still-slow","type":"section"},{"title":"Backup, Reset & Diagnostics","page":"Backup, Reset & Diagnostics","href":"Backup-Reset-and-Diagnostics.html","type":"page"},{"title":"Save your configuration","page":"Backup, Reset & Diagnostics","href":"Backup-Reset-and-Diagnostics.html#save-your-configuration","type":"section"},{"title":"Restore it","page":"Backup, Reset & Diagnostics","href":"Backup-Reset-and-Diagnostics.html#restore-it","type":"section"},{"title":"Monthly statistics","page":"Backup, Reset & Diagnostics","href":"Backup-Reset-and-Diagnostics.html#monthly-statistics","type":"section"},{"title":"Go back to the default settings","page":"Backup, Reset & Diagnostics","href":"Backup-Reset-and-Diagnostics.html#go-back-to-the-default-settings","type":"section"},{"title":"Report a problem","page":"Backup, Reset & Diagnostics","href":"Backup-Reset-and-Diagnostics.html#report-a-problem","type":"section"},{"title":"What to say","page":"Backup, Reset & Diagnostics","href":"Backup-Reset-and-Diagnostics.html#what-to-say","type":"section"},{"title":"Troubleshooting & FAQ","page":"Troubleshooting & FAQ","href":"Troubleshooting-and-FAQ.html","type":"page"},{"title":"First steps","page":"Troubleshooting & FAQ","href":"Troubleshooting-and-FAQ.html#first-steps","type":"section"},{"title":"Installation","page":"Troubleshooting & FAQ","href":"Troubleshooting-and-FAQ.html#installation","type":"section"},{"title":"\"ANIKI HELPER REQUIRED\"","page":"Troubleshooting & FAQ","href":"Troubleshooting-and-FAQ.html#aniki-helper-required","type":"section"},{"title":"\"Aniki Helper needs an update\"","page":"Troubleshooting & FAQ","href":"Troubleshooting-and-FAQ.html#aniki-helper-needs-an-update","type":"section"},{"title":"Finding a setting","page":"Troubleshooting & FAQ","href":"Troubleshooting-and-FAQ.html#finding-a-setting","type":"section"},{"title":"Where is Customization?","page":"Troubleshooting & FAQ","href":"Troubleshooting-and-FAQ.html#where-is-customization","type":"section"},{"title":"Where are the Extras?","page":"Troubleshooting & FAQ","href":"Troubleshooting-and-FAQ.html#where-are-the-extras","type":"section"},{"title":"Where are the columns and rows?","page":"Troubleshooting & FAQ","href":"Troubleshooting-and-FAQ.html#where-are-the-columns-and-rows","type":"section"},{"title":"I want to change one game only","page":"Troubleshooting & FAQ","href":"Troubleshooting-and-FAQ.html#i-want-to-change-one-game-only","type":"section"},{"title":"Pictures and logos","page":"Troubleshooting & FAQ","href":"Troubleshooting-and-FAQ.html#pictures-and-logos","type":"section"},{"title":"A game has no background","page":"Troubleshooting & FAQ","href":"Troubleshooting-and-FAQ.html#a-game-has-no-background","type":"section"},{"title":"I chose a Visual Pack but my games keep their own background","page":"Troubleshooting & FAQ","href":"Troubleshooting-and-FAQ.html#i-chose-a-visual-pack-but-my-games-keep-their-own-background","type":"section"},{"title":"Logos do not appear","page":"Troubleshooting & FAQ","href":"Troubleshooting-and-FAQ.html#logos-do-not-appear","type":"section"},{"title":"The colors do not follow the game","page":"Troubleshooting & FAQ","href":"Troubleshooting-and-FAQ.html#the-colors-do-not-follow-the-game","type":"section"},{"title":"Videos and trailers","page":"Troubleshooting & FAQ","href":"Troubleshooting-and-FAQ.html#videos-and-trailers","type":"section"},{"title":"A trailer does not play","page":"Troubleshooting & FAQ","href":"Troubleshooting-and-FAQ.html#a-trailer-does-not-play","type":"section"},{"title":"Trailers make the navigation stutter","page":"Troubleshooting & FAQ","href":"Troubleshooting-and-FAQ.html#trailers-make-the-navigation-stutter","type":"section"},{"title":"No Playnite video works","page":"Troubleshooting & FAQ","href":"Troubleshooting-and-FAQ.html#no-playnite-video-works","type":"section"},{"title":"In game","page":"Troubleshooting & FAQ","href":"Troubleshooting-and-FAQ.html#in-game","type":"section"},{"title":"The overlay does not appear","page":"Troubleshooting & FAQ","href":"Troubleshooting-and-FAQ.html#the-overlay-does-not-appear","type":"section"},{"title":"The game reacts to my buttons behind the overlay","page":"Troubleshooting & FAQ","href":"Troubleshooting-and-FAQ.html#the-game-reacts-to-my-buttons-behind-the-overlay","type":"section"},{"title":"The Guide button does not work","page":"Troubleshooting & FAQ","href":"Troubleshooting-and-FAQ.html#the-guide-button-does-not-work","type":"section"},{"title":"The splash screen is too short or too long","page":"Troubleshooting & FAQ","href":"Troubleshooting-and-FAQ.html#the-splash-screen-is-too-short-or-too-long","type":"section"},{"title":"Steam and friends","page":"Troubleshooting & FAQ","href":"Troubleshooting-and-FAQ.html#steam-and-friends","type":"section"},{"title":"Friends, Store or wishlist are empty","page":"Troubleshooting & FAQ","href":"Troubleshooting-and-FAQ.html#friends-store-or-wishlist-are-empty","type":"section"},{"title":"The Steam login page keeps reloading","page":"Troubleshooting & FAQ","href":"Troubleshooting-and-FAQ.html#the-steam-login-page-keeps-reloading","type":"section"},{"title":"I do not see my Discord friends","page":"Troubleshooting & FAQ","href":"Troubleshooting-and-FAQ.html#i-do-not-see-my-discord-friends","type":"section"},{"title":"Captures and achievements","page":"Troubleshooting & FAQ","href":"Troubleshooting-and-FAQ.html#captures-and-achievements","type":"section"},{"title":"My captures are missing","page":"Troubleshooting & FAQ","href":"Troubleshooting-and-FAQ.html#my-captures-are-missing","type":"section"},{"title":"My achievements are missing or old","page":"Troubleshooting & FAQ","href":"Troubleshooting-and-FAQ.html#my-achievements-are-missing-or-old","type":"section"},{"title":"Apps","page":"Troubleshooting & FAQ","href":"Troubleshooting-and-FAQ.html#apps","type":"section"},{"title":"The browser or YouTube does not open","page":"Troubleshooting & FAQ","href":"Troubleshooting-and-FAQ.html#the-browser-or-youtube-does-not-open","type":"section"},{"title":"Media Center has no thumbnails or posters","page":"Troubleshooting & FAQ","href":"Troubleshooting-and-FAQ.html#media-center-has-no-thumbnails-or-posters","type":"section"},{"title":"Profiles","page":"Troubleshooting & FAQ","href":"Troubleshooting-and-FAQ.html#profiles","type":"section"},{"title":"I forgot my PIN","page":"Troubleshooting & FAQ","href":"Troubleshooting-and-FAQ.html#i-forgot-my-pin","type":"section"},{"title":"A profile cannot open the Store","page":"Troubleshooting & FAQ","href":"Troubleshooting-and-FAQ.html#a-profile-cannot-open-the-store","type":"section"},{"title":"The theme is slow","page":"Troubleshooting & FAQ","href":"Troubleshooting-and-FAQ.html#the-theme-is-slow","type":"section"},{"title":"I found a bug","page":"Troubleshooting & FAQ","href":"Troubleshooting-and-FAQ.html#i-found-a-bug","type":"section"}];
+
+  const sidebar = document.getElementById('guideSidebar');
+  const backdrop = document.getElementById('navBackdrop');
+  const guideOpen = document.getElementById('guideMenuBtn');
+  const guideClose = document.getElementById('guideCloseBtn');
+  const tocPanel = document.getElementById('tocSidebar');
+  const tocOpen = document.getElementById('tocMenuBtn');
+  const tocClose = document.getElementById('tocCloseBtn');
+  const leftCollapse = document.getElementById('leftCollapseBtn');
+  const rightCollapse = document.getElementById('rightCollapseBtn');
+  const search = document.getElementById('navSearch');
+  const results = document.getElementById('searchResults');
+  const navSections = document.getElementById('navSections');
+  const tocList = document.getElementById('tocList');
+
+  const currentPage = (location.pathname.split('/').pop() || 'index.html').split('#')[0];
+  const mobileMQ = window.matchMedia('(max-width: 900px)');
+  const tabletMQ = window.matchMedia('(max-width: 1250px)');
+
+  function safeGet(key){
+    try { return localStorage.getItem(key); } catch { return null; }
+  }
+  function safeSet(key, value){
+    try { localStorage.setItem(key, value); } catch {}
+  }
+
+  function setBodyLock(){
+    const open = !!(
+      sidebar?.classList.contains('open') ||
+      tocPanel?.classList.contains('open')
+    );
+    document.body.classList.toggle('drawer-open', open);
+  }
+
+  function closeDrawers(){
+    sidebar?.classList.remove('open');
+    tocPanel?.classList.remove('open');
+    setBodyLock();
+  }
+
+  function openGuide(){
+    tocPanel?.classList.remove('open');
+    sidebar?.classList.add('open');
+    setBodyLock();
+    const active = sidebar?.querySelector('.nav-link.active');
+    if (active) setTimeout(() => active.scrollIntoView({block:'center'}), 80);
+  }
+
+  function openToc(){
+    sidebar?.classList.remove('open');
+    tocPanel?.classList.add('open');
+    setBodyLock();
+    const active = tocPanel?.querySelector('.toc-link.active');
+    if (active) setTimeout(() => active.scrollIntoView({block:'center'}), 80);
+  }
+
+  guideOpen?.addEventListener('click', openGuide);
+  guideClose?.addEventListener('click', closeDrawers);
+  tocOpen?.addEventListener('click', openToc);
+  tocClose?.addEventListener('click', closeDrawers);
+  backdrop?.addEventListener('click', closeDrawers);
+
+  // Desktop collapse state.
+  function updateLeftCollapse(){
+    const collapsed = document.body.classList.contains('left-collapsed');
+    if (!leftCollapse) return;
+    leftCollapse.textContent = collapsed ? '›' : '‹';
+    leftCollapse.title = collapsed ? 'Expand guide navigation' : 'Collapse guide navigation';
+    leftCollapse.setAttribute('aria-label', leftCollapse.title);
+    leftCollapse.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+  }
+
+  function updateRightCollapse(){
+    const collapsed = document.body.classList.contains('right-collapsed');
+    if (!rightCollapse) return;
+    rightCollapse.textContent = collapsed ? '‹' : '›';
+    rightCollapse.title = collapsed ? 'Expand section navigation' : 'Collapse section navigation';
+    rightCollapse.setAttribute('aria-label', rightCollapse.title);
+    rightCollapse.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+  }
+
+  if (safeGet('aniki-left-collapsed') === '1') {
+    document.body.classList.add('left-collapsed');
+  }
+  if (safeGet('aniki-right-collapsed') === '1') {
+    document.body.classList.add('right-collapsed');
+  }
+  updateLeftCollapse();
+  updateRightCollapse();
+
+  leftCollapse?.addEventListener('click', () => {
+    document.body.classList.toggle('left-collapsed');
+    safeSet('aniki-left-collapsed',
+      document.body.classList.contains('left-collapsed') ? '1' : '0');
+    updateLeftCollapse();
+  });
+
+  rightCollapse?.addEventListener('click', () => {
+    document.body.classList.toggle('right-collapsed');
+    safeSet('aniki-right-collapsed',
+      document.body.classList.contains('right-collapsed') ? '1' : '0');
+    updateRightCollapse();
+  });
+
+  // Active page.
+  const navLinks = sidebar ? [...sidebar.querySelectorAll('.nav-link')] : [];
+  const homeLink = sidebar?.querySelector('.nav-home-link');
+  const activePage = navLinks.find(a => {
+    const href = (a.getAttribute('href') || '').split('#')[0];
+    return href === currentPage;
+  });
+  activePage?.classList.add('active');
+  if (currentPage === 'index.html') homeLink?.classList.add('active');
+
+  // Accordion groups.
+  const navGroups = sidebar ? [...sidebar.querySelectorAll('.nav-section')] : [];
+  const activeGroup = activePage?.closest('.nav-section');
+
+  function setGroup(section, expanded){
+    const button = section.querySelector('.nav-group-button');
+    button?.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+  }
+
+  function applyResponsiveGroups(){
+    navGroups.forEach(g => {
+      const saved = safeGet(`aniki-v5-nav-group-${g.dataset.groupIndex}`);
+      setGroup(g, saved === 'open');
+    });
+  }
+  applyResponsiveGroups();
+
+  navGroups.forEach(section => {
+    const button = section.querySelector('.nav-group-button');
+    button?.addEventListener('click', () => {
+      const expanded = button.getAttribute('aria-expanded') === 'true';
+      setGroup(section, !expanded);
+      if (!mobileMQ.matches){
+        safeSet(`aniki-v5-nav-group-${section.dataset.groupIndex}`,
+          expanded ? 'closed' : 'open');
+      }
+    });
+  });
+
+  mobileMQ.addEventListener?.('change', applyResponsiveGroups);
+
+  navLinks.forEach(a => {
+    a.addEventListener('click', () => {
+      if (mobileMQ.matches) closeDrawers();
+    });
+  });
+  homeLink?.addEventListener('click', () => {
+    if (mobileMQ.matches) closeDrawers();
+  });
+
+  // Global search for pages and section titles.
+  const normalize = value => (value || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g,'')
+    .replace(/[^a-z0-9]+/g,' ')
+    .trim();
+
+  function score(entry, terms){
+    const title = normalize(entry.title);
+    const page = normalize(entry.page);
+    let total = 0;
+
+    for (const term of terms){
+      if (!title.includes(term) && !page.includes(term)) return -1;
+      if (title === term) total += 120;
+      else if (title.startsWith(term)) total += 55;
+      else if (title.includes(term)) total += 28;
+      if (page.includes(term)) total += 7;
+    }
+    if (entry.type === 'section') total += 6;
+    return total;
+  }
+
+  function escapeHtml(value){
+    return String(value).replace(/[&<>"']/g, ch => ({
+      '&':'&amp;',
+      '<':'&lt;',
+      '>':'&gt;',
+      '"':'&quot;',
+      "'":'&#039;'
+    }[ch]));
+  }
+
+  function renderSearch(){
+    if (!search || !results || !navSections) return;
+
+    const q = normalize(search.value);
+
+    if (!q){
+      results.classList.remove('active');
+      results.innerHTML = '';
+      navSections.style.display = '';
+      return;
+    }
+
+    const terms = q.split(/\s+/).filter(Boolean);
+    const matches = SEARCH_INDEX
+      .map(item => ({item, score:score(item, terms)}))
+      .filter(x => x.score >= 0)
+      .sort((a,b) =>
+        b.score - a.score ||
+        a.item.page.localeCompare(b.item.page) ||
+        a.item.title.localeCompare(b.item.title))
+      .slice(0, 16);
+
+    navSections.style.display = 'none';
+    results.classList.add('active');
+
+    if (!matches.length){
+      results.innerHTML = '<div class="search-empty">No matching page or section.</div>';
+      return;
+    }
+
+    results.innerHTML = matches.map(({item}) => `
+      <a class="search-result" role="option" href="${escapeHtml(item.href)}">
+        <span class="search-result-title">${escapeHtml(item.title)}</span>
+        <span class="search-result-page">${item.type === 'page' ? 'Page' : escapeHtml(item.page)}</span>
+      </a>
+    `).join('');
+
+    results.querySelectorAll('a').forEach(a => {
+      a.addEventListener('click', () => {
+        if (mobileMQ.matches) closeDrawers();
+      });
+    });
+  }
+
+  search?.addEventListener('input', renderSearch);
+
+  // Build "On this page".
+  const content = document.querySelector('.content');
+  const allHeadings = content
+    ? [...content.querySelectorAll('h1[id],h2[id],h3[id]')]
+    : [];
+  const pageTitle = allHeadings[0] || null;
+  const headings = allHeadings.filter(h => h !== pageTitle);
+
+  if (tocList){
+    tocList.innerHTML = '';
+
+    if (!headings.length){
+      tocList.innerHTML = '<div class="toc-empty">No sections on this page.</div>';
+    } else {
+      headings.forEach(h => {
+        const link = document.createElement('a');
+        const level = Math.min(3, Math.max(1, Number(h.tagName.substring(1))));
+        link.className = `toc-link depth-${level}`;
+        link.href = `#${h.id}`;
+        link.textContent = h.textContent.trim();
+        link.dataset.target = h.id;
+        link.addEventListener('click', () => {
+          if (tabletMQ.matches) closeDrawers();
+        });
+        tocList.appendChild(link);
+      });
+
+      const tocLinks = [...tocList.querySelectorAll('.toc-link')];
+
+      function activateToc(id){
+        tocLinks.forEach(a => a.classList.toggle('active', a.dataset.target === id));
+        const active = tocList.querySelector('.toc-link.active');
+        if (active && tocPanel?.classList.contains('open')){
+          active.scrollIntoView({block:'nearest'});
+        }
+      }
+
+      function updateTocFromScroll(){
+        let current = headings[0];
+        for (const h of headings){
+          if (h.getBoundingClientRect().top <= 110) current = h;
+          else break;
+        }
+        if (current) activateToc(current.id);
+      }
+
+      let ticking = false;
+      window.addEventListener('scroll', () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => {
+          ticking = false;
+          updateTocFromScroll();
+        });
+      }, {passive:true});
+
+      if (location.hash){
+        const id = decodeURIComponent(location.hash.slice(1));
+        if (document.getElementById(id)) activateToc(id);
+        else updateTocFromScroll();
+      } else {
+        updateTocFromScroll();
+      }
+    }
+  }
+
+  // Section permalink buttons.
+  const linkIcon = `
+    <svg viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M7.775 3.275a.75.75 0 0 0-1.06-1.06l-2.5 2.5a3 3 0 0 0 4.24 4.24l.5-.5a.75.75 0 0 0-1.06-1.06l-.5.5a1.5 1.5 0 0 1-2.12-2.12l2.5-2.5Zm.45 9.45a.75.75 0 0 0 1.06 1.06l2.5-2.5a3 3 0 0 0-4.24-4.24l-.5.5a.75.75 0 0 0 1.06 1.06l.5-.5a1.5 1.5 0 0 1 2.12 2.12l-2.5 2.5Z"></path>
+    </svg>`;
+
+  const toast = document.createElement('div');
+  toast.className = 'section-copy-toast';
+  toast.textContent = 'Section link copied!';
+  document.body.appendChild(toast);
+  let toastTimer = null;
+
+  function showToast(message='Section link copied!'){
+    toast.textContent = message;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 1600);
+  }
+
+  async function copyText(text){
+    if (navigator.clipboard && window.isSecureContext){
+      await navigator.clipboard.writeText(text);
+      return;
+    }
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly','');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.select();
+    document.execCommand('copy');
+    area.remove();
+  }
+
+  headings.forEach(heading => {
+    if (heading.querySelector(':scope > .section-anchor')) return;
+
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'section-anchor';
+    button.innerHTML = linkIcon;
+    button.title = 'Copy link to this section';
+    button.setAttribute('aria-label',
+      `Copy link to section: ${heading.textContent.trim()}`);
+
+    button.addEventListener('click', async event => {
+      event.preventDefault();
+      event.stopPropagation();
+
+      const url = new URL(window.location.href);
+      url.search = '';
+      url.hash = heading.id;
+      history.replaceState(null, '', `#${heading.id}`);
+
+      try{
+        await copyText(url.href);
+        showToast();
+      }catch{
+        showToast('Copy failed — use the address bar');
+      }
+    });
+
+    heading.prepend(button);
+  });
+
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape'){
+      if (search && search.value){
+        search.value = '';
+        renderSearch();
+        search.blur();
+      }
+      closeDrawers();
+    }
+
+    if (event.key === '/' &&
+        !/input|textarea|select/i.test(document.activeElement?.tagName || '')){
+      event.preventDefault();
+
+      if (!mobileMQ.matches &&
+          document.body.classList.contains('left-collapsed')){
+        document.body.classList.remove('left-collapsed');
+        safeSet('aniki-left-collapsed','0');
+        updateLeftCollapse();
+      }
+
+      if (mobileMQ.matches) openGuide();
+      setTimeout(() => search?.focus(), 60);
+    }
+  });
+
+})();
+</script></body></html>
