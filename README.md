@@ -38,7 +38,7 @@
 
 <div align="center">
 
-[![Watch the Aniki ReMake preview](https://img.youtube.com/vi/8wfRWcsnzrg/0.jpg)](https://www.youtube.com/watch?v=8wfRWcsnzrg)
+[![Watch the Aniki ReMake preview](https://img.youtube.com/vi/GEW4DW2bbHg/0.jpg)](https://www.youtube.com/watch?v=GEW4DW2bbHg)
 
 </div>
 
