@@ -4,7 +4,7 @@
                     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
                     mc:Ignorable="d">
 
-    <!-- Définition du style pour les éléments de la liste de jeux -->
+    <!-- Game list items -->
     <Style x:Key="ListGameItemStyle" TargetType="ListBoxItem">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Focusable" Value="True" />
@@ -31,12 +31,13 @@
                                         <Setter Property="BorderBrush" Value="{DynamicResource FocusGameBorderBrush}"/>
 
                                         <Style.Triggers>
-                                            <!-- Animated border: instantiated only for the focused cover. -->
+                                            <!-- Animated border on the focused cover -->
                                             <MultiDataTrigger>
                                                 <MultiDataTrigger.Conditions>
                                                     <Condition Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="True"/>
                                                     <Condition Binding="{Binding RelativeSource={RelativeSource Self}, Path=Visibility}" Value="Visible"/>
-                                                    <Condition Binding="{PluginSettings Plugin=AnikiHelper, Path=Options[AnimatedBorderCover]}" Value="True"/>
+                                                    <Condition Binding="{PluginSettings Plugin=AnikiHelper, Path=Options[HubAnimatedFocusBorder], FallbackValue=False}" Value="True"/>
+                                                    <Condition Binding="{PluginSettings Plugin=AnikiHelper, Path=Options[FocusOutlineSlideEnabled], FallbackValue=True}" Value="False"/>
                                                     <Condition Binding="{PluginSettings Plugin=AnikiHelper, Path=Options[PerformanceMode]}" Value="False"/>
                                                     <Condition Binding="{Binding RelativeSource={RelativeSource AncestorType=Window}, Path=IsActive}" Value="True"/>
                                                 </MultiDataTrigger.Conditions>
@@ -67,7 +68,7 @@
                                                 </MultiDataTrigger.ExitActions>
                                             </MultiDataTrigger>
 
-                                            <!-- 100% achievement border is now queried only for the focused cover. -->
+                                            <!-- 100% border on the focused cover -->
                                             <DataTrigger Binding="{PluginSettings Plugin=PlayniteAchievements, Path=Percent}" Value="100">
                                                 <Setter Property="BorderThickness" Value="4"/>
                                                 <Setter Property="BorderBrush">
@@ -136,7 +137,7 @@
 
                     <Grid x:Name="ListBoxGrid"
                           RenderTransformOrigin="0.5,0.5"
-                          Margin="{Settings FullscreenItemSpacingMargin}"
+                          Margin="{DynamicResource AnikiCoverSpacingMargin}"
                           d:DataContext="{x:Static DesignMainViewModel.DesignSelectedGameIntance}">
 
                         <Grid.RenderTransform>
@@ -179,7 +180,7 @@
                                 BorderThickness="0"
                                 Background="#7000" />
 
-                        <!-- Éléments visuels pour le focus -->
+                        <!-- Focus visuals -->
                         <Grid x:Name="MainGrid">
                             <Grid.Style>
                                 <Style TargetType="Grid">
@@ -196,9 +197,7 @@
                                 </Style>
                             </Grid.Style>
 
-                            <!-- Step 4G: lazy focus border.
-                                 Non-focused covers no longer instantiate the border/animated brush
-                                 or the PlayniteAchievements Percent binding. -->
+                            <!-- Lazy focus border -->
                             <ContentControl x:Name="MainBorderHost"
                                             Content="{Binding}"
                                             IsHitTestVisible="False"
@@ -221,7 +220,7 @@
 
                         <TextBlock x:Name="InstallFont" Visibility="Collapsed"
                                    Opacity="0"
-                                   FontSize="26" Foreground="White"
+                                   FontSize="26"
                                    VerticalAlignment="Top" HorizontalAlignment="Right"
                                    TextAlignment="Center" Margin="12,25">
                             <TextBlock.Style>
@@ -229,35 +228,81 @@
                                     <!-- Default: uninstalled/download icon -->
                                     <Setter Property="Text" Value="&#xef08;"/>
                                     <Setter Property="FontFamily" Value="{StaticResource FontIcoFont}"/>
-                                    <!-- GG.deals entries are wishlist items, not installable library games. -->
+                                    <Setter Property="Foreground" Value="White"/>
+                                    <!-- Deals -->
                                     <Style.Triggers>
                                         <DataTrigger Binding="{Binding Game.Source.Name}" Value="GG.deals Wishlist">
                                             <Setter Property="Text" Value="&#xE7BF;"/>
+                                            <Setter Property="FontFamily" Value="{StaticResource FontIcons}"/>
+                                        </DataTrigger>
+                                        <!-- Paused glyph -->
+                                        <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=ListBoxItem}, Path=Tag.State}"
+                                                     Value="AnikiSteamLibraryPaused">
+                                            <Setter Property="Text" Value="{DynamicResource AnikiSteamTransferPauseGlyph}"/>
                                             <Setter Property="FontFamily" Value="{StaticResource FontIcons}"/>
                                         </DataTrigger>
                                     </Style.Triggers>
                                 </Style>
                             </TextBlock.Style>
                         </TextBlock>
+                        <!-- Transfer progress -->
+                        <ContentControl HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                                        Margin="0" Focusable="False" IsHitTestVisible="False"
+                                        Tag="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=Tag}"
+                                        Style="{DynamicResource AnikiSteamTransferHostStyle}" />
+
+
+                        <!-- Click on a focused item opens details -->
+                        <Button x:Name="Clicker"
+                                Visibility="Hidden"
+                                Panel.ZIndex="500"
+                                Command="{Binding DataContext.ToggleGameDetailsCommand, RelativeSource={RelativeSource AncestorType=Window}}">
+                            <!-- Mouse layer over the whole item -->
+                            <Button.Style>
+                                <Style TargetType="Button">
+                                    <Setter Property="Width" Value="Auto"/>
+                                    <Setter Property="Height" Value="Auto"/>
+                                    <Setter Property="MinWidth" Value="0"/>
+                                    <Setter Property="MinHeight" Value="0"/>
+                                    <Setter Property="Margin" Value="0"/>
+                                    <Setter Property="Padding" Value="0"/>
+                                    <Setter Property="HorizontalAlignment" Value="Stretch"/>
+                                    <Setter Property="VerticalAlignment" Value="Stretch"/>
+                                    <Setter Property="Focusable" Value="False"/>
+                                    <Setter Property="IsTabStop" Value="False"/>
+                                    <Setter Property="IsHitTestVisible" Value="True"/>
+                                    <Setter Property="Background" Value="Transparent"/>
+                                    <Setter Property="BorderThickness" Value="0"/>
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border Background="Transparent"/>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </Button.Style>
+                        </Button>
                     </Grid>
 
                     <ControlTemplate.Triggers>
                         <!-- Focus -->
                         <Trigger Property="IsFocused" Value="True">
                             <Setter Property="Canvas.ZIndex" Value="90" />
+                            <Setter TargetName="Clicker" Property="Visibility" Value="Visible"/>
                         </Trigger>
                         <Trigger Property="IsFocused" Value="False">
                             <Setter Property="Opacity" Value="0.9" TargetName="InstallFont" />
                         </Trigger>
-                        <!-- Sélection -->
+                        <!-- Selection -->
                         <Trigger Property="IsSelected" Value="True">
                             <Setter Property="Visibility" Value="Collapsed" TargetName="GameTitleBackground" />
                         </Trigger>
-                        <!-- Survole de la souris -->
+                        <!-- Mouse over -->
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter Property="Visibility" Value="Collapsed" TargetName="GameTitleBackground" />
                         </Trigger>
-                        <!-- Affichage de l'icône d'installation -->
+                        <!-- Install icon -->
                         <MultiDataTrigger>
                             <MultiDataTrigger.Conditions>
                                 <Condition Binding="{Binding IsInstalled}" Value="False" />
@@ -266,12 +311,18 @@
                             <Setter Property="Visibility" Value="Visible" TargetName="InstallFont" />
                             <Setter Property="Opacity" Value="1" TargetName="InstallFont" />
                         </MultiDataTrigger>
-                        <!-- Etat 1 : Focus + Hover -->
+                        <!-- Paused transfer icon -->
+                        <DataTrigger Binding="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=Tag.State}" Value="AnikiSteamLibraryPaused">
+                            <Setter Property="Visibility" Value="Visible" TargetName="InstallFont"/>
+                            <Setter Property="Opacity" Value="1" TargetName="InstallFont"/>
+                        </DataTrigger>
+<!-- Etat 1 : Focus + Hover -->
                         <MultiDataTrigger>
                             <MultiDataTrigger.Conditions>
                                 <Condition Binding="{Binding IsFocused, RelativeSource={RelativeSource Self}}" Value="True"/>
                                 <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource Self}}" Value="True"/>
                                 <Condition Binding="{PluginSettings Plugin=AnikiHelper, Path=Options[PerformanceMode]}" Value="False"/>
+                                <Condition Binding="{PluginSettings Plugin=AnikiHelper, Path=Options[FocusOutlineSlideEnabled], FallbackValue=True}" Value="False"/>
                             </MultiDataTrigger.Conditions>
                             <MultiDataTrigger.EnterActions>
                                 <RemoveStoryboard BeginStoryboardName="BS_None"/>
@@ -289,6 +340,7 @@
                                 <Condition Binding="{Binding IsFocused, RelativeSource={RelativeSource Self}}" Value="True"/>
                                 <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource Self}}" Value="False"/>
                                 <Condition Binding="{PluginSettings Plugin=AnikiHelper, Path=Options[PerformanceMode]}" Value="False"/>
+                                <Condition Binding="{PluginSettings Plugin=AnikiHelper, Path=Options[FocusOutlineSlideEnabled], FallbackValue=True}" Value="False"/>
                             </MultiDataTrigger.Conditions>
                             <MultiDataTrigger.EnterActions>
                                 <RemoveStoryboard BeginStoryboardName="BS_None"/>
@@ -349,7 +401,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ListBoxItem">
-                    <Grid Margin="{Settings FullscreenItemSpacingMargin}"
+                    <Grid Margin="{DynamicResource AnikiCoverSpacingMargin}"
                           RenderTransformOrigin="0.5,0.5"
                           d:DataContext="{x:Static DesignMainViewModel.DesignSelectedGameIntance}">
                     </Grid>

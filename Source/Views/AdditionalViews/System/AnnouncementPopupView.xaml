@@ -1,0 +1,88 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Style x:Key="AnnouncementPopupStyle" TargetType="ContentControl">
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <ControlTemplate.Resources>
+                        <Style x:Key="AnnouncementAction" TargetType="ButtonEx">
+                            <Setter Property="Template" Value="{DynamicResource AnikiButtonTemplate}"/>
+                            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                            <Setter Property="Background" Value="Transparent"/>
+                            <Setter Property="BorderBrush" Value="{DynamicResource AnikiSettingsFlatRowLine}"/>
+                            <Setter Property="BorderThickness" Value="2"/>
+                            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+                            <Setter Property="MinHeight" Value="62"/>
+                            <Setter Property="Padding" Value="14,10"/>
+                            <Setter Property="FontSize" Value="20"/>
+                            <Setter Property="FontWeight" Value="SemiBold"/>
+                            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                            <Setter Property="VerticalContentAlignment" Value="Center"/>
+                        </Style>
+                    </ControlTemplate.Resources>
+                    <Grid Background="#B3000000" TextElement.FontFamily="{DynamicResource FontMain}"
+                          KeyboardNavigation.DirectionalNavigation="Contained" KeyboardNavigation.TabNavigation="Cycle"
+                          FocusManager.FocusedElement="{Binding ElementName=AnnouncementDiscoverButton}">
+                        <Viewbox StretchDirection="DownOnly" Margin="36">
+                            <Border Width="1480" Height="720" Padding="38" Background="{DynamicResource BackgroundMenu}"
+                                    CornerRadius="{DynamicResource AnikiCornerRow}" BorderThickness="2"
+                                    BorderBrush="{DynamicResource AnikiSettingsFlatRowLine}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="680"/>
+                                        <ColumnDefinition Width="44"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <DockPanel>
+                                        <Grid DockPanel.Dock="Bottom" Margin="0,22,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="6*"/>
+                                                <ColumnDefinition Width="14"/>
+                                                <ColumnDefinition Width="5*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <ButtonEx x:Name="AnnouncementDiscoverButton" Style="{StaticResource AnnouncementAction}"
+                                                      Command="{PluginSettings Plugin=AnikiHelper, Path=AnnouncementDiscoverCommand}">
+                                                <TextBlock Text="{PluginSettings Plugin=AnikiHelper, Path=AnnouncementPopupDiscoverText}" TextAlignment="Center" TextWrapping="Wrap"/>
+                                            </ButtonEx>
+                                            <ButtonEx Grid.Column="2" x:Name="AnnouncementCloseButton" Style="{StaticResource AnnouncementAction}"
+                                                      Command="{PluginSettings Plugin=AnikiHelper, Path=AnnouncementCloseCommand}">
+                                                <TextBlock Text="{DynamicResource LOCCloseLabel}" TextAlignment="Center" TextWrapping="Wrap"/>
+                                            </ButtonEx>
+                                        </Grid>
+                                        <Border x:Name="AnnouncementPicture" DockPanel.Dock="Top" Height="382" Tag="{PluginSettings Plugin=AnikiHelper, Path=AnnouncementPopupImage}" CornerRadius="{DynamicResource AnikiCornerRow}">
+                                            <Border.Background>
+                                                <ImageBrush ImageSource="{Binding Tag, ElementName=AnnouncementPicture}"
+                                                            Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                            </Border.Background>
+                                        </Border>
+                                        <StackPanel VerticalAlignment="Center" Margin="0,16,0,0">
+                                            <TextBlock Text="{PluginSettings Plugin=AnikiHelper, Path=AnnouncementPopupTitle}" TextWrapping="Wrap"
+                                                       MaxHeight="84" TextTrimming="CharacterEllipsis"
+                                                       FontSize="32" FontWeight="Bold" Foreground="{DynamicResource TextBrush}"/>
+                                            <TextBlock Text="{PluginSettings Plugin=AnikiHelper, Path=AnnouncementPopupSummary}" TextWrapping="Wrap" Margin="0,8,0,0"
+                                                       MaxHeight="58" TextTrimming="CharacterEllipsis"
+                                                       FontSize="20" LineHeight="28" Foreground="{DynamicResource TextBrush}" Opacity="0.82"/>
+                                        </StackPanel>
+                                    </DockPanel>
+
+                                    <DockPanel Grid.Column="2">
+                                        <TextBlock DockPanel.Dock="Top" Text="{PluginSettings Plugin=AnikiHelper, Path=AnnouncementPopupLabel}" Margin="0,0,0,18"
+                                                   Foreground="{DynamicResource TextHighlightBrush}" FontWeight="SemiBold" FontSize="17"/>
+                                        <ScrollViewer x:Name="AnnouncementScroll" Focusable="False" CanContentScroll="False"
+                                                      VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                            <TextBlock Text="{PluginSettings Plugin=AnikiHelper, Path=AnnouncementPopupBody}" TextWrapping="Wrap" Margin="0,0,18,0"
+                                                       FontSize="20" LineHeight="30" Foreground="{DynamicResource TextBrush}"/>
+                                        </ScrollViewer>
+                                    </DockPanel>
+                                </Grid>
+                            </Border>
+                        </Viewbox>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

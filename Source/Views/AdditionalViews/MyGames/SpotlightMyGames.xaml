@@ -1,0 +1,434 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib"
+                    xmlns:aniui="clr-namespace:AnikiHelper.Services.UI;assembly=AnikiHelper"
+                    xmlns:aniki="clr-namespace:AnikiHelper;assembly=AnikiHelper">
+
+    <!-- Spotlight My games view, loaded only when My games display = Spotlight.
+         Main.xaml shows it in AnikiSpotlightHost over Playnite's horizontal layout:
+         the cover row, filter bar, background and trailer stay Playnite's own. -->
+
+    <!-- Covers under the header: the Cover size setting times this scale (Normal 345 x 0.64 = 220) -->
+    <sys:Double x:Key="AnikiSpotlightCoverScale">0.64</sys:Double>
+    <!-- Margin the cover template keeps around the cover inside its slot -->
+    <sys:Double x:Key="AnikiSpotlightCoverPadding">20</sys:Double>
+    <!-- Covers shown in the row for each Cover size: the row is as wide as its covers -->
+    <sys:Double x:Key="AnikiSpotlightCoversSmall">7</sys:Double>
+    <sys:Double x:Key="AnikiSpotlightCoversNormal">6</sys:Double>
+    <sys:Double x:Key="AnikiSpotlightCoversLarge">5</sys:Double>
+
+    <!-- Last played: Today, Yesterday, 3 days ago, then Played on 22 Nov (Aniki Helper) -->
+    <aniui:SpotlightLastPlayedConverter x:Key="AnikiSpotlightLastPlayed" />
+    <!-- Left content follows the filter bar: the host's Tag carries the bar's slide offset (Main.xaml) -->
+    <aniui:SpotlightLiftConverter x:Key="AnikiSpotlightLift" />
+    <!-- Logo from the file on disk (cached): the name shows only when the game has no logo -->
+    <aniui:SpotlightLogoConverter x:Key="AnikiSpotlightLogo" />
+
+    <!-- Small info chip -->
+    <Style x:Key="AnikiSpotlightChip" TargetType="Border">
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Padding" Value="14,6,16,7" />
+        <Setter Property="Margin" Value="0,0,10,0" />
+        <!-- Same colours as every other pill -->
+<Setter Property="Background" Value="{DynamicResource AnikiPillBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AnikiPillTextBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+
+    <Style x:Key="AnikiSpotlightChipIcon" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{DynamicResource FontIcons}" />
+        <Setter Property="FontSize" Value="17" />
+        <Setter Property="Margin" Value="0,1,9,0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Foreground" Value="{DynamicResource AnikiPillTextBrush}" />
+    </Style>
+
+    <Style x:Key="AnikiSpotlightChipText" TargetType="TextBlock" BasedOn="{StaticResource TextBlockBaseStyle}">
+        <Setter Property="FontSize" Value="19" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Foreground" Value="{DynamicResource AnikiPillTextBrush}" />
+    </Style>
+
+    <!-- Round icon button: Options, Notes, Trailer -->
+    <Style x:Key="AnikiSpotlightIconButton" TargetType="ButtonEx" BasedOn="{StaticResource GameOptionScaleStyle}">
+        <Setter Property="Width" Value="50" />
+        <Setter Property="Height" Value="50" />
+        <Setter Property="Margin" Value="0,0,14,0" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+    </Style>
+
+    <DataTemplate x:Key="AnikiSpotlightMyGamesTemplate">
+      <Grid>
+        <!-- Rounded vignette: dark on the left and the bottom, the top right stays clear for the background or trailer.
+             Same colors as the left shade of the other views (theme color ShadeBottom); the left shade opacity option does not apply here -->
+        <Border IsHitTestVisible="False">
+            <Border.Background>
+                <RadialGradientBrush Center="0.85,0.45" GradientOrigin="0.85,0.45" RadiusX="0.75" RadiusY="1.05">
+                    <GradientStop Color="{DynamicResource ShadeBottom_Stop4}" Offset="0" />
+                    <GradientStop Color="{DynamicResource ShadeBottom_Stop4}" Offset="0.42" />
+                    <GradientStop Color="{DynamicResource ShadeBottom_Stop2}" Offset="0.58" />
+                    <GradientStop Color="{DynamicResource ShadeBottom_Stop1}" Offset="0.72" />
+                    <GradientStop Color="{DynamicResource ShadeBottom_Stop0}" Offset="1" />
+                </RadialGradientBrush>
+            </Border.Background>
+        </Border>
+        <!-- Bottom shade, Spotlight's own: theme colors, fixed opacity (the bottom shade opacity option does not apply).
+             Lighter than the game list shade: it adds to the vignette, so the bottom keeps the same tint as the left -->
+        <Border IsHitTestVisible="False" VerticalAlignment="Bottom" Height="600">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,1" EndPoint="0,0">
+                    <GradientStop Color="{DynamicResource ShadeBottom_Stop1}" Offset="0" />
+                    <GradientStop Color="{DynamicResource ShadeBottom_Stop2}" Offset="0.35" />
+                    <GradientStop Color="{DynamicResource ShadeBottom_Stop3}" Offset="0.6" />
+                    <GradientStop Color="{DynamicResource ShadeBottom_Stop4}" Offset="0.85" />
+                </LinearGradientBrush>
+            </Border.Background>
+        </Border>
+
+        <!-- Soft extra shade behind the header text -->
+        <Border IsHitTestVisible="False">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                    <GradientStop Color="{DynamicResource ShadeBottom_Stop1}" Offset="0" />
+                    <GradientStop Color="{DynamicResource ShadeBottom_Stop2}" Offset="0.3" />
+                    <GradientStop Color="{DynamicResource ShadeBottom_Stop4}" Offset="0.5" />
+                </LinearGradientBrush>
+            </Border.Background>
+        </Border>
+
+        <!-- Cover row: the selected game is always first and the row slides (Aniki Helper).
+             Covers line up with the header (150 = 130 + the 20 cover padding); its width follows the number of covers: the bottom right stays for the background or trailer. -->
+        <aniui:SpotlightGameRow x:Name="AnikiSpotlightRow" RenderTransform="{Binding Tag, RelativeSource={RelativeSource AncestorType=ContentControl, AncestorLevel=1}, Converter={StaticResource AnikiSpotlightLift}}"
+                                VerticalAlignment="Bottom"
+                                HorizontalAlignment="Left"
+                                Margin="130,0,0,50" />
+
+        <!-- Centered between the top bar (90) and the cover row (about 240 from the bottom) -->
+        <Grid x:Name="AnikiSpotlightHeader" RenderTransform="{Binding Tag, RelativeSource={RelativeSource AncestorType=ContentControl, AncestorLevel=1}, Converter={StaticResource AnikiSpotlightLift}}"
+              Margin="150,0,0,382"
+              Width="900"
+              HorizontalAlignment="Left"
+              VerticalAlignment="Bottom"
+              Effect="{DynamicResource SoftTextShadow}">
+
+            <StackPanel Orientation="Vertical">
+                <!-- Buttons stay put: only the infos above them fade -->
+                <StackPanel x:Name="AnikiSpotlightInfo" Orientation="Vertical">
+                <!-- Logo, infos and description fade in together once the description is known: animated by the cover row (Aniki Helper) -->
+
+                <!-- Logo, else the game name -->
+                <!-- Header anchored on its buttons: a short description brings the logo down, no gap above the buttons.
+                     Tallest case (logo 225 + full description, about 20 px) stays under the top bar with the filter bar shown -->
+                <Grid MinHeight="120" HorizontalAlignment="Left">
+                    <TextBlock x:Name="SpotlightLogoPath" Tag="{Api Paths.ConfigurationPath}" Visibility="Collapsed">
+                        <TextBlock.Text>
+                            <MultiBinding StringFormat="{}{0}\ExtraMetadata\games\{1}\logo.png">
+                                <Binding RelativeSource="{RelativeSource Self}" Path="Tag" />
+                                <Binding Path="SelectedGame.Id" />
+                            </MultiBinding>
+                        </TextBlock.Text>
+                    </TextBlock>
+
+                    <Image x:Name="SpotlightLogo"
+                           Stretch="Uniform"
+                           MaxWidth="560"
+                           MaxHeight="225"
+                           HorizontalAlignment="Left"
+                           VerticalAlignment="Bottom"
+                           RenderOptions.BitmapScalingMode="Fant">
+                        <Image.Style>
+                            <Style TargetType="Image">
+                                <Setter Property="Source" Value="{Binding ElementName=SpotlightLogoPath, Path=Text, Converter={StaticResource AnikiSpotlightLogo}, NotifyOnTargetUpdated=True}" />
+                                <Style.Triggers>
+                                    <!-- Fade in on each new game -->
+                                    <EventTrigger RoutedEvent="Binding.TargetUpdated">
+                                        <BeginStoryboard>
+                                            <Storyboard>
+                                                <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.35">
+                                                    <DoubleAnimation.EasingFunction>
+                                                        <CubicEase EasingMode="EaseOut" />
+                                                    </DoubleAnimation.EasingFunction>
+                                                </DoubleAnimation>
+                                            </Storyboard>
+                                        </BeginStoryboard>
+                                    </EventTrigger>
+                                    <!-- As the Horizontal view: no logo and no name while scrolling fast, nothing loads -->
+                                    <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=IsFastNavigating, FallbackValue=False}" Value="True">
+                                        <Setter Property="Source" Value="{x:Null}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Image.Style>
+                    </Image>
+
+                    <TextBlock Text="{Binding SelectedGame.DisplayName, NotifyOnTargetUpdated=True}"
+                               Foreground="{DynamicResource TextBrush}"
+                               FontSize="58"
+                               FontWeight="SemiBold"
+                               TextWrapping="Wrap"
+                               TextTrimming="CharacterEllipsis"
+                               MaxWidth="880"
+                               MaxHeight="160"
+                               VerticalAlignment="Bottom"
+>
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource TextBlockBaseStyle}">
+                                <Setter Property="Visibility" Value="{Binding ElementName=SpotlightLogoPath, Path=Text, Converter={StaticResource AnikiSpotlightLogo}, ConverterParameter=Name}" />
+                                <Style.Triggers>
+                                    <!-- Fade in on each new game -->
+                                    <EventTrigger RoutedEvent="Binding.TargetUpdated">
+                                        <BeginStoryboard>
+                                            <Storyboard>
+                                                <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.35">
+                                                    <DoubleAnimation.EasingFunction>
+                                                        <CubicEase EasingMode="EaseOut" />
+                                                    </DoubleAnimation.EasingFunction>
+                                                </DoubleAnimation>
+                                            </Storyboard>
+                                        </BeginStoryboard>
+                                    </EventTrigger>
+                                    <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=IsFastNavigating, FallbackValue=False}" Value="True">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Grid>
+
+                <!-- Genre · year -->
+                <StackPanel Orientation="Horizontal" Margin="2,18,0,0" Opacity="0.8">
+                    <TextBlock Text="{Binding SelectedGame.Genres[0]}" Style="{StaticResource TextBlockBaseStyle}" FontSize="21" Foreground="{DynamicResource TextBrush}" />
+                    <TextBlock Text="  ·  " FontSize="21" Foreground="{DynamicResource TextBrush}">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource TextBlockBaseStyle}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding SelectedGame.ReleaseYear}" Value="{x:Null}">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding SelectedGame.Genres.Count, FallbackValue=0}" Value="0">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <TextBlock Text="{Binding SelectedGame.ReleaseYear}" Style="{StaticResource TextBlockBaseStyle}" FontSize="21" Foreground="{DynamicResource TextBrush}" />
+                </StackPanel>
+
+                <!-- Chips, same order and place as the default details view: library, achievements, then play time, last session -->
+                <WrapPanel Orientation="Horizontal" Margin="0,16,0,0">
+                    <Border>
+                        <Border.Style>
+                            <Style TargetType="Border" BasedOn="{StaticResource AnikiSpotlightChip}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding SelectedGame.Source}" Value="{x:Null}">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding SelectedGame.Source.Name}" Value="">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE8F1;" Style="{StaticResource AnikiSpotlightChipIcon}" />
+                            <TextBlock Text="{Binding SelectedGame.Source.Name}" Style="{StaticResource AnikiSpotlightChipText}" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border>
+                        <Border.Style>
+                            <Style TargetType="Border" BasedOn="{StaticResource AnikiSpotlightChip}">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{PluginSettings Plugin=PlayniteAchievements, Path=HasData, FallbackValue=False}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{PluginSettings Plugin=PlayniteAchievements, Path=Total, FallbackValue=0}" Value="0">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE903;" Style="{StaticResource AnikiSpotlightChipIcon}" FontFamily="{DynamicResource FontIcomoon}" />
+                            <TextBlock Text="{PluginSettings Plugin=PlayniteAchievements, Path=Unlocked, FallbackValue='-'}" Style="{StaticResource AnikiSpotlightChipText}" />
+                            <TextBlock Text=" / " Style="{StaticResource AnikiSpotlightChipText}" />
+                            <TextBlock Text="{PluginSettings Plugin=PlayniteAchievements, Path=Total, FallbackValue='-'}" Style="{StaticResource AnikiSpotlightChipText}" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource AnikiSpotlightChip}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE823;" Style="{StaticResource AnikiSpotlightChipIcon}" />
+                            <TextBlock Text="{Binding SelectedGame.Playtime, Converter={StaticResource PlayTimeToStringConverter}}" Style="{StaticResource AnikiSpotlightChipText}" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border>
+                        <Border.Style>
+                            <Style TargetType="Border" BasedOn="{StaticResource AnikiSpotlightChip}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding SelectedGame.LastActivity}" Value="{x:Null}">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <StackPanel Orientation="Horizontal">
+                            <!-- Last played (history icon) -->
+                            <TextBlock Text="&#xE81C;" Style="{StaticResource AnikiSpotlightChipIcon}" />
+                            <TextBlock Text="{Binding SelectedGame.LastActivity, Converter={StaticResource AnikiSpotlightLastPlayed}}" Style="{StaticResource AnikiSpotlightChipText}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Age rating (shield icon) -->
+                    <Border>
+                        <Border.Style>
+                            <Style TargetType="Border" BasedOn="{StaticResource AnikiSpotlightChip}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding ElementName=SpotlightAgeRatingText, Path=Text}" Value="">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=Options[AgeRatingOnMainScreen]}" Value="False">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xEA18;" Style="{StaticResource AnikiSpotlightChipIcon}" />
+                            <TextBlock x:Name="SpotlightAgeRatingText" Style="{StaticResource AgeRatingNameTextStyle}" FontSize="19" Foreground="{DynamicResource AnikiPillTextBrush}" />
+                        </StackPanel>
+                    </Border>
+                </WrapPanel>
+
+                <!-- Description: built once navigation settles. Fixed height: the centered header never moves when it arrives -->
+                <Grid Width="760" MaxHeight="104" VerticalAlignment="Top" Margin="2,18,0,0" HorizontalAlignment="Left" Focusable="False" IsHitTestVisible="False">
+                    <!-- Short description: Steam's, in Playnite's language, else the game's first sentences (Aniki Helper) -->
+                    <TextBlock Text="{Binding Source={x:Static aniki:AnikiHelper.Instance}, Path=Settings.SpotlightDescription, NotifyOnTargetUpdated=True}"
+                               FontSize="18"
+                               FontFamily="{DynamicResource FontMain}"
+                               Foreground="{DynamicResource TextBrush}"
+                               TextWrapping="Wrap"
+                               TextTrimming="WordEllipsis"
+                               LineHeight="26"
+                               VerticalAlignment="Top">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=IsFastNavigating, FallbackValue=False}" Value="True">
+                                        <Setter Property="Visibility" Value="Hidden" />
+                                    </DataTrigger>
+                                    <EventTrigger RoutedEvent="Binding.TargetUpdated">
+                                        <BeginStoryboard>
+                                            <Storyboard>
+                                                <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.35" />
+                                            </Storyboard>
+                                        </BeginStoryboard>
+                                    </EventTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Grid>
+
+                </StackPanel>
+
+                <!-- Actions: Up from the cover row lands here (Aniki Helper navigation) -->
+                <StackPanel x:Name="AnikiSpotlightButtons"
+                            Orientation="Horizontal"
+                            Margin="0,24,0,0"
+                            HorizontalAlignment="Left"
+                            KeyboardNavigation.DirectionalNavigation="Contained">
+
+                    <!-- Play / Install -->
+                    <ButtonEx x:Name="AnikiSpotlightPlay"
+                              Command="{Binding ActivateSelectedCommand}"
+                              MinWidth="210"
+                              Margin="0,0,14,0"
+                              Padding="22,0"
+                              HorizontalContentAlignment="Center">
+                        <ButtonEx.Style>
+                            <Style TargetType="ButtonEx" BasedOn="{StaticResource ButtonContext}">
+                                <Setter Property="Content" Value="{DynamicResource LOCPlayGame}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding SelectedGame.IsInstalled}" Value="False">
+                                        <Setter Property="Content" Value="{DynamicResource LOCInstallGame}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ButtonEx.Style>
+                    </ButtonEx>
+
+                    <!-- Details -->
+                    <ButtonEx x:Name="AnikiSpotlightDetails"
+                              Command="{Binding ToggleGameDetailsCommand}"
+                              Content="{DynamicResource LOCAnikiSpotlightDetails}"
+                              Style="{StaticResource ButtonContext}"
+                              MinWidth="210"
+                              Margin="0,0,22,0"
+                              HorizontalContentAlignment="Center" />
+
+                    <!-- Game options -->
+                    <ButtonEx x:Name="AnikiSpotlightOptions"
+                              Command="{Binding OpenGameMenuCommand}"
+                              Style="{StaticResource AnikiSpotlightIconButton}">
+                        <TextBlock Text="&#xE712;" FontFamily="{DynamicResource FontIcons}" FontSize="22" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </ButtonEx>
+
+                    <!-- Game notes -->
+                    <ButtonEx x:Name="AnikiSpotlightNotes"
+                              Command="{PluginSettings Plugin=AnikiHelper, Path=OpenGameNotesCommand}"
+                              Style="{StaticResource AnikiSpotlightIconButton}">
+                        <TextBlock Text="&#xE70B;" FontFamily="{DynamicResource FontIcons}" FontSize="22" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </ButtonEx>
+
+                    <!-- Trailer in fullscreen -->
+                    <ButtonEx x:Name="AnikiSpotlightTrailer"
+                              Command="{PluginSettings Plugin=AnikiHelper, Path=SpotlightTrailerCommand}"
+                              Style="{StaticResource AnikiSpotlightIconButton}">
+                        <TextBlock Text="&#xE714;" FontFamily="{DynamicResource FontIcons}" FontSize="22" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </ButtonEx>
+                </StackPanel>
+            </StackPanel>
+        </Grid>
+
+        <!-- Controller hints, bottom right: Select / Start only (A, X, Y do nothing here).
+             Shown while the filter bar is hidden (host Tag = 90), as the hub does with its bottom bar -->
+        <StackPanel Orientation="Horizontal"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Bottom"
+                    Margin="0,0,20,10"
+                    Effect="{DynamicResource SoftTextShadow}">
+            <StackPanel.Style>
+                <Style TargetType="StackPanel">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=ContentControl, AncestorLevel=1}}" Value="90">
+                            <Setter Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=Options[ControllerShortcutBar]}" Value="False">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </StackPanel.Style>
+            <ButtonEx Style="{DynamicResource ButtonBottomMenuDual}"
+                      Tag="Back"
+                      Content="{DynamicResource LOCAnikiNotificationCenter}"
+                      CommandParameter="{DynamicResource LOCAnikiQuickLaunch}"
+                      Focusable="False"
+                      IsTabStop="False" />
+            <ButtonEx Style="{DynamicResource ButtonBottomMenuDual}"
+                      Tag="Start"
+                      Content="{DynamicResource LOCMainMenu}"
+                      CommandParameter="{DynamicResource LOCPower}"
+                      Focusable="False"
+                      IsTabStop="False" />
+        </StackPanel>
+      </Grid>
+    </DataTemplate>
+
+</ResourceDictionary>

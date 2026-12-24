@@ -1,0 +1,854 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib"
+                    xmlns:pc="clr-namespace:Playnite.Controls;assembly=Playnite">
+
+    <!-- Files app: controller file explorer (home, folders, preview) -->
+    <Style x:Key="FileManagerWindowStyle" TargetType="ContentControl">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <ControlTemplate.Resources>
+                        <!-- Shared focus look: accent outline, flat row focus fill -->
+                        <Style x:Key="FileFocusBase" TargetType="ButtonEx">
+                            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ButtonEx">
+                                        <Border x:Name="FileFrame"
+                                                CornerRadius="12"
+                                                BorderThickness="2"
+                                                BorderBrush="Transparent"
+                                                Background="Transparent"
+                                                RenderTransformOrigin="0.5,0.5"
+                                                Padding="{TemplateBinding Padding}">
+                                            <Border.RenderTransform>
+                                                <ScaleTransform/>
+                                            </Border.RenderTransform>
+                                            <ContentPresenter/>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="Tag" Value="card">
+                                                <Setter TargetName="FileFrame" Property="Background" Value="{DynamicResource AnikiSettingsFlatRowBackground}"/>
+                                                <Setter TargetName="FileFrame" Property="BorderBrush" Value="{DynamicResource AnikiSettingsFlatRowLine}"/>
+                                            </Trigger>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="FileFrame" Property="BorderBrush" Value="{DynamicResource FocusGameBorderBrush}"/>
+                                            </Trigger>
+                                            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                                <Setter TargetName="FileFrame" Property="BorderBrush" Value="{DynamicResource FocusGameBorderBrush}"/>
+                                                <Setter TargetName="FileFrame" Property="Background" Value="{DynamicResource AnikiSettingsFlatRowFocus}"/>
+                                            </Trigger>
+                                            <MultiTrigger>
+                                                <MultiTrigger.Conditions>
+                                                    <Condition Property="IsKeyboardFocusWithin" Value="True"/>
+                                                    <Condition Property="Tag" Value="card"/>
+                                                </MultiTrigger.Conditions>
+                                                <Setter TargetName="FileFrame" Property="RenderTransform">
+                                                    <Setter.Value>
+                                                        <ScaleTransform ScaleX="1.04" ScaleY="1.04"/>
+                                                    </Setter.Value>
+                                                </Setter>
+                                            </MultiTrigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+
+                        <!-- Sidebar entry -->
+                        <DataTemplate x:Key="FileSideTemplate">
+                            <ButtonEx Style="{StaticResource FileFocusBase}" Height="48" Margin="0,2" Padding="12,0"
+                                      Command="{PluginSettings Plugin=AnikiHelper, Path=FileManagerGoCommand}" CommandParameter="{Binding FullPath}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="34"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding Glyph}"
+                                               FontFamily="{DynamicResource FontIcons}"
+                                               FontSize="18"
+                                               Foreground="{DynamicResource TextHighlightBrush}"
+                                               VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="1"
+                                               Text="{Binding Name}"
+                                               FontSize="17"
+                                               Foreground="{DynamicResource TextBrush}"
+                                               TextTrimming="CharacterEllipsis"
+                                               VerticalAlignment="Center"/>
+                                </Grid>
+                            </ButtonEx>
+                        </DataTemplate>
+
+                        <!-- Thumbnail or type icon -->
+                        <DataTemplate x:Key="FileArtTemplate">
+                            <Grid>
+                                <Border CornerRadius="10" Background="#26000000"/>
+                                <TextBlock Text="{Binding Glyph}"
+                                           FontFamily="{DynamicResource FontIcons}"
+                                           FontSize="44"
+                                           Foreground="{DynamicResource TextHighlightBrush}"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"/>
+                                <Border CornerRadius="10">
+                                    <Border.Background>
+                                        <ImageBrush ImageSource="{Binding Thumb}" Stretch="UniformToFill"/>
+                                    </Border.Background>
+                                </Border>
+                                <!-- Favourite folder -->
+                                <Border Background="{DynamicResource TextHighlightBrush}"
+                                        CornerRadius="9"
+                                        Width="26"
+                                        Height="26"
+                                        Margin="0,6,6,0"
+                                        HorizontalAlignment="Right"
+                                        VerticalAlignment="Top">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsFavorite}" Value="True">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <TextBlock Text="&#xE718;"
+                                               FontFamily="{DynamicResource FontIcons}"
+                                               FontSize="13"
+                                               Foreground="#101722"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"/>
+                                </Border>
+                            </Grid>
+                        </DataTemplate>
+
+                        <!-- Grid tile: art on top, name and details below -->
+                        <DataTemplate x:Key="FileTileTemplate">
+                            <ButtonEx Style="{StaticResource FileFocusBase}" Tag="card" Width="204" Height="222" Margin="10" Padding="0"
+                                      Command="{PluginSettings Plugin=AnikiHelper, Path=FileManagerOpenCommand}" CommandParameter="{Binding}">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="136"/>
+                                        <RowDefinition Height="*"/>
+                                    </Grid.RowDefinitions>
+                                    <Grid>
+                                        <Border CornerRadius="10,10,0,0" Background="#33000000"/>
+                                        <TextBlock Text="{Binding Glyph}"
+                                                   FontFamily="{DynamicResource FontIcons}"
+                                                   FontSize="46"
+                                                   Foreground="{DynamicResource TextHighlightBrush}"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center"/>
+                                        <Border CornerRadius="10,10,0,0">
+                                            <Border.Background>
+                                                <ImageBrush ImageSource="{Binding Thumb}" Stretch="UniformToFill"/>
+                                            </Border.Background>
+                                        </Border>
+                                        <Border Background="{DynamicResource TextHighlightBrush}"
+                                                CornerRadius="9"
+                                                Width="26"
+                                                Height="26"
+                                                Margin="0,8,8,0"
+                                                HorizontalAlignment="Right"
+                                                VerticalAlignment="Top">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsFavorite}" Value="True">
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <TextBlock Text="&#xE718;"
+                                                       FontFamily="{DynamicResource FontIcons}"
+                                                       FontSize="13"
+                                                       Foreground="#101722"
+                                                       HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center"/>
+                                        </Border>
+                                    </Grid>
+                                    <StackPanel Grid.Row="1" Margin="14,10,14,8">
+                                        <TextBlock Text="{Binding Name}"
+                                                   FontSize="15"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource TextBrush}"
+                                                   TextWrapping="Wrap"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   MaxHeight="40"/>
+                                        <TextBlock Text="{Binding Details}"
+                                                   FontSize="13"
+                                                   Foreground="{DynamicResource TextBrush}"
+                                                   Opacity="0.55"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   Margin="0,4,0,0"/>
+                                    </StackPanel>
+                                </Grid>
+                            </ButtonEx>
+                        </DataTemplate>
+
+                        <!-- List row -->
+                        <DataTemplate x:Key="FileRowTemplate">
+                            <ButtonEx Style="{StaticResource FileFocusBase}" Height="56" Margin="6,2" Padding="16,0"
+                                      Command="{PluginSettings Plugin=AnikiHelper, Path=FileManagerOpenCommand}" CommandParameter="{Binding}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="40"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="140"/>
+                                        <ColumnDefinition Width="110"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding Glyph}"
+                                               FontFamily="{DynamicResource FontIcons}"
+                                               FontSize="20"
+                                               Foreground="{DynamicResource TextHighlightBrush}"
+                                               VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="1"
+                                               Text="{Binding Name}"
+                                               FontSize="17"
+                                               Foreground="{DynamicResource TextBrush}"
+                                               TextTrimming="CharacterEllipsis"
+                                               VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="2"
+                                               Text="{Binding DateText}"
+                                               FontSize="15"
+                                               Foreground="{DynamicResource TextBrush}"
+                                               Opacity="0.6"
+                                               VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="3"
+                                               Text="{Binding SizeText}"
+                                               FontSize="15"
+                                               Foreground="{DynamicResource TextBrush}"
+                                               Opacity="0.6"
+                                               HorizontalAlignment="Right"
+                                               VerticalAlignment="Center"/>
+                                </Grid>
+                            </ButtonEx>
+                        </DataTemplate>
+
+                        <!-- Drive card with usage bar -->
+                        <DataTemplate x:Key="FileDriveTemplate">
+                            <ButtonEx Style="{StaticResource FileFocusBase}" Tag="card" Width="320" Height="112" Margin="8" Padding="18,14"
+                                      Command="{PluginSettings Plugin=AnikiHelper, Path=FileManagerOpenCommand}" CommandParameter="{Binding}">
+                                <StackPanel VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding Glyph}"
+                                                   FontFamily="{DynamicResource FontIcons}"
+                                                   FontSize="20"
+                                                   Foreground="{DynamicResource TextHighlightBrush}"
+                                                   VerticalAlignment="Center"/>
+                                        <TextBlock Text="{Binding Name}"
+                                                   FontSize="18"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource TextBrush}"
+                                                   Margin="12,0,0,0"
+                                                   VerticalAlignment="Center"
+                                                   TextTrimming="CharacterEllipsis"/>
+                                    </StackPanel>
+                                    <ProgressBar Value="{Binding UsedPercent, Mode=OneWay}" Maximum="100" Height="6" Margin="0,12,0,0" Focusable="False">
+                                        <ProgressBar.Template>
+                                            <ControlTemplate TargetType="ProgressBar">
+                                                <Grid>
+                                                    <Border x:Name="PART_Track" CornerRadius="3" Background="#33FFFFFF"/>
+                                                    <Border x:Name="PART_Indicator" CornerRadius="3" Background="{DynamicResource TextHighlightBrush}" HorizontalAlignment="Left"/>
+                                                </Grid>
+                                            </ControlTemplate>
+                                        </ProgressBar.Template>
+                                    </ProgressBar>
+                                    <TextBlock Text="{Binding Details}" FontSize="14" Foreground="{DynamicResource TextBrush}" Opacity="0.65" Margin="0,8,0,0"/>
+                                </StackPanel>
+                            </ButtonEx>
+                        </DataTemplate>
+
+                        <Style x:Key="FileSectionTitle" TargetType="TextBlock">
+                            <Setter Property="FontFamily" Value="{DynamicResource FontMain}"/>
+                            <Setter Property="FontSize" Value="24"/>
+                            <Setter Property="FontWeight" Value="SemiBold"/>
+                            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+                            <Setter Property="Margin" Value="8,18,8,4"/>
+                        </Style>
+                        <Style x:Key="FileSideTitle" TargetType="TextBlock">
+                            <Setter Property="FontSize" Value="14"/>
+                            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+                            <Setter Property="Opacity" Value="0.55"/>
+                            <Setter Property="Margin" Value="14,16,0,4"/>
+                        </Style>
+                    </ControlTemplate.Resources>
+
+                    <Grid x:Name="FileManagerRoot" Background="{DynamicResource SecondaryViewBackground}"
+                          KeyboardNavigation.DirectionalNavigation="Contained" KeyboardNavigation.TabNavigation="Contained">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="112"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="64"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- Header -->
+                        <Grid Margin="60,22,60,0">
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="A N I K I" FontSize="15" Foreground="{DynamicResource TextBrush}" Opacity="0.75"/>
+                                <TextBlock FontFamily="{DynamicResource FontMain}" FontSize="38" FontWeight="Bold" Foreground="{DynamicResource TextBrush}">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=FileManagerPickMode}" Value="True">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                    <Run Text="FILE"/>
+                                    <Run Text="MANAGER" Foreground="{DynamicResource TextHighlightBrush}"/>
+                                </TextBlock>
+                                <!-- Picker: what the setting asks for, and the active filter -->
+                                <StackPanel Orientation="Horizontal">
+                                    <StackPanel.Style>
+                                        <Style TargetType="StackPanel">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=FileManagerPickMode}" Value="True">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </StackPanel.Style>
+                                    <TextBlock Text="{PluginSettings Plugin=AnikiHelper, Path=FileManagerPickTitle}"
+                                               FontFamily="{DynamicResource FontMain}"
+                                               FontSize="32"
+                                               FontWeight="Bold"
+                                               Foreground="{DynamicResource TextBrush}"
+                                               TextTrimming="CharacterEllipsis"
+                                               MaxWidth="1100"
+                                               VerticalAlignment="Center"/>
+                                    <Border CornerRadius="12"
+                                            Padding="12,3"
+                                            Margin="16,0,0,0"
+                                            BorderThickness="1.5"
+                                            BorderBrush="{DynamicResource TextHighlightBrush}"
+                                            VerticalAlignment="Center">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="&#xE71C;"
+                                                       FontFamily="{DynamicResource FontIcons}"
+                                                       FontSize="13"
+                                                       Foreground="{DynamicResource TextHighlightBrush}"
+                                                       VerticalAlignment="Center"/>
+                                            <TextBlock Text="{PluginSettings Plugin=AnikiHelper, Path=FileManagerPickFilterLabel}"
+                                                       FontSize="15"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource TextHighlightBrush}"
+                                                       Margin="6,0,0,0"
+                                                       VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+                            </StackPanel>
+                            <!-- Sort and view, with their controller buttons -->
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <ContentControl Content="X"
+                                                ContentTemplate="{DynamicResource ButtonPromptX}"
+                                                Height="26"
+                                                VerticalAlignment="Center"
+                                                Focusable="False"
+                                                IsTabStop="False"/>
+                                <TextBlock Text="{PluginSettings Plugin=AnikiHelper, Path=FileManagerSortLabel}"
+                                           FontSize="17"
+                                           Foreground="{DynamicResource TextBrush}"
+                                           Margin="10,0,0,0"
+                                           VerticalAlignment="Center"/>
+                                <Border Width="1" Height="22" Background="{DynamicResource AnikiSettingsFlatRowLine}" Margin="22,0" VerticalAlignment="Center"/>
+                                <ContentControl Content="Y"
+                                                ContentTemplate="{DynamicResource ButtonPromptY}"
+                                                Height="26"
+                                                VerticalAlignment="Center"
+                                                Focusable="False"
+                                                IsTabStop="False"/>
+                                <TextBlock FontSize="17" Foreground="{DynamicResource TextBrush}" Margin="10,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Text" Value="{DynamicResource FileManager_ViewGrid}"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=FileManagerListView}" Value="True">
+                                                    <Setter Property="Text" Value="{DynamicResource FileManager_ViewList}"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid x:Name="FileManagerPageBody" Grid.Row="1" Margin="40,10,40,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="300"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Sidebar -->
+                            <ScrollViewer VerticalScrollBarVisibility="Hidden" Focusable="False" Margin="0,0,20,0">
+                                <StackPanel>
+                                    <ButtonEx Style="{StaticResource FileFocusBase}" Height="48" Margin="0,2" Padding="12,0"
+                                              Command="{PluginSettings Plugin=AnikiHelper, Path=FileManagerGoCommand}" CommandParameter="">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="34"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="&#xE80F;"
+                                                       FontFamily="{DynamicResource FontIcons}"
+                                                       FontSize="18"
+                                                       Foreground="{DynamicResource TextHighlightBrush}"
+                                                       VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="1"
+                                                       Text="{DynamicResource FileManager_Home}"
+                                                       FontSize="17"
+                                                       Foreground="{DynamicResource TextBrush}"
+                                                       VerticalAlignment="Center"/>
+                                        </Grid>
+                                    </ButtonEx>
+                                    <StackPanel>
+                                        <StackPanel.Style>
+                                            <Style TargetType="StackPanel">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=FileManagerHasFavorites}" Value="False">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </StackPanel.Style>
+                                        <TextBlock Text="{DynamicResource FileManager_Favorites}" Style="{StaticResource FileSideTitle}"/>
+                                        <ItemsControl ItemsSource="{PluginSettings Plugin=AnikiHelper, Path=FileManagerFavoriteItems}"
+                                                      ItemTemplate="{StaticResource FileSideTemplate}"
+                                                      Focusable="False"/>
+                                    </StackPanel>
+                                    <TextBlock Text="{DynamicResource FileManager_QuickAccess}" Style="{StaticResource FileSideTitle}"/>
+                                    <ItemsControl ItemsSource="{PluginSettings Plugin=AnikiHelper, Path=FileManagerQuick}"
+                                                  ItemTemplate="{StaticResource FileSideTemplate}"
+                                                  Focusable="False"/>
+                                    <TextBlock Text="{DynamicResource FileManager_Drives}" Style="{StaticResource FileSideTitle}"/>
+                                    <ItemsControl ItemsSource="{PluginSettings Plugin=AnikiHelper, Path=FileManagerDrives}"
+                                                  ItemTemplate="{StaticResource FileSideTemplate}"
+                                                  Focusable="False"/>
+                                </StackPanel>
+                            </ScrollViewer>
+
+                            <!-- Home: favourites, drives, recent files -->
+                            <ScrollViewer x:Name="FileManagerHome" Grid.Column="1" Grid.ColumnSpan="2" VerticalScrollBarVisibility="Hidden" Focusable="False">
+                                <ScrollViewer.Style>
+                                    <Style TargetType="ScrollViewer">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=FileManagerIsHome}" Value="True">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </ScrollViewer.Style>
+                                <StackPanel Margin="0,0,0,24">
+                                    <StackPanel>
+                                        <StackPanel.Style>
+                                            <Style TargetType="StackPanel">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=FileManagerHasFavorites}" Value="False">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </StackPanel.Style>
+                                        <TextBlock Text="{DynamicResource FileManager_Favorites}" Style="{StaticResource FileSectionTitle}" Margin="8,0,8,4"/>
+                                        <ItemsControl Uid="AnikiSmoothScroll" ItemsSource="{PluginSettings Plugin=AnikiHelper, Path=FileManagerFavoriteItems}"
+                                                      ItemTemplate="{StaticResource FileTileTemplate}"
+                                                      Focusable="False">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <WrapPanel/>
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                    <TextBlock Text="{DynamicResource FileManager_Drives}" Style="{StaticResource FileSectionTitle}"/>
+                                    <ItemsControl Uid="AnikiSmoothScroll" ItemsSource="{PluginSettings Plugin=AnikiHelper, Path=FileManagerDrives}"
+                                                  ItemTemplate="{StaticResource FileDriveTemplate}"
+                                                  Focusable="False">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <WrapPanel/>
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                    </ItemsControl>
+                                    <StackPanel>
+                                        <StackPanel.Style>
+                                            <Style TargetType="StackPanel">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=FileManagerHasRecent}" Value="False">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </StackPanel.Style>
+                                        <TextBlock Text="{DynamicResource FileManager_Recent}" Style="{StaticResource FileSectionTitle}"/>
+                                        <ItemsControl Uid="AnikiSmoothScroll" ItemsSource="{PluginSettings Plugin=AnikiHelper, Path=FileManagerRecentItems}"
+                                                      ItemTemplate="{StaticResource FileTileTemplate}"
+                                                      Focusable="False">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <WrapPanel/>
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </StackPanel>
+                            </ScrollViewer>
+
+                            <!-- Open folder -->
+                            <Grid Grid.Column="1">
+                                <Grid.Style>
+                                    <Style TargetType="Grid">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=FileManagerIsHome}" Value="True">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Grid.Style>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+                                <!-- Path: folder icon, segments with chevrons, current folder in accent -->
+                                <StackPanel Orientation="Horizontal" Margin="12,0,8,10">
+                                    <TextBlock Text="&#xE8B7;"
+                                               FontFamily="{DynamicResource FontIcons}"
+                                               FontSize="18"
+                                               Foreground="{DynamicResource TextHighlightBrush}"
+                                               VerticalAlignment="Center"
+                                               Margin="0,0,12,0"/>
+                                    <ItemsControl ItemsSource="{PluginSettings Plugin=AnikiHelper, Path=FileManagerCrumbs}" Focusable="False" VerticalAlignment="Center">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <WrapPanel/>
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="{Binding Name}" FontSize="18" VerticalAlignment="Center">
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock">
+                                                                <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+                                                                <Setter Property="Opacity" Value="0.65"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding IsLast}" Value="True">
+                                                                        <Setter Property="Foreground" Value="{DynamicResource TextHighlightBrush}"/>
+                                                                        <Setter Property="Opacity" Value="1"/>
+                                                                        <Setter Property="FontWeight" Value="SemiBold"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
+                                                    <TextBlock Text="&#xE76C;"
+                                                               FontFamily="{DynamicResource FontIcons}"
+                                                               FontSize="11"
+                                                               Foreground="{DynamicResource TextBrush}"
+                                                               Opacity="0.4"
+                                                               Margin="10,0"
+                                                               VerticalAlignment="Center">
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock">
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding IsLast}" Value="True">
+                                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                                <ContentControl Grid.Row="1" Template="{StaticResource AnikiLoadingDotsTemplate}" Focusable="False" IsTabStop="False" IsHitTestVisible="False">
+                                    <ContentControl.Style>
+                                        <Style TargetType="ContentControl">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=FileManagerLoading}" Value="True">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </ContentControl.Style>
+                                </ContentControl>
+                                <TextBlock Grid.Row="1"
+                                           Text="{PluginSettings Plugin=AnikiHelper, Path=FileManagerStatus}"
+                                           FontSize="20"
+                                           Foreground="{DynamicResource TextBrush}"
+                                           Opacity="0.7"
+                                           Margin="10,20"
+                                           TextWrapping="Wrap"/>
+                                <ScrollViewer x:Name="FileManagerGrid" Grid.Row="1" VerticalScrollBarVisibility="Hidden" Focusable="False">
+                                    <ScrollViewer.Style>
+                                        <Style TargetType="ScrollViewer">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=FileManagerListView}" Value="True">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </ScrollViewer.Style>
+                                    <ItemsControl Uid="AnikiSmoothScroll" ItemsSource="{PluginSettings Plugin=AnikiHelper, Path=FileManagerItems}"
+                                                  ItemTemplate="{StaticResource FileTileTemplate}"
+                                                  Focusable="False"
+                                                  Margin="4,12,4,28">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <WrapPanel/>
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                                <ListBox x:Name="FileManagerList" Grid.Row="1" Uid="AnikiSmoothScroll"
+                                         ItemsSource="{PluginSettings Plugin=AnikiHelper, Path=FileManagerItems}"
+                                         ItemTemplate="{StaticResource FileRowTemplate}"
+                                         Margin="0,10,10,0" Focusable="False"
+                                         VirtualizingPanel.IsVirtualizing="True"
+                                         VirtualizingPanel.VirtualizationMode="Recycling"
+                                         VirtualizingPanel.ScrollUnit="Pixel"
+                                         VirtualizingPanel.CacheLengthUnit="Item" VirtualizingPanel.CacheLength="3">
+                                    <ListBox.Style>
+                                        <Style TargetType="ListBox">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=FileManagerListView}" Value="True">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </ListBox.Style>
+                                    <ListBox.Template>
+                                        <ControlTemplate TargetType="ListBox">
+                                            <ScrollViewer CanContentScroll="True" Focusable="False"
+                                                          VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled">
+                                                <ItemsPresenter/>
+                                            </ScrollViewer>
+                                        </ControlTemplate>
+                                    </ListBox.Template>
+                                    <ListBox.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <VirtualizingStackPanel/>
+                                        </ItemsPanelTemplate>
+                                    </ListBox.ItemsPanel>
+                                    <ListBox.ItemContainerStyle>
+                                        <Style TargetType="ListBoxItem">
+                                            <Setter Property="Focusable" Value="False"/>
+                                            <Setter Property="IsTabStop" Value="False"/>
+                                            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="ListBoxItem">
+                                                        <ContentPresenter HorizontalAlignment="Stretch"/>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </Style>
+                                    </ListBox.ItemContainerStyle>
+                                </ListBox>
+                            </Grid>
+
+                            <!-- Preview of the focused entry -->
+                            <Border Grid.Column="2"
+                                    Width="340"
+                                    MinHeight="350"
+                                    Margin="20,0,0,0"
+                                    CornerRadius="16"
+                                    Padding="20"
+                                    Background="{DynamicResource AnikiSettingsFlatRowBackground}"
+                                    BorderBrush="{DynamicResource AnikiSettingsFlatRowLine}"
+                                    BorderThickness="1"
+                                    DataContext="{PluginSettings Plugin=AnikiHelper, Path=FileManagerSelected}"
+                                    VerticalAlignment="Top">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=FileManagerIsHome}" Value="True">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <StackPanel>
+                                    <StackPanel.Style>
+                                        <Style TargetType="StackPanel">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding}" Value="{x:Null}">
+                                                    <Setter Property="Visibility" Value="Hidden"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </StackPanel.Style>
+                                    <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource FileArtTemplate}" Height="220"/>
+                                    <TextBlock Text="{Binding Name}"
+                                               FontFamily="{DynamicResource FontMain}"
+                                               FontSize="22"
+                                               FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextBrush}"
+                                               TextWrapping="Wrap"
+                                               TextTrimming="CharacterEllipsis"
+                                               MaxHeight="180"
+                                               Margin="0,16,0,0"/>
+                                    <TextBlock Text="{Binding Details}" FontSize="16" Foreground="{DynamicResource TextBrush}" Opacity="0.65" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <!-- Input hints -->
+                        <Border Grid.Row="2"
+                                Background="{DynamicResource TopBar}"
+                                Opacity="{DynamicResource OpacityBar}"
+                                BorderBrush="{DynamicResource SeparatorTopBarBrush}"
+                                BorderThickness="0,1,0,0"/>
+                        <!-- Result of the last action (copy, extraction...), a few seconds -->
+                        <Border Grid.Row="2" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="60,0,0,0" Effect="{DynamicResource SoftTextShadow}">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=FileManagerNotice}" Value="">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE73E;" FontFamily="{DynamicResource FontIcons}" FontSize="20" VerticalAlignment="Center"
+                                           Foreground="{DynamicResource TextHighlightBrush}"/>
+                                <TextBlock Text="{PluginSettings Plugin=AnikiHelper, Path=FileManagerNotice}" FontFamily="{DynamicResource FontMain}" FontSize="18" Margin="10,0,0,0"
+                                           MaxWidth="720" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Foreground="{DynamicResource TextBrush}"/>
+                            </StackPanel>
+                        </Border>
+                        <!-- Copied or cut entry waiting for Paste -->
+                        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="60,0,0,0"
+                                    Effect="{DynamicResource SoftTextShadow}">
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=FileManagerClipboardText}" Value="">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=FileManagerHasNotice}" Value="True">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </StackPanel.Style>
+                            <TextBlock Text="&#xE77F;" FontFamily="{DynamicResource FontIcons}" FontSize="20" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource TextHighlightBrush}"/>
+                            <TextBlock Text="{PluginSettings Plugin=AnikiHelper, Path=FileManagerClipboardText}" FontFamily="{DynamicResource FontMain}" FontSize="18" Margin="10,0,0,0"
+                                       MaxWidth="520" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Foreground="{DynamicResource TextBrush}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Row="2"
+                                    Orientation="Horizontal"
+                                    HorizontalAlignment="Right"
+                                    VerticalAlignment="Center"
+                                    Margin="0,0,30,0"
+                                    Effect="{DynamicResource SoftTextShadow}">
+                            <ButtonEx Tag="A" Focusable="False" IsTabStop="False" IsHitTestVisible="False">
+                                <ButtonEx.Style>
+                                    <Style TargetType="ButtonEx" BasedOn="{StaticResource ButtonBottomMenuDark}">
+                                        <Setter Property="Content" Value="{DynamicResource FileManager_Open}"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=FileManagerPickMode}" Value="True">
+                                                <Setter Property="Content" Value="{DynamicResource FileManager_Choose}"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </ButtonEx.Style>
+                            </ButtonEx>
+                            <ButtonEx Tag="Start" Content="{DynamicResource FileManager_ChooseFolder}" Focusable="False" IsTabStop="False" Command="{PluginSettings Plugin=AnikiHelper, Path=FileManagerStartCommand}" Cursor="Hand">
+                                <ButtonEx.Style>
+                                    <Style TargetType="ButtonEx" BasedOn="{StaticResource ButtonBottomMenuDark}">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=FileManagerPickFolder}" Value="True">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </ButtonEx.Style>
+                            </ButtonEx>
+                            <!-- Start: actions of the entry, in a folder -->
+                            <ButtonEx Tag="Start" Content="{DynamicResource FileManager_Actions}" Focusable="False" IsTabStop="False" Command="{PluginSettings Plugin=AnikiHelper, Path=FileManagerStartCommand}" Cursor="Hand">
+                                <ButtonEx.Style>
+                                    <Style TargetType="ButtonEx" BasedOn="{StaticResource ButtonBottomMenuDark}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=FileManagerPickMode}" Value="True">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=FileManagerIsHome}" Value="True">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </ButtonEx.Style>
+                            </ButtonEx>
+                            <ButtonEx Style="{DynamicResource ButtonBottomMenuDark}"
+                                      Tag="X"
+                                      Content="{DynamicResource FileManager_Sort}"
+                                      Focusable="False"
+                                      IsTabStop="False" Command="{PluginSettings Plugin=AnikiHelper, Path=FileManagerSortCommand}" Cursor="Hand"/>
+                            <ButtonEx Style="{DynamicResource ButtonBottomMenuDark}"
+                                      Tag="Y"
+                                      Content="{DynamicResource FileManager_ToggleView}"
+                                      Focusable="False"
+                                      IsTabStop="False" Command="{PluginSettings Plugin=AnikiHelper, Path=FileManagerToggleViewCommand}" Cursor="Hand"/>
+                            <!-- Start on the home page: pins the selected folder -->
+                            <ButtonEx Tag="Start" Content="{DynamicResource FileManager_Favorite}" Focusable="False" IsTabStop="False" Command="{PluginSettings Plugin=AnikiHelper, Path=FileManagerStartCommand}" Cursor="Hand">
+                                <ButtonEx.Style>
+                                    <Style TargetType="ButtonEx" BasedOn="{StaticResource ButtonBottomMenuDark}">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <MultiDataTrigger>
+                                                <MultiDataTrigger.Conditions>
+                                                    <Condition Binding="{PluginSettings Plugin=AnikiHelper, Path=FileManagerIsHome}" Value="True"/>
+                                                    <Condition Binding="{PluginSettings Plugin=AnikiHelper, Path=FileManagerPickMode}" Value="False"/>
+                                                </MultiDataTrigger.Conditions>
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </MultiDataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </ButtonEx.Style>
+                            </ButtonEx>
+                            <ButtonEx Style="{DynamicResource ButtonBottomMenuDark}"
+                                      Tag="Back"
+                                      Content="{DynamicResource VideoPlayer_Close}"
+                                      Focusable="False"
+                                      IsTabStop="False" Command="{PluginSettings Plugin=AnikiHelper, Path=CloseTopWindowCommand}" Cursor="Hand"/>
+                            <ButtonEx Tag="B" Focusable="False" IsTabStop="False" Command="{PluginSettings Plugin=AnikiHelper, Path=ThemeBackCommand}" Cursor="Hand">
+                                <ButtonEx.Style>
+                                    <Style TargetType="ButtonEx" BasedOn="{StaticResource ButtonBottomMenuDark}">
+                                        <Setter Property="Content" Value="{DynamicResource LOCBackLabel}"/>
+                                        <Style.Triggers>
+                                            <MultiDataTrigger>
+                                                <MultiDataTrigger.Conditions>
+                                                    <Condition Binding="{PluginSettings Plugin=AnikiHelper, Path=FileManagerPickMode}" Value="True"/>
+                                                    <Condition Binding="{PluginSettings Plugin=AnikiHelper, Path=FileManagerIsHome}" Value="True"/>
+                                                </MultiDataTrigger.Conditions>
+                                                <Setter Property="Content" Value="{DynamicResource FileManager_Cancel}"/>
+                                            </MultiDataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </ButtonEx.Style>
+                            </ButtonEx>
+                        </StackPanel>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

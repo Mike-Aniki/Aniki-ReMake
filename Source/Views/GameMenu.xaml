@@ -1,23 +1,26 @@
-﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <!-- Style pour le bouton de menu de jeu -->
+    <!-- Game menu button -->
     <Style x:Key="GameMenuButton" BasedOn="{StaticResource {x:Type ButtonEx}}" TargetType="ButtonEx">
         <Setter Property="Margin" Value="10,10,10,10" />
         <Setter Property="Height" Value="70" />
         <Setter Property="Width" Value="400" />
         <Setter Property="HorizontalAlignment" Value="Center" />
         <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Grid Background="{TemplateBinding Background}">
-                        <Border CornerRadius="{DynamicResource Corner}" Visibility="Collapsed" Background="{DynamicResource ButtonBackgroundFocus}"
+                        <Border CornerRadius="{DynamicResource AnikiCornerRow}" Visibility="Collapsed" Background="{DynamicResource AnikiSettingsFlatRowFocus}"
                                 x:Name="MainBackground"/>
                         <Border x:Name="MainBorder" Margin="0"
                                 SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"
                                 BorderBrush="{DynamicResource FocusGameBorderBrush}"
-                                BorderThickness="3" CornerRadius="{DynamicResource Corner}" Visibility="Collapsed" />
+                                BorderThickness="2" CornerRadius="{DynamicResource AnikiCornerRow}" Visibility="Collapsed" />
                         <TextBlock x:Name="Text" Style="{DynamicResource ButtonTextBlockBaseStyle}"
                                    Foreground="{TemplateBinding Foreground}" FontWeight="SemiBold"
                                    HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
@@ -31,7 +34,7 @@
                             <Setter Property="Opacity" Value="0.5" />
                         </Trigger>
 
-                        <Trigger Property="IsFocused" Value="True">
+                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
                             <Setter Property="Visibility" Value="Visible" TargetName="MainBorder" />
                             <Setter Property="Visibility" Value="Visible" TargetName="MainBackground"  />
                         </Trigger>
@@ -50,13 +53,13 @@
         </Setter>
     </Style>
 
-    <!-- Style pour le cadre de menu de jeu -->
+    <!-- Game menu frame -->
     <Style x:Key="GameMenuBorder" TargetType="Border">
         <Setter Property="Tag" Value="{DynamicResource BackgroundImageIndex}" />
-        <Setter Property="CornerRadius" Value="{DynamicResource Corner}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource AnikiCornerRow}" />
         <Setter Property="Width" Value="400" />
         <Setter Property="Padding" Value="10" />
-        <Setter Property="Background" Value="{DynamicResource OverlayMenu}" />
+        <Setter Property="Background" Value="{DynamicResource BackgroundMenu}" />
         <Setter Property="BorderBrush" Value="{DynamicResource MenuBorderBrush}" />
         <Setter Property="BorderThickness" Value="3" />
         <Setter Property="Opacity" Value="0.85"/>
@@ -274,7 +277,7 @@
                 <Setter Property="Opacity" Value="1" />
             </DataTrigger>
 
-            <!-- Rare / Lucky Mode background override -->
+            <!-- Lucky Mode background -->
             <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=IsLuckyDay}" Value="True">
                 <Setter Property="Background" Value="{DynamicResource GameMenuActiveVisualPackBackground}"/>
                 <Setter Property="Opacity" Value="1"/>
@@ -282,7 +285,7 @@
         </Style.Triggers>
     </Style>
 
-    <!-- Style pour le texte d'en-tête du menu de jeu -->
+    <!-- Game menu header text -->
     <Style x:Key="GameMenuHeaderText" BasedOn="{StaticResource TextBlockBaseStyle}" TargetType="TextBlock">
         <Setter Property="VerticalAlignment" Value="Bottom" />
         <Setter Property="HorizontalAlignment" Value="Center" />
@@ -292,12 +295,12 @@
         <Setter Property="Background" Value="Transparent" />
     </Style>
 
-    <!-- Modèle de données pour l'en-tête du menu de jeu -->
+    <!-- Game menu header -->
     <DataTemplate x:Key="GameMenuHeaderTemplate">
         <TextBlock Text="O P T I O N S" Style="{DynamicResource GameMenuHeaderText}" FontSize="24" />
     </DataTemplate>
 
-    <!-- Modèle de données pour le bouton de lecture du menu de jeu -->
+    <!-- Game menu play -->
 
     <DataTemplate x:Key="GameMenuPlayButtonTemplate">
         <StackPanel Orientation="Horizontal">
@@ -305,70 +308,122 @@
                        Width="25" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,10,0" />
             <TextBlock x:Name="PlayItemText" Text="{Binding}" VerticalAlignment="Center" />
         </StackPanel>
-        <DataTemplate.Triggers>
-            <DataTrigger Binding="{PluginSettings Plugin=BackToGame, Path=IsRunning}" Value="True">
-                <Setter Property="Text" Value="&#xec75;" TargetName="PlayItemIcon"/>
-                <Setter Property="Text" Value="{DynamicResource LOCBackToGame}" TargetName="PlayItemText"/>
-            </DataTrigger>
-        </DataTemplate.Triggers>
     </DataTemplate>
 
-    <!-- Modèle de données pour le bouton d'installation du menu de jeu -->
+    <!-- Game menu install -->
     <DataTemplate x:Key="GameMenuInstallButtonTemplate">
         <StackPanel Orientation="Horizontal">
-            <TextBlock Text="&#xef08;" FontFamily="{DynamicResource FontIcoFont}" FontSize="24" Width="25" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,10,0"/>
+            <TextBlock Text="&#xef08;"
+                       FontFamily="{DynamicResource FontIcoFont}"
+                       FontSize="24"
+                       Width="25"
+                       VerticalAlignment="Center"
+                       HorizontalAlignment="Center"
+                       Margin="0,0,10,0"/>
             <TextBlock Text="{Binding}" VerticalAlignment="Center" />
         </StackPanel>
     </DataTemplate>
 
-    <!-- Modèle de données pour le bouton de favoris du menu de jeu -->
+    <!-- Game menu favorite -->
     <DataTemplate x:Key="GameMenuFavoriesButtonTemplate">
         <StackPanel Orientation="Horizontal">
-            <TextBlock Text="&#xf000;" FontFamily="{DynamicResource FontIcoFont}" FontSize="24" Width="25" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,10,0"/>
+            <TextBlock Text="&#xf000;"
+                       FontFamily="{DynamicResource FontIcoFont}"
+                       FontSize="24"
+                       Width="25"
+                       VerticalAlignment="Center"
+                       HorizontalAlignment="Center"
+                       Margin="0,0,10,0"/>
             <TextBlock Text="{Binding}" VerticalAlignment="Center" />
         </StackPanel>
     </DataTemplate>
 
-    <!-- Modèle de données pour le bouton d'en-tête du menu de jeu -->
+    <!-- Game menu header button -->
     <DataTemplate x:Key="GameMenuHdrButtonTemplate">
         <StackPanel Orientation="Horizontal">
-            <TextBlock Text="&#xea48;" FontFamily="{DynamicResource FontIcoFont}" FontSize="24" Width="25" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,5,10,0"/>
+            <TextBlock Text="&#xea48;"
+                       FontFamily="{DynamicResource FontIcoFont}"
+                       FontSize="24"
+                       Width="25"
+                       VerticalAlignment="Center"
+                       HorizontalAlignment="Center"
+                       Margin="0,5,10,0"/>
             <TextBlock Text="{Binding}" VerticalAlignment="Center" />
         </StackPanel>
     </DataTemplate>
 
     <DataTemplate x:Key="GameMenuExtensionsTemplate">
         <StackPanel Orientation="Horizontal">
-            <TextBlock Text="&#xefc7;" FontFamily="{DynamicResource FontIcoFont}" FontSize="24" Width="25" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,10,0"/>
+            <TextBlock Text="&#xefc7;"
+                       FontFamily="{DynamicResource FontIcoFont}"
+                       FontSize="24"
+                       Width="25"
+                       VerticalAlignment="Center"
+                       HorizontalAlignment="Center"
+                       Margin="0,0,10,0"/>
             <TextBlock Text="{Binding}" VerticalAlignment="Center" />
         </StackPanel>
     </DataTemplate>
 
-    <!-- Modèle de données pour le bouton de visibilité du menu de jeu -->
+    <!-- Game menu hide -->
     <DataTemplate x:Key="GameMenuVisibilityButtonTemplate">
         <StackPanel Orientation="Horizontal">
-            <TextBlock Text="&#xef21;" FontFamily="{DynamicResource FontIcoFont}" FontSize="24" Width="25" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,10,0"/>
+            <TextBlock Text="&#xef21;"
+                       FontFamily="{DynamicResource FontIcoFont}"
+                       FontSize="24"
+                       Width="25"
+                       VerticalAlignment="Center"
+                       HorizontalAlignment="Center"
+                       Margin="0,0,10,0"/>
             <TextBlock Text="{Binding}" VerticalAlignment="Center" />
         </StackPanel>
     </DataTemplate>
 
-    <!-- Modèle de données pour le bouton de suppression du menu de jeu -->
+    <!-- Game menu remove -->
     <DataTemplate x:Key="GameMenuRemoveButtonTemplate">
         <StackPanel Orientation="Horizontal">
-            <TextBlock Text="&#xeee4;" FontFamily="{DynamicResource FontIcoFont}" FontSize="24" Width="25" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,5,10,0"/>
+            <TextBlock Text="&#xeee4;"
+                       FontFamily="{DynamicResource FontIcoFont}"
+                       FontSize="24"
+                       Width="25"
+                       VerticalAlignment="Center"
+                       HorizontalAlignment="Center"
+                       Margin="0,5,10,0"/>
             <TextBlock Text="{Binding}" VerticalAlignment="Center" />
         </StackPanel>
     </DataTemplate>
 
-    <!-- Modèle de données pour le bouton de désinstallation du menu de jeu -->
+    <!-- Game menu uninstall -->
     <DataTemplate x:Key="GameMenuUninstallButtonTemplate">
         <StackPanel Orientation="Horizontal">
-            <TextBlock Text="&#xec53;" FontFamily="{DynamicResource FontIcoFont}" FontSize="24" Width="25" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,10,0"/>
+            <TextBlock Text="&#xec53;"
+                       FontFamily="{DynamicResource FontIcoFont}"
+                       FontSize="24"
+                       Width="25"
+                       VerticalAlignment="Center"
+                       HorizontalAlignment="Center"
+                       Margin="0,0,10,0"/>
             <TextBlock Text="{Binding}" VerticalAlignment="Center" />
+            <!-- Steam logo on uninstall -->
+            <Viewbox Width="21" Height="21" Margin="10,0,0,0" Stretch="Uniform"
+                     VerticalAlignment="Center" IsHitTestVisible="False">
+                <Viewbox.Style>
+                    <Style TargetType="Viewbox">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=SteamEnhancerUninstallBadgeVisible}" Value="True">
+                                <Setter Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Viewbox.Style>
+                <ContentControl Width="256" Height="256" Focusable="False" IsTabStop="False"
+                       Template="{DynamicResource AnikiSteamEnhancerLogoTemplate}" />
+            </Viewbox>
         </StackPanel>
     </DataTemplate>
 
-    <!-- Modèle de données pour le bouton d'action personnalisé du menu de jeu -->
+    <!-- Game menu custom action -->
     <DataTemplate x:Key="GameMenuCustomActionButtonTemplate">
         <StackPanel Orientation="Horizontal">
             <TextBlock Width="25" Margin="0,0,10,0" VerticalAlignment="Center" HorizontalAlignment="Center" />

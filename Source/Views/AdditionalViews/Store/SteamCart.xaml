@@ -1,0 +1,450 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Style x:Key="SteamCartAction" TargetType="ButtonEx" BasedOn="{StaticResource MenuButtonAniki}">
+        <Setter Property="Height" Value="58"/>
+        <Setter Property="MinWidth" Value="136"/>
+        <Setter Property="HorizontalAlignment" Value="Stretch"/>
+        <Setter Property="Margin" Value="0"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+    </Style>
+    <Style x:Key="SteamCartRowAction" TargetType="ButtonEx" BasedOn="{StaticResource AnikiRowButtonStyle}">
+        <Setter Property="MinWidth" Value="184"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Height" Value="64"/>
+        <Setter Property="Padding" Value="24,10"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ButtonEx">
+            <Border x:Name="RowFrame"
+                    CornerRadius="{DynamicResource AnikiCornerRow}"
+                    Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}">
+                    <TextBlock x:Name="ActionIcon"
+                               Foreground="{DynamicResource TextBrush}"
+                               FontFamily="{DynamicResource FontIcons}"
+                               FontSize="21"
+                               VerticalAlignment="Center"
+                               Margin="0,0,12,0">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Text" Value="&#xE74D;"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Id}" Value="{x:Null}">
+                                        <Setter Property="Text" Value="&#xE710;"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <ContentPresenter VerticalAlignment="Center" TextElement.FontSize="19" TextElement.FontWeight="SemiBold"/>
+                </StackPanel>
+            </Border>
+            <ControlTemplate.Triggers>
+                <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                    <Setter TargetName="RowFrame" Property="Background" Value="{DynamicResource ActiveButtonBackgroundBrush}"/>
+                    <Setter TargetName="ActionIcon" Property="Foreground" Value="{DynamicResource GameImageSourceTabActiveForeground}"/>
+                    <Setter Property="Foreground" Value="{DynamicResource GameImageSourceTabActiveForeground}"/>
+                    <Setter TargetName="RowFrame" Property="BorderBrush" Value="{DynamicResource FocusGameBorderBrush}"/>
+                </Trigger>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter TargetName="RowFrame" Property="BorderBrush" Value="{DynamicResource FocusGameBorderBrush}"/>
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Opacity" Value="0.8"/>
+                </Trigger>
+            </ControlTemplate.Triggers>
+        </ControlTemplate>
+    </Setter.Value>
+</Setter>
+    </Style>
+    <Style x:Key="SteamCartWindowStyle" TargetType="ContentControl">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+            <Grid TextElement.FontFamily="{DynamicResource FontMain}"
+                  DataContext="{DynamicResource AnikiSteamCart}"
+                  Background="{DynamicResource SecondaryViewBackground}"
+                  KeyboardNavigation.TabNavigation="Cycle"
+                  KeyboardNavigation.DirectionalNavigation="Contained">
+                <Image Source="{Binding Preview.Artwork.StoreWideArtworkPath}"
+                       Stretch="UniformToFill"
+                       Opacity="0.16"
+                       IsHitTestVisible="False"
+                       RenderOptions.BitmapScalingMode="HighQuality"/>
+                <Border IsHitTestVisible="False" Background="{DynamicResource MediaShadeDeepBrush}">
+                    <Border.OpacityMask>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Color="#C0FFFFFF"/>
+                            <GradientStop Color="#EEFFFFFF" Offset="0.7"/>
+                            <GradientStop Color="#FFFFFFFF" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Border.OpacityMask>
+                </Border>
+                <Grid x:Name="CartPage" Margin="90,44,90,30">
+                    <Grid.Style>
+                        <Style xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" TargetType="Grid">
+        <Setter Property="RenderTransform">
+            <Setter.Value>
+                <TranslateTransform/>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <MultiDataTrigger>
+                <MultiDataTrigger.Conditions>
+                    <Condition Binding="{Binding RelativeSource={RelativeSource Self}, Path=IsVisible}" Value="True"/>
+                    <Condition Binding="{PluginSettings Plugin=AnikiHelper, Path=Options[PerformanceMode], FallbackValue=False}" Value="False"/>
+                </MultiDataTrigger.Conditions>
+                <MultiDataTrigger.EnterActions>
+                    <BeginStoryboard x:Name="ConsolePageEnter">
+                        <Storyboard>
+        <DoubleAnimation Storyboard.TargetProperty="RenderTransform.(TranslateTransform.Y)" From="18" To="0" Duration="0:0:0.26">
+            <DoubleAnimation.EasingFunction>
+                <CubicEase EasingMode="EaseOut"/>
+            </DoubleAnimation.EasingFunction>
+        </DoubleAnimation>
+        <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.26"/>
+    </Storyboard>
+</BeginStoryboard>
+</MultiDataTrigger.EnterActions>
+                <MultiDataTrigger.ExitActions>
+                    <RemoveStoryboard BeginStoryboardName="ConsolePageEnter"/>
+                </MultiDataTrigger.ExitActions>
+            </MultiDataTrigger>
+        </Style.Triggers>
+    </Style>
+</Grid.Style>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="28"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <Grid Margin="0,0,0,18">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="&#xE7BF;"
+                                       FontFamily="{DynamicResource FontIcons}"
+                                       FontSize="36"
+                                       Foreground="{DynamicResource TextBrush}"
+                                       VerticalAlignment="Center"
+                                       Margin="0,0,20,0"/>
+                            <TextBlock FontSize="38" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Text" Value="{DynamicResource LOCCartTitle}"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Offers}" Value="True">
+                                                <Setter Property="Text" Value="{DynamicResource LOCCartChoose}"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                            <Border Background="{DynamicResource AnikiSettingsChoiceBackground}"
+                                    CornerRadius="{DynamicResource AnikiCornerSmall}"
+                                    Padding="15,7"
+                                    Margin="18,0,0,0"
+                                    VerticalAlignment="Center">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Count}" Value="">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Count}" Value="{x:Null}">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <TextBlock Text="{Binding Count}" FontSize="22" Foreground="{DynamicResource TextBrush}"/>
+                            </Border>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="Steam" FontSize="21" Foreground="{DynamicResource TextDetailAltBrush}" VerticalAlignment="Center"/>
+                            <Viewbox Width="26" Height="26" Margin="12,0,0,0" IsHitTestVisible="False">
+                                <ContentControl Width="256"
+                                                Height="256"
+                                                Foreground="{DynamicResource TextDetailAltBrush}"
+                                                Focusable="False"
+                                                IsTabStop="False"
+                                                Template="{DynamicResource AnikiSteamEnhancerLogoTemplate}"/>
+                            </Viewbox>
+                        </StackPanel>
+                        <Border Height="1" Background="{DynamicResource AnikiSettingsFlatRowLine}" Opacity="0.4" VerticalAlignment="Bottom" Margin="0,0,0,-18"/>
+                    </Grid>
+                    <Grid Grid.Row="2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="36"/>
+                            <ColumnDefinition Width="430"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid>
+                            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" Padding="0,0,12,0">
+                                <ItemsControl ItemsSource="{Binding Rows}" Focusable="False" IsEnabled="{Binding CanMutate}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                        <Border CornerRadius="20" Margin="0,0,0,22" BorderBrush="{DynamicResource AnikiSettingsFlatRowLine}" BorderThickness="1" MinHeight="248">
+                                            <Border.Background>
+                                                <ImageBrush ImageSource="{Binding Artwork.StoreWideArtworkPath}" Stretch="UniformToFill" AlignmentX="Center" Opacity="0.55"/>
+                                            </Border.Background>
+                                            <Grid>
+                                                <Border CornerRadius="20" IsHitTestVisible="False">
+                                                    <Border.Background>
+                                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                                            <GradientStop Color="#FC191817"/>
+                                                            <GradientStop Color="#E0191817" Offset="0.28"/>
+                                                            <GradientStop Color="#50191817" Offset="0.58"/>
+                                                            <GradientStop Color="#18191817" Offset="0.8"/>
+                                                            <GradientStop Color="#30191817" Offset="1"/>
+                                                        </LinearGradientBrush>
+                                                    </Border.Background>
+                                                </Border>
+                                                <Border CornerRadius="20" IsHitTestVisible="False">
+                                                    <Border.Background>
+                                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                                            <GradientStop Color="#00191817"/>
+                                                            <GradientStop Color="#00191817" Offset="0.55"/>
+                                                            <GradientStop Color="#60191817" Offset="1"/>
+                                                        </LinearGradientBrush>
+                                                    </Border.Background>
+                                                </Border>
+                                                <Grid Margin="28">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="24"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <Border Width="176"
+                                                            Height="176"
+                                                            CornerRadius="12"
+                                                            ClipToBounds="True"
+                                                            Margin="0,0,26,0"
+                                                            VerticalAlignment="Center"
+                                                            RenderOptions.BitmapScalingMode="Fant">
+                                                        <Border.Style>
+                                                            <Style TargetType="Border">
+                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding Artwork.HasStoreSquareArtwork}" Value="True">
+                                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Border.Style>
+                                                        <Border.Background>
+                                                            <ImageBrush ImageSource="{Binding Artwork.StoreSquareArtworkPath}" Stretch="UniformToFill"/>
+                                                        </Border.Background>
+                                                    </Border>
+                                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                        <Border Background="#24FFFFFF" CornerRadius="7" Padding="10,4" HorizontalAlignment="Left" Margin="0,0,0,14">
+                                                            <TextBlock Text="Steam" FontSize="14" Foreground="{DynamicResource TextBrush}"/>
+                                                        </Border>
+                                                        <TextBlock Text="{Binding Name}"
+                                                                   FontSize="30"
+                                                                   FontWeight="Bold"
+                                                                   Foreground="{DynamicResource TextBrush}"
+                                                                   TextWrapping="Wrap"
+                                                                   MaxHeight="100"/>
+                                                        <TextBlock Text="{Binding Price}"
+                                                                   FontSize="28"
+                                                                   FontWeight="SemiBold"
+                                                                   Foreground="{DynamicResource TextBrush}"
+                                                                   Margin="0,12,0,0"/>
+                                                        <TextBlock Text="{Binding Note}" FontSize="16" Foreground="{DynamicResource TextDetailAltBrush}" TextWrapping="Wrap"/>
+                                                    </StackPanel>
+                                                    <ButtonEx Grid.Column="3"
+                                                              Style="{StaticResource SteamCartRowAction}"
+                                                              Content="{Binding ActionLabel}"
+                                                              Command="{Binding ActionCommand}"
+                                                              VerticalAlignment="Center"
+                                                              Height="64"/>
+                                                </Grid>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" IsHitTestVisible="False">
+                                <StackPanel.Style>
+                                    <Style TargetType="StackPanel">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <MultiDataTrigger>
+                                                <MultiDataTrigger.Conditions>
+                                                    <Condition Binding="{Binding HasPreview}" Value="False"/>
+                                                    <Condition Binding="{Binding Busy}" Value="False"/>
+                                                </MultiDataTrigger.Conditions>
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </MultiDataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </StackPanel.Style>
+                                <TextBlock Text="&#xE7BF;"
+                                           FontFamily="{DynamicResource FontIcons}"
+                                           FontSize="72"
+                                           Foreground="{DynamicResource TextDetailAltBrush}"
+                                           HorizontalAlignment="Center"
+                                           Margin="0,0,0,24"
+                                           Opacity="0.4"/>
+                                <TextBlock Text="{Binding Notice}"
+                                           FontSize="25"
+                                           Foreground="{DynamicResource TextBrush}"
+                                           TextWrapping="Wrap"
+                                           MaxWidth="680"
+                                           TextAlignment="Center"/>
+                            </StackPanel>
+                        </Grid>
+                        <Border Grid.Column="2" Style="{StaticResource AnikiCardStyle}" Padding="30" VerticalAlignment="Top" MinHeight="420">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <StackPanel Margin="0,0,0,24">
+                                    <StackPanel.Style>
+                                        <Style TargetType="StackPanel">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Total}" Value="">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Total}" Value="{x:Null}">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </StackPanel.Style>
+                                    <TextBlock Text="{DynamicResource LOCCartEstimated}" FontSize="24" Foreground="{DynamicResource TextDetailAltBrush}" TextWrapping="Wrap"/>
+                                    <TextBlock Text="{Binding Total}" FontSize="54" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" Margin="0,14,0,0"/>
+                                </StackPanel>
+                                <Border Grid.Row="1" Height="1" Background="{DynamicResource AnikiSettingsFlatRowLine}" Opacity="0.4"/>
+                                <TextBlock Grid.Row="2"
+                                           Text="{Binding Notice}"
+                                           FontSize="23"
+                                           Foreground="{DynamicResource TextBrush}"
+                                           TextWrapping="Wrap"
+                                           Margin="0,24,0,30"/>
+                                <StackPanel Grid.Row="3">
+                                    <ButtonEx
+                                              x:Name="SteamCartCheckoutButton"
+                                              Command="{Binding CheckoutCommand}"
+                                              IsEnabled="{Binding CanCheckout}"
+                                              Style="{StaticResource SteamCartAction}"
+                                              Height="82">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{DynamicResource LOCCartCheckout}"
+                                                       TextWrapping="Wrap"
+                                                       FontSize="21"
+                                                       FontWeight="SemiBold"
+                                                       VerticalAlignment="Center"
+                                                       TextAlignment="Center"/>
+                                            <TextBlock Grid.Column="1"
+                                                       Text="&#xE76C;"
+                                                       FontFamily="{DynamicResource FontIcons}"
+                                                       FontSize="20"
+                                                       VerticalAlignment="Center"
+                                                       Margin="14,0,0,0"/>
+                                        </Grid>
+                                    </ButtonEx>
+                                    <ButtonEx Command="{Binding PhoneQrCommand}"
+                                              IsEnabled="{Binding CanCheckout}"
+                                              Style="{StaticResource SteamCartAction}"
+                                              Content="{DynamicResource LOCCartOpenOnPhone}"
+                                              FontSize="21"
+                                              Height="64"
+                                              Margin="0,12,0,0"/>
+                                    <StackPanel Margin="0,16,0,0" RenderTransformOrigin="0.5,0">
+                                        <StackPanel.RenderTransform>
+                                            <TransformGroup>
+                                                <ScaleTransform ScaleX="1" ScaleY="1"/>
+                                                <TranslateTransform Y="0"/>
+                                            </TransformGroup>
+                                        </StackPanel.RenderTransform>
+                                        <StackPanel.Style>
+                                            <Style TargetType="StackPanel">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding PhoneQrImage}" Value="{x:Null}">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                        <!-- QR shown: fades in and slides down from the button -->
+                                                        <DataTrigger.ExitActions>
+                                                            <BeginStoryboard>
+                                                                <Storyboard>
+                                                                    <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.22"/>
+                                                                    <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[1].(TranslateTransform.Y)"
+                                                                                     From="-14" To="0" Duration="0:0:0.26">
+                                                                        <DoubleAnimation.EasingFunction>
+                                                                            <CubicEase EasingMode="EaseOut"/>
+                                                                        </DoubleAnimation.EasingFunction>
+                                                                    </DoubleAnimation>
+                                                                    <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleX)"
+                                                                                     From="0.94" To="1" Duration="0:0:0.26">
+                                                                        <DoubleAnimation.EasingFunction>
+                                                                            <CubicEase EasingMode="EaseOut"/>
+                                                                        </DoubleAnimation.EasingFunction>
+                                                                    </DoubleAnimation>
+                                                                    <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleY)"
+                                                                                     From="0.94" To="1" Duration="0:0:0.26">
+                                                                        <DoubleAnimation.EasingFunction>
+                                                                            <CubicEase EasingMode="EaseOut"/>
+                                                                        </DoubleAnimation.EasingFunction>
+                                                                    </DoubleAnimation>
+                                                                </Storyboard>
+                                                            </BeginStoryboard>
+                                                        </DataTrigger.ExitActions>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </StackPanel.Style>
+                                        <Image Source="{Binding PhoneQrImage}" Width="160" Height="160"
+                                               HorizontalAlignment="Center"/>
+                                        <TextBlock Text="{DynamicResource LOCCartPhoneHint}"
+                                                   Foreground="{DynamicResource TextBrush}"
+                                                   FontSize="18" TextWrapping="Wrap" TextAlignment="Center"
+                                                   Margin="0,12,0,0"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                    <Grid Grid.Row="3" Margin="0,26,0,0">
+                        <StackPanel Orientation="Horizontal">
+                            <ButtonEx Tag="A"
+                                      Style="{DynamicResource ButtonBottomMenuDark}"
+                                      Content="{DynamicResource LOCButtonPrompt_Select}"
+                                      Focusable="False"
+                                      IsTabStop="False"
+                                      IsHitTestVisible="False"/>
+                            <ButtonEx Tag="B"
+                                      Style="{DynamicResource ButtonBottomMenuDark}"
+                                      Content="{DynamicResource LOCBackLabel}"
+                                      Command="{Binding BackCommand}"
+                                      Focusable="False"
+                                      IsTabStop="False"/>
+                        </StackPanel>
+                        <ButtonEx x:Name="SteamCartRefreshButton"
+                                  HorizontalAlignment="Right"
+                                  Tag="Y"
+                                  Style="{DynamicResource ButtonBottomMenuDark}"
+                                  Content="{DynamicResource LOCRefresh}"
+                                  Command="{Binding RefreshCommand}"
+                                  IsEnabled="{Binding CanAct}"/>
+                    </Grid>
+                </Grid>
+            </Grid>
+        </ControlTemplate>
+    </Setter.Value>
+</Setter>
+    </Style>
+</ResourceDictionary>

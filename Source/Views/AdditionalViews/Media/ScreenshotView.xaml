@@ -1,0 +1,776 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib"
+                    xmlns:pc="clr-namespace:Playnite.Controls;assembly=Playnite"
+                    xmlns:pbeh="clr-namespace:Playnite.Behaviors;assembly=Playnite"
+                    mc:Ignorable="d">
+
+    <!-- Captures of one game -->
+    <Style x:Key="ScreenShotsThumbsWindowStyle" TargetType="ContentControl">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <Grid Background="{DynamicResource SecondaryViewBackground}"
+                          KeyboardNavigation.DirectionalNavigation="Contained" KeyboardNavigation.TabNavigation="Cycle"
+                          UseLayoutRounding="True" SnapsToDevicePixels="True"
+                          TextElement.FontFamily="{DynamicResource FontMain}" TextElement.Foreground="{DynamicResource TextBrush}">
+                        <Grid.Resources>
+                            <!-- Strip tile: 16:9 picture, accent ring and eased lift when selected -->
+                            <Style x:Key="DetailTileStyle" TargetType="ListBoxItem">
+                                <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                                <Setter Property="Margin" Value="0,0,20,0"/>
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ListBoxItem">
+                                            <Grid x:Name="Picture" Width="288" Height="162" RenderTransformOrigin="0.5,0.5">
+                                                <Grid.RenderTransform>
+                                                    <ScaleTransform ScaleX="1" ScaleY="1"/>
+                                                </Grid.RenderTransform>
+                                                <Border CornerRadius="{DynamicResource AnikiCornerRow}" Background="{DynamicResource AnikiLoadingCardBrush}" BorderBrush="{DynamicResource AnikiLoadingCardLine}" BorderThickness="1.5"/>
+                                                <!-- Loading dots until the preview is read -->
+                                                <ContentControl Template="{DynamicResource AnikiLoadingDotsTemplate}" Focusable="False" IsTabStop="False" IsHitTestVisible="False">
+                                                    <ContentControl.Style>
+                                                        <Style TargetType="ContentControl">
+                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding ManageThumbnailPending}" Value="True">
+                                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </ContentControl.Style>
+                                                </ContentControl>
+                                                <Border CornerRadius="{DynamicResource AnikiCornerRow}">
+                                                    <Border.Background>
+                                                        <ImageBrush ImageSource="{Binding ManageThumbnail}" Stretch="UniformToFill"/>
+                                                    </Border.Background>
+                                                </Border>
+                                                <TextBlock Text="&#xE735;"
+                                                           FontFamily="Segoe MDL2 Assets"
+                                                           FontSize="17"
+                                                           Foreground="{DynamicResource TextHighlightBrush}"
+                                                           HorizontalAlignment="Right"
+                                                           VerticalAlignment="Top"
+                                                           Margin="0,8,10,0">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsFavorite}" Value="True">
+                                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                                <Border HorizontalAlignment="Right"
+                                                        VerticalAlignment="Bottom"
+                                                        Margin="0,0,8,8"
+                                                        Padding="7,2"
+                                                        CornerRadius="6"
+                                                        Background="#C0000000">
+                                                    <Border.Style>
+                                                        <Style TargetType="Border">
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsVideo}" Value="False">
+                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Border.Style>
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBlock Text="&#xE768;"
+                                                                   FontFamily="Segoe MDL2 Assets"
+                                                                   FontSize="10"
+                                                                   Foreground="White"
+                                                                   VerticalAlignment="Center"
+                                                                   Margin="0,0,5,0"/>
+                                                        <TextBlock Text="{Binding DisplayDurationString}" FontSize="13" FontWeight="SemiBold" Foreground="White"/>
+                                                    </StackPanel>
+                                                </Border>
+                                                <Border x:Name="Ring" Tag="1.06"
+                                                        CornerRadius="{DynamicResource AnikiCornerRow}"
+                                                        BorderThickness="3"
+                                                        BorderBrush="{DynamicResource FocusGameBorderBrush}"
+                                                        Visibility="Collapsed"/>
+                                            </Grid>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsSelected" Value="True">
+                                                    <Setter TargetName="Ring" Property="Visibility" Value="Visible"/>
+                                                </Trigger>
+                                                <MultiDataTrigger>
+                                                    <MultiDataTrigger.Conditions>
+                                                        <Condition Binding="{Binding IsSelected, RelativeSource={RelativeSource Self}}" Value="True"/>
+                                                        <Condition Binding="{PluginSettings Plugin=AnikiHelper, Path=Options[FocusOutlineSlideEnabled], FallbackValue=True}" Value="False"/>
+                                                        <Condition Binding="{PluginSettings Plugin=AnikiHelper, Path=FocusEffectsPaused, FallbackValue=False}" Value="False"/>
+                                                    </MultiDataTrigger.Conditions>
+                                                    <MultiDataTrigger.EnterActions>
+                                                        <BeginStoryboard>
+                                                            <Storyboard>
+                                                                <DoubleAnimation Storyboard.TargetName="Picture"
+                                                                                 Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                                                                                 To="1.06"
+                                                                                 Duration="0:0:0.22">
+                                                                    <DoubleAnimation.EasingFunction>
+                                                                        <CubicEase EasingMode="EaseOut"/>
+                                                                    </DoubleAnimation.EasingFunction>
+                                                                </DoubleAnimation>
+                                                                <DoubleAnimation Storyboard.TargetName="Picture"
+                                                                                 Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                                                                 To="1.06"
+                                                                                 Duration="0:0:0.22">
+                                                                    <DoubleAnimation.EasingFunction>
+                                                                        <CubicEase EasingMode="EaseOut"/>
+                                                                    </DoubleAnimation.EasingFunction>
+                                                                </DoubleAnimation>
+                                                            </Storyboard>
+                                                        </BeginStoryboard>
+                                                    </MultiDataTrigger.EnterActions>
+                                                    <MultiDataTrigger.ExitActions>
+                                                        <BeginStoryboard>
+                                                            <Storyboard>
+                                                                <DoubleAnimation Storyboard.TargetName="Picture"
+                                                                                 Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                                                                                 To="1"
+                                                                                 Duration="0:0:0.18">
+                                                                    <DoubleAnimation.EasingFunction>
+                                                                        <CubicEase EasingMode="EaseOut"/>
+                                                                    </DoubleAnimation.EasingFunction>
+                                                                </DoubleAnimation>
+                                                                <DoubleAnimation Storyboard.TargetName="Picture"
+                                                                                 Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                                                                 To="1"
+                                                                                 Duration="0:0:0.18">
+                                                                    <DoubleAnimation.EasingFunction>
+                                                                        <CubicEase EasingMode="EaseOut"/>
+                                                                    </DoubleAnimation.EasingFunction>
+                                                                </DoubleAnimation>
+                                                            </Storyboard>
+                                                        </BeginStoryboard>
+                                                    </MultiDataTrigger.ExitActions>
+                                                </MultiDataTrigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </Grid.Resources>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="140"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="250"/>
+                            <RowDefinition Height="72"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- Theme background art, behind everything -->
+                        <Grid Grid.RowSpan="4" Panel.ZIndex="-1">
+                        <Grid IsHitTestVisible="False">
+                            <Border Background="{DynamicResource SecondaryViewBackground}"/>
+
+                            <Border>
+                                <Border.OpacityMask>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                        <GradientStop Color="#FFFFFFFF" Offset="0"/>
+                                        <GradientStop Color="#80FFFFFF" Offset="0.30"/>
+                                        <GradientStop Color="#80FFFFFF" Offset="0.60"/>
+                                        <GradientStop Color="#FFFFFFFF" Offset="1"/>
+                                    </LinearGradientBrush>
+                                </Border.OpacityMask>
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Opacity" Value="0.5"/>
+                                        <Setter Property="Tag" Value="{DynamicResource BackgroundImageIndex}" />
+                                        <Setter Property="Background" Value="{DynamicResource WelcomeImage1}"/>
+                                        <Style.Triggers>
+
+                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="100">
+                                                <Setter Property="Background" Value="{DynamicResource MediaViewImage100}"/>
+                                                <Setter Property="Opacity" Value="0.2"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="101">
+                                                <Setter Property="Background" Value="{DynamicResource MediaViewImage101}"/>
+                                                <Setter Property="Opacity" Value="0.2"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="102">
+                                                <Setter Property="Background" Value="{DynamicResource MediaViewImage102}"/>
+                                                <Setter Property="Opacity" Value="0.2"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="103">
+                                                <Setter Property="Background" Value="{DynamicResource MediaViewImage103}"/>
+                                                <Setter Property="Opacity" Value="0.2"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="104">
+                                                <Setter Property="Background" Value="{DynamicResource MediaViewImage104}"/>
+                                                <Setter Property="Opacity" Value="0.2"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="105">
+                                                <Setter Property="Background" Value="{DynamicResource MediaViewImage105}"/>
+                                                <Setter Property="Opacity" Value="0.2"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="106">
+                                                <Setter Property="Background" Value="{DynamicResource MediaViewImage106}"/>
+                                                <Setter Property="Opacity" Value="0.2"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="107">
+                                                <Setter Property="Background" Value="{DynamicResource MediaViewImage107}"/>
+                                                <Setter Property="Opacity" Value="0.2"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="108">
+                                                <Setter Property="Background" Value="{DynamicResource MediaViewImage108}"/>
+                                                <Setter Property="Opacity" Value="0.2"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="109">
+                                                <Setter Property="Background" Value="{DynamicResource MediaViewImage109}"/>
+                                                <Setter Property="Opacity" Value="0.2"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="110">
+                                                <Setter Property="Background" Value="{DynamicResource MediaViewImage110}"/>
+                                                <Setter Property="Opacity" Value="0.2"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="111">
+                                                <Setter Property="Background" Value="{DynamicResource MediaViewImage111}"/>
+                                                <Setter Property="Opacity" Value="0.2"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="112">
+                                                <Setter Property="Background" Value="{DynamicResource MediaViewImage112}"/>
+                                                <Setter Property="Opacity" Value="0.2"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="113">
+                                                <Setter Property="Background" Value="{DynamicResource MediaViewImage113}"/>
+                                                <Setter Property="Opacity" Value="0.2"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="114">
+                                                <Setter Property="Background" Value="{DynamicResource MediaViewImage114}"/>
+                                                <Setter Property="Opacity" Value="0.2"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="115">
+                                                <Setter Property="Background" Value="{DynamicResource MediaViewImage115}"/>
+                                                <Setter Property="Opacity" Value="0.2"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="116">
+                                                <Setter Property="Background" Value="{DynamicResource MediaViewImage116}"/>
+                                                <Setter Property="Opacity" Value="0.2"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="117">
+                                                <Setter Property="Background" Value="{DynamicResource MediaViewImage117}"/>
+                                                <Setter Property="Opacity" Value="0.2"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="118">
+                                                <Setter Property="Background" Value="{DynamicResource MediaViewImage118}"/>
+                                                <Setter Property="Opacity" Value="0.2"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="119">
+                                                <Setter Property="Background" Value="{DynamicResource MediaViewImage119}"/>
+                                                <Setter Property="Opacity" Value="0.2"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="120">
+                                                <Setter Property="Background" Value="{DynamicResource MediaViewImage120}"/>
+                                                <Setter Property="Opacity" Value="0.2"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="121">
+                                                <Setter Property="Background" Value="{DynamicResource MediaViewImage121}"/>
+                                                <Setter Property="Opacity" Value="0.2"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="122">
+                                                <Setter Property="Background" Value="{DynamicResource MediaViewImage122}"/>
+                                                <Setter Property="Opacity" Value="0.2"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="123">
+                                                <Setter Property="Background" Value="{DynamicResource MediaViewImage123}"/>
+                                                <Setter Property="Opacity" Value="0.2"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="124">
+                                                <Setter Property="Background" Value="{DynamicResource MediaViewImage124}"/>
+                                                <Setter Property="Opacity" Value="0.2"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="125">
+                                                <Setter Property="Background" Value="{DynamicResource MediaViewImage125}"/>
+                                                <Setter Property="Opacity" Value="0.2"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="126">
+                                                <Setter Property="Background" Value="{DynamicResource MediaViewImage126}"/>
+                                                <Setter Property="Opacity" Value="0.2"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="127">
+                                                <Setter Property="Background" Value="{DynamicResource MediaViewImage127}"/>
+                                                <Setter Property="Opacity" Value="0.2"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="128">
+                                                <Setter Property="Background" Value="{DynamicResource MediaViewImage128}"/>
+                                                <Setter Property="Opacity" Value="0.2"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="129">
+                                                <Setter Property="Background" Value="{DynamicResource MediaViewImage129}"/>
+                                                <Setter Property="Opacity" Value="0.2"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="130">
+                                                <Setter Property="Background" Value="{DynamicResource MediaViewImage130}"/>
+                                                <Setter Property="Opacity" Value="0.2"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="131">
+                                                <Setter Property="Background" Value="{DynamicResource MediaViewImage131}"/>
+                                                <Setter Property="Opacity" Value="0.2"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="132">
+                                                <Setter Property="Background" Value="{DynamicResource MediaViewImage132}"/>
+                                                <Setter Property="Opacity" Value="0.2"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="133">
+                                                <Setter Property="Background" Value="{DynamicResource MediaViewImage133}"/>
+                                                <Setter Property="Opacity" Value="0.2"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="134">
+                                                <Setter Property="Background" Value="{DynamicResource MediaViewImage134}"/>
+                                                <Setter Property="Opacity" Value="0.2"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="135">
+                                                <Setter Property="Background" Value="{DynamicResource MediaViewImage135}"/>
+                                                <Setter Property="Opacity" Value="0.2"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="136">
+                                                <Setter Property="Background" Value="{DynamicResource MediaViewImage136}"/>
+                                                <Setter Property="Opacity" Value="0.2"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="137">
+                                                <Setter Property="Background" Value="{DynamicResource MediaViewImage137}"/>
+                                                <Setter Property="Opacity" Value="0.2"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="138">
+                                                <Setter Property="Background" Value="{DynamicResource MediaViewImage138}"/>
+                                                <Setter Property="Opacity" Value="0.2"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="139">
+                                                <Setter Property="Background" Value="{DynamicResource MediaViewImage139}"/>
+                                                <Setter Property="Opacity" Value="0.2"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="140">
+                                                <Setter Property="Background" Value="{DynamicResource MediaViewImage140}"/>
+                                                <Setter Property="Opacity" Value="0.2"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="141">
+                                                <Setter Property="Background" Value="{DynamicResource MediaViewImage141}"/>
+                                                <Setter Property="Opacity" Value="0.2"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="142">
+                                                <Setter Property="Background" Value="{DynamicResource MediaViewImage142}"/>
+                                                <Setter Property="Opacity" Value="0.2"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="143">
+                                                <Setter Property="Background" Value="{DynamicResource MediaViewImage143}"/>
+                                                <Setter Property="Opacity" Value="0.2"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="144">
+                                                <Setter Property="Background" Value="{DynamicResource MediaViewImage144}"/>
+                                                <Setter Property="Opacity" Value="0.2"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="145">
+                                                <Setter Property="Background" Value="{DynamicResource MediaViewImage145}"/>
+                                                <Setter Property="Opacity" Value="0.2"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="146">
+                                                <Setter Property="Background" Value="{DynamicResource MediaViewImage146}"/>
+                                                <Setter Property="Opacity" Value="0.2"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="147">
+                                                <Setter Property="Background" Value="{DynamicResource MediaViewImage147}"/>
+                                                <Setter Property="Opacity" Value="0.2"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="148">
+                                                <Setter Property="Background" Value="{DynamicResource MediaViewImage148}"/>
+                                                <Setter Property="Opacity" Value="0.2"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="149">
+                                                <Setter Property="Background" Value="{DynamicResource MediaViewImage149}"/>
+                                                <Setter Property="Opacity" Value="0.2"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="151">
+                                                <Setter Property="Background" Value="{DynamicResource MediaViewImage151}"/>
+                                                <Setter Property="Opacity" Value="0.2"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="152">
+                                                <Setter Property="Background" Value="{DynamicResource MediaViewImage152}"/>
+                                                <Setter Property="Opacity" Value="0.2"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="153">
+                                                <Setter Property="Background" Value="{DynamicResource MediaViewImage153}"/>
+                                                <Setter Property="Opacity" Value="0.2"/>
+                                            </DataTrigger>
+
+                                            <!-- Lucky Mode background -->
+                                            <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=IsLuckyDay}" Value="True">
+                                                <Setter Property="Background" Value="{DynamicResource MediaViewImage150}"/>
+                                                <Setter Property="Opacity" Value="0.5"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                            </Border>
+
+                            <Border Background="{DynamicResource ShadeBackgroundBrush}" Opacity="0.88"/>
+
+                            <Border HorizontalAlignment="Left"
+                                    Width="360" Background="{DynamicResource MediaShadeBrush}">
+                                <Border.OpacityMask>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                        <GradientStop Color="#D8FFFFFF" Offset="0"/>
+                                        <GradientStop Color="#00FFFFFF" Offset="1"/>
+                                    </LinearGradientBrush>
+                                </Border.OpacityMask>
+                            </Border>
+
+                            <Border VerticalAlignment="Bottom"
+                                    Height="260" Background="{DynamicResource MediaShadeBrush}">
+                                <Border.OpacityMask>
+                                    <LinearGradientBrush StartPoint="0,1" EndPoint="0,0">
+                                        <GradientStop Color="#BBFFFFFF" Offset="0"/>
+                                        <GradientStop Color="#00FFFFFF" Offset="1"/>
+                                    </LinearGradientBrush>
+                                </Border.OpacityMask>
+                            </Border>
+                        </Grid>
+                        </Grid>
+
+                        <!-- Header: game and totals, filters on the right -->
+                        <Grid Grid.Row="0" Margin="100,44,100,0">
+                            <StackPanel>
+                                <TextBlock Text="{PluginSettings Plugin=AnikiHelper, Path=CurrentGameMediaGameName}"
+                                           FontSize="38"
+                                           FontWeight="SemiBold"
+                                           TextTrimming="CharacterEllipsis"
+                                           MaxWidth="1000"
+                                           HorizontalAlignment="Left"/>
+                                <TextBlock FontSize="18" Foreground="{DynamicResource TextDetailBrush}" Margin="2,4,0,0">
+                                    <Run Text="{PluginSettings Plugin=AnikiHelper, Path=CurrentGameImageCount, Mode=OneWay}"/><Run Text=" "/><Run Text="{DynamicResource LOCAnikiGalleryScreenshots}"/><Run Text="  ·  "/><Run Text="{PluginSettings Plugin=AnikiHelper, Path=CurrentGameVideoCount, Mode=OneWay}"/><Run Text=" "/><Run Text="{DynamicResource LOCAnikiGalleryVideos}"/><Run Text="  ·  "/><Run Text="{PluginSettings Plugin=AnikiHelper, Path=CurrentGameMediaSizeText, Mode=OneWay}"/>
+                                </TextBlock>
+                            </StackPanel>
+                            <StackPanel x:Name="DetailFilters" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <ContentControl Content="LB"
+                                                ContentTemplate="{DynamicResource ButtonPromptLB}"
+                                                Height="28"
+                                                Margin="0,0,6,0"
+                                                Opacity="0.75"
+                                                Focusable="False"
+                                                IsTabStop="False"/>
+                                <ButtonEx x:Name="DetailFilterAll"
+                                          Content="{DynamicResource LOCAnikiGalleryFilterAll}"
+                                          Command="{PluginSettings Plugin=AnikiHelper, Path=SelectMediaDetailFilterCommand}"
+                                          CommandParameter="All"
+                                          MinWidth="0"
+                                          Height="46"
+                                          Margin="4,0"
+                                          Padding="14,7">
+                                    <ButtonEx.Style>
+                                        <Style TargetType="ButtonEx" BasedOn="{StaticResource AnikiSectionPillStyle}">
+                                            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=MediaDetailFilter}" Value="All">
+                                                    <Setter Property="BorderBrush" Value="{DynamicResource TextHighlightBrush}"/>
+                                                    <Setter Property="BorderThickness" Value="2"/>
+                                                    <Setter Property="FontWeight" Value="Bold"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </ButtonEx.Style>
+                                </ButtonEx>
+                                <ButtonEx x:Name="DetailFilterVideos"
+                                          Content="{DynamicResource LOCAnikiGalleryFilterVideos}"
+                                          Command="{PluginSettings Plugin=AnikiHelper, Path=SelectMediaDetailFilterCommand}"
+                                          CommandParameter="Videos"
+                                          MinWidth="0"
+                                          Height="46"
+                                          Margin="4,0"
+                                          Padding="14,7">
+                                    <ButtonEx.Style>
+                                        <Style TargetType="ButtonEx" BasedOn="{StaticResource AnikiSectionPillStyle}">
+                                            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=MediaDetailFilter}" Value="Videos">
+                                                    <Setter Property="BorderBrush" Value="{DynamicResource TextHighlightBrush}"/>
+                                                    <Setter Property="BorderThickness" Value="2"/>
+                                                    <Setter Property="FontWeight" Value="Bold"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </ButtonEx.Style>
+                                </ButtonEx>
+                                <ButtonEx x:Name="DetailFilterImages"
+                                          Content="{DynamicResource LOCAnikiGalleryFilterImages}"
+                                          Command="{PluginSettings Plugin=AnikiHelper, Path=SelectMediaDetailFilterCommand}"
+                                          CommandParameter="Images"
+                                          MinWidth="0"
+                                          Height="46"
+                                          Margin="4,0"
+                                          Padding="14,7">
+                                    <ButtonEx.Style>
+                                        <Style TargetType="ButtonEx" BasedOn="{StaticResource AnikiSectionPillStyle}">
+                                            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=MediaDetailFilter}" Value="Images">
+                                                    <Setter Property="BorderBrush" Value="{DynamicResource TextHighlightBrush}"/>
+                                                    <Setter Property="BorderThickness" Value="2"/>
+                                                    <Setter Property="FontWeight" Value="Bold"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </ButtonEx.Style>
+                                </ButtonEx>
+                                <ContentControl Content="RB"
+                                                ContentTemplate="{DynamicResource ButtonPromptRB}"
+                                                Height="28"
+                                                Margin="6,0,0,0"
+                                                Opacity="0.75"
+                                                Focusable="False"
+                                                IsTabStop="False"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Preview and details of the selected capture -->
+                        <Grid x:Name="ScreenshotGamePageBody" Grid.Row="1" Margin="100,10,100,0" Height="560" VerticalAlignment="Top" DataContext="{Binding SelectedItem, ElementName=DetailStrip}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="1100"/>
+                                <ColumnDefinition Width="56"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Border CornerRadius="{DynamicResource AnikiCornerRow}" Background="#FF000000" ClipToBounds="True" VerticalAlignment="Top" Height="560">
+                                <Grid>
+                                    <!-- Strip preview at once, full picture over it when read -->
+                                    <Image Source="{Binding ManageThumbnail}" Stretch="Uniform"/>
+                                    <Image Source="{PluginSettings Plugin=AnikiHelper, Path=MediaDetailPreviewImage}"
+                                           Stretch="Uniform"
+                                           RenderOptions.BitmapScalingMode="HighQuality">
+                                        <Image.Style>
+                                            <Style TargetType="Image">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsVideo}" Value="True">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Image.Style>
+                                    </Image>
+                                    <Border Width="84" Height="84" CornerRadius="42" Background="#99000000" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsVideo}" Value="False">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <TextBlock Text="&#xE768;"
+                                                   FontFamily="Segoe MDL2 Assets"
+                                                   FontSize="34"
+                                                   Foreground="White"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center"
+                                                   Margin="6,0,0,0"/>
+                                    </Border>
+                                </Grid>
+                            </Border>
+                            <!-- Details pinned to the bottom of the preview -->
+                            <StackPanel Grid.Column="2" VerticalAlignment="Bottom" Margin="0,0,0,-22">
+                                <StackPanel.Resources>
+                                    <Style x:Key="GalleryMetadataValue" TargetType="TextBlock">
+                                        <Setter Property="FontSize" Value="22"/>
+                                        <Setter Property="FontWeight" Value="SemiBold"/>
+                                        <Setter Property="Margin" Value="0,3,0,0"/>
+                                        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                        <Setter Property="Text" Value="{Binding Tag, RelativeSource={RelativeSource Self}}"/>
+                                        <Style.Triggers>
+                                            <Trigger Property="Tag" Value="{x:Null}">
+                                                <Setter Property="Text" Value="{DynamicResource LOCAnikiGalleryNoInfo}"/>
+                                            </Trigger>
+                                            <Trigger Property="Tag" Value="">
+                                                <Setter Property="Text" Value="{DynamicResource LOCAnikiGalleryNoInfo}"/>
+                                            </Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </StackPanel.Resources>
+                                <TextBlock Text="{Binding Name}"
+                                           FontSize="28"
+                                           FontWeight="SemiBold"
+                                           TextWrapping="Wrap"
+                                           MaxHeight="76"
+                                           TextTrimming="CharacterEllipsis"
+                                           Margin="0,0,0,18"/>
+                                <StackPanel Margin="0,0,0,22">
+                                    <TextBlock Text="{DynamicResource LOCAnikiGalleryInfoType}" FontSize="17" Foreground="{DynamicResource TextDetailBrush}"/>
+                                    <TextBlock FontSize="22" FontWeight="SemiBold" Margin="0,3,0,0">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Text" Value="{DynamicResource LOCAnikiGalleryNoInfo}"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsVideo, FallbackValue={x:Null}}" Value="False">
+                                                        <Setter Property="Text" Value="{DynamicResource LOCAnikiGalleryTypeImage}"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding IsVideo}" Value="True">
+                                                        <Setter Property="Text" Value="{DynamicResource LOCAnikiGalleryTypeVideo}"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </StackPanel>
+                                <StackPanel Margin="0,0,0,22">
+                                    <TextBlock Text="{DynamicResource LOCAnikiGalleryInfoDate}" FontSize="17" Foreground="{DynamicResource TextDetailBrush}"/>
+                                    <TextBlock Tag="{Binding CaptureDateString}" Style="{StaticResource GalleryMetadataValue}"/>
+                                </StackPanel>
+                                <StackPanel Margin="0,0,0,22">
+                                    <TextBlock Text="{DynamicResource LOCAnikiGalleryInfoDuration}" FontSize="17" Foreground="{DynamicResource TextDetailBrush}"/>
+                                    <TextBlock Tag="{Binding DisplayDurationString}" Style="{StaticResource GalleryMetadataValue}"/>
+                                </StackPanel>
+                                <StackPanel Margin="0,0,0,22">
+                                    <TextBlock Text="{DynamicResource LOCAnikiGalleryInfoSize}" FontSize="17" Foreground="{DynamicResource TextDetailBrush}"/>
+                                    <TextBlock Tag="{Binding FileSizeString}" Style="{StaticResource GalleryMetadataValue}"/>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <StackPanel.Style>
+                                        <Style TargetType="StackPanel">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsFavorite}" Value="True">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </StackPanel.Style>
+                                    <TextBlock Text="&#xE735;"
+                                               FontFamily="Segoe MDL2 Assets"
+                                               FontSize="18"
+                                               Foreground="{DynamicResource TextHighlightBrush}"
+                                               VerticalAlignment="Center"/>
+                                    <TextBlock Text="{DynamicResource LOCAnikiGalleryFavoritePrompt}" FontSize="19" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Strip: every capture of the filter, day of the selected one above -->
+                        <Grid x:Name="CaptureDetailFocusSurface" Grid.Row="2" Margin="76,0,0,0">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <TextBlock Text="{Binding SelectedItem.DayTitle, ElementName=DetailStrip}" FontSize="22" FontWeight="SemiBold" Margin="24,0,0,0"/>
+                            <ListBox x:Name="DetailStrip" Grid.Row="1" Uid="AnikiSmoothScroll"
+                                     ItemsSource="{PluginSettings Plugin=AnikiHelper, Path=CurrentGameMediaView}" ItemContainerStyle="{StaticResource DetailTileStyle}"
+                                     SelectedIndex="0" SelectionMode="Single"
+                                     Background="Transparent" BorderThickness="0" Padding="0" FocusVisualStyle="{x:Null}"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Hidden" ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                                     ScrollViewer.CanContentScroll="False" VirtualizingPanel.IsVirtualizing="False"
+                                     KeyboardNavigation.DirectionalNavigation="Contained"
+                                     pbeh:FocusBahaviors.FocusBinding="True" pbeh:FocusBahaviors.OnVisibilityFocus="True">
+                                <ListBox.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Orientation="Horizontal" Margin="24,16,24,16"/>
+                                    </ItemsPanelTemplate>
+                                </ListBox.ItemsPanel>
+                                <ListBox.Style>
+                                    <Style TargetType="ListBox">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=CurrentGameMediaLoading}" Value="True">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </ListBox.Style>
+                            </ListBox>
+                        </Grid>
+
+                        <!-- Loading, then nothing for this filter -->
+                        <TextBlock Grid.Row="1"
+                                   Grid.RowSpan="2"
+                                   Text="{DynamicResource LOCLoading}"
+                                   FontSize="24"
+                                   Foreground="{DynamicResource TextDetailBrush}"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=CurrentGameMediaLoading}" Value="True">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <TextBlock Grid.Row="1"
+                                   Grid.RowSpan="2"
+                                   Text="{DynamicResource LOCAnikiGalleryEmptyFilter}"
+                                   FontSize="22"
+                                   Foreground="{DynamicResource TextDetailBrush}"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <MultiDataTrigger>
+                                            <MultiDataTrigger.Conditions>
+                                                <Condition Binding="{Binding Items.Count, ElementName=DetailStrip}" Value="0"/>
+                                                <Condition Binding="{PluginSettings Plugin=AnikiHelper, Path=CurrentGameMediaLoading}" Value="False"/>
+                                            </MultiDataTrigger.Conditions>
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </MultiDataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+
+                        <!-- Theme bottom bar -->
+                        <Border Grid.Row="3" Background="Transparent" BorderBrush="{DynamicResource SeparatorBottomBarBrush}" BorderThickness="0,1,0,0" Panel.ZIndex="50">
+                            <Grid IsHitTestVisible="False">
+                                <Border Background="{DynamicResource BottomBar}" Opacity="0.18"/>
+                                <Border Background="{DynamicResource GlassMainBrush}"/>
+                                <Border Background="{DynamicResource GlassInnerLineBrush}" Height="1" VerticalAlignment="Top" Opacity="0.6"/>
+                            </Grid>
+                        </Border>
+                        <StackPanel Grid.Row="3"
+                                    Orientation="Horizontal"
+                                    VerticalAlignment="Center"
+                                    HorizontalAlignment="Right"
+                                    Margin="0,0,30,0"
+                                    Effect="{DynamicResource SoftTextShadow}"
+                                    Panel.ZIndex="51">
+                            <ButtonEx Style="{DynamicResource ButtonBottomMenuShoulders}"
+                                      Content="{DynamicResource LOCAnikiGalleryFiltersPrompt}"
+                                      Focusable="False"
+                                      IsTabStop="False"/>
+                            <ButtonEx Style="{DynamicResource ButtonBottomMenuDark}"
+                                      Tag="X"
+                                      Content="{DynamicResource LOCAnikiGalleryFavoritePrompt}"
+                                      Focusable="False"
+                                      IsTabStop="False" Command="{PluginSettings Plugin=AnikiHelper, Path=MediaDetailHintCommand}" CommandParameter="X" Cursor="Hand"/>
+                            <ButtonEx Style="{DynamicResource ButtonBottomMenuDark}"
+                                      Tag="Y"
+                                      Content="{DynamicResource LOCAnikiGalleryDeletePrompt}"
+                                      Focusable="False"
+                                      IsTabStop="False" Command="{PluginSettings Plugin=AnikiHelper, Path=MediaDetailHintCommand}" CommandParameter="Y" Cursor="Hand"/>
+                            <ButtonEx Style="{DynamicResource ButtonBottomMenuDark}"
+                                      Tag="A"
+                                      Content="{DynamicResource LOCAnikiGalleryFullscreen}"
+                                      Focusable="False"
+                                      IsTabStop="False"/>
+                            <ButtonEx Style="{DynamicResource ButtonBottomMenuDark}"
+                                      Tag="B"
+                                      Content="{DynamicResource LOCBackLabel}"
+                                      Command="{PluginSettings Plugin=AnikiHelper, Path=ThemeBackCommand}"
+                                      Focusable="False"
+                                      IsTabStop="False"/>
+                        </StackPanel>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+
+        <Style.Triggers>
+            <!-- Resolution is handled by the adaptive window host. -->
+            <!-- Resolution is handled by the adaptive window host. -->
+        </Style.Triggers>
+    </Style>
+
+</ResourceDictionary>

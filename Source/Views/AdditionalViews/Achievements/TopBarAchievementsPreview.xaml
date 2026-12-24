@@ -1,0 +1,249 @@
+﻿<ResourceDictionary xmlns:anikiPerf="clr-namespace:System.Diagnostics;assembly=System" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary>
+            <ObjectDataProvider x:Key="AnikiEarlyRead_Views_AdditionalViews_TopBarAchievementsPreview_xaml_Start"
+                                ObjectType="{x:Type anikiPerf:Stopwatch}"
+                                MethodName="GetTimestamp"/>
+        </ResourceDictionary>
+    </ResourceDictionary.MergedDictionaries>
+
+
+    <!-- Top bar trophies -->
+    <Style x:Key="TopBarAchievementsPreviewStyle" TargetType="ContentControl">
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <Grid Background="Transparent" Focusable="False">
+                        <Border x:Name="AchievementsPreviewCard" Opacity="0" Width="660" Margin="0,86,24,0" HorizontalAlignment="Right" VerticalAlignment="Top" Padding="24,22,24,16"
+                                CornerRadius="22" Background="{DynamicResource BackgroundMenu}" BorderBrush="{DynamicResource MenuBorderBrush}" BorderThickness="2"
+                                Effect="{DynamicResource SoftTextShadow}"
+                                KeyboardNavigation.DirectionalNavigation="Cycle" KeyboardNavigation.TabNavigation="Cycle"
+                                TextElement.FontFamily="{DynamicResource FontMain}" TextElement.Foreground="{DynamicResource TextBrush}">
+                            <Border.RenderTransform>
+                                <TranslateTransform/>
+                            </Border.RenderTransform>
+                            <!-- Arrival: fade and slide -->
+                            <Border.Triggers>
+                                <EventTrigger RoutedEvent="FrameworkElement.Loaded">
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="AchievementsPreviewCard" Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.22"/>
+                                            <DoubleAnimation Storyboard.TargetName="AchievementsPreviewCard"
+                                                             Storyboard.TargetProperty="RenderTransform.(TranslateTransform.X)"
+                                                             From="72"
+                                                             To="0"
+                                                             Duration="0:0:0.28">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <CubicEase EasingMode="EaseOut"/>
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </EventTrigger>
+                            </Border.Triggers>
+
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <!-- Title and trophy counts -->
+                                <Grid Margin="2,0,2,16">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{DynamicResource LOCStatsRecentAchievements}"
+                                               Style="{DynamicResource TextBlockBaseStyle}"
+                                               FontSize="28"
+                                               FontWeight="SemiBold"
+                                               VerticalAlignment="Center"
+                                               TextTrimming="CharacterEllipsis"/>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" TextElement.FontSize="20" TextElement.FontWeight="SemiBold">
+                                        <Image Source="{ThemeFile 'Images/Trophies/platinum.png'}" Width="26" Height="26" Margin="0,0,5,0" RenderOptions.BitmapScalingMode="Fant"/>
+                                        <TextBlock Text="{PluginSettings Plugin=PlayniteAchievements, Path=GSPlat}" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                                        <Image Source="{ThemeFile 'Images/Trophies/Or.png'}" Width="26" Height="26" Margin="0,0,5,0" RenderOptions.BitmapScalingMode="Fant"/>
+                                        <TextBlock Text="{PluginSettings Plugin=PlayniteAchievements, Path=TotalRareAndUltraRare.Unlocked}"
+                                                   VerticalAlignment="Center"
+                                                   Margin="0,0,14,0"/>
+                                        <Image Source="{ThemeFile 'Images/Trophies/Argent.png'}" Width="26" Height="26" Margin="0,0,5,0" RenderOptions.BitmapScalingMode="Fant"/>
+                                        <TextBlock Text="{PluginSettings Plugin=PlayniteAchievements, Path=TotalUncommon.Unlocked}" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                                        <Image Source="{ThemeFile 'Images/Trophies/Bronze.png'}" Width="26" Height="26" Margin="0,0,5,0" RenderOptions.BitmapScalingMode="Fant"/>
+                                        <TextBlock Text="{PluginSettings Plugin=PlayniteAchievements, Path=TotalCommon.Unlocked}" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- Latest unlocks: A opens the game's trophies -->
+                                <ItemsControl Grid.Row="1"
+                                              ItemsSource="{PluginSettings Plugin=PlayniteAchievements, Path=MostRecentUnlocksTop5}"
+                                              Focusable="False"
+                                              IsTabStop="False">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <ButtonEx Style="{DynamicResource AnikiRowButtonStyle}"
+                                                      Height="88"
+                                                      Margin="0,0,0,10"
+                                                      Padding="12,0,18,0"
+                                                      HorizontalContentAlignment="Stretch"
+                                                      Command="{PluginSettings Plugin=AnikiHelper, Path=OpenTopBarFeatureCommand}"
+                                                      CommandParameter="{Binding Game.Id}">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <Border Width="64" Height="64" CornerRadius="8" ClipToBounds="True" Background="#22000000" VerticalAlignment="Center">
+                                                        <Image Source="{Binding Icon}" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="Fant"/>
+                                                    </Border>
+                                                    <StackPanel Grid.Column="1" Margin="16,0,12,0" VerticalAlignment="Center">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <Grid Width="22" Height="22" Margin="0,0,8,0" VerticalAlignment="Center">
+                                                                <Image x:Name="TierBronze"
+                                                                       Source="{ThemeFile 'Images/Trophies/Bronze.png'}"
+                                                                       RenderOptions.BitmapScalingMode="Fant"/>
+                                                                <Image x:Name="TierSilver"
+                                                                       Source="{ThemeFile 'Images/Trophies/Argent.png'}"
+                                                                       RenderOptions.BitmapScalingMode="Fant"
+                                                                       Visibility="Collapsed"/>
+                                                                <Image x:Name="TierGold"
+                                                                       Source="{ThemeFile 'Images/Trophies/Or.png'}"
+                                                                       RenderOptions.BitmapScalingMode="Fant"
+                                                                       Visibility="Collapsed"/>
+                                                                <Image x:Name="TierPlatinum"
+                                                                       Source="{ThemeFile 'Images/Trophies/platinum.png'}"
+                                                                       RenderOptions.BitmapScalingMode="Fant"
+                                                                       Visibility="Collapsed"/>
+                                                            </Grid>
+                                                            <TextBlock Text="{Binding DisplayName}"
+                                                                       FontSize="22"
+                                                                       FontWeight="SemiBold"
+                                                                       MaxWidth="360"
+                                                                       TextTrimming="CharacterEllipsis"
+                                                                       VerticalAlignment="Center"/>
+                                                        </StackPanel>
+                                                        <TextBlock Text="{Binding Game}"
+                                                                   FontSize="17"
+                                                                   Foreground="{DynamicResource TextHighlightBrush}"
+                                                                   Margin="0,4,0,0"
+                                                                   TextTrimming="CharacterEllipsis"/>
+                                                    </StackPanel>
+                                                    <TextBlock Grid.Column="2"
+                                                               Language="{DynamicResource AnikiTextLanguage}" Text="{Binding DateUnlocked, StringFormat='{}{0:d MMM yyyy}'}"
+                                                               FontSize="16"
+                                                               Foreground="{DynamicResource TextDetailBrush}"
+                                                               VerticalAlignment="Center"/>
+                                                </Grid>
+                                            </ButtonEx>
+                                            <DataTemplate.Triggers>
+                                                <DataTrigger Binding="{Binding Rarity}" Value="Uncommon">
+                                                    <Setter TargetName="TierBronze" Property="Visibility" Value="Collapsed"/>
+                                                    <Setter TargetName="TierSilver" Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Rarity}" Value="Rare">
+                                                    <Setter TargetName="TierBronze" Property="Visibility" Value="Collapsed"/>
+                                                    <Setter TargetName="TierGold" Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Rarity}" Value="UltraRare">
+                                                    <Setter TargetName="TierBronze" Property="Visibility" Value="Collapsed"/>
+                                                    <Setter TargetName="TierGold" Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding IsCapstone}" Value="True">
+                                                    <Setter TargetName="TierBronze" Property="Visibility" Value="Collapsed"/>
+                                                    <Setter TargetName="TierSilver" Property="Visibility" Value="Collapsed"/>
+                                                    <Setter TargetName="TierGold" Property="Visibility" Value="Collapsed"/>
+                                                    <Setter TargetName="TierPlatinum" Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </DataTemplate.Triggers>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <!-- Empty state -->
+                                <Border Grid.Row="1"
+                                        Height="88"
+                                        Margin="0,0,0,10"
+                                        CornerRadius="{DynamicResource AnikiCornerRow}"
+                                        Background="{DynamicResource AnikiSettingsFlatRowBackground}"
+                                        BorderBrush="{DynamicResource AnikiSettingsFlatRowLine}"
+                                        BorderThickness="2">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{PluginSettings Plugin=PlayniteAchievements, Path=MostRecentUnlocksTop5.Count}" Value="0">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <TextBlock Text="{DynamicResource LOCNoAchievementsOverlay}"
+                                               FontSize="18"
+                                               Foreground="{DynamicResource TextDetailBrush}"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"/>
+                                </Border>
+
+                                <!-- All achievements -->
+                                <ButtonEx x:Name="TopBarAchievementsAllButton"
+                                          Grid.Row="2"
+                                          Style="{DynamicResource AnikiRowButtonStyle}"
+                                          Height="66"
+                                          Margin="0,4,0,0"
+                                          HorizontalContentAlignment="Stretch"
+                                          Command="{PluginSettings Plugin=AnikiHelper, Path=OpenTopBarFeatureCommand}"
+                                          CommandParameter="achievements">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Image Source="{ThemeFile 'Images/Trophies/platinum.png'}"
+                                               Width="28"
+                                               Height="28"
+                                               Margin="0,0,14,0"
+                                               VerticalAlignment="Center"
+                                               RenderOptions.BitmapScalingMode="Fant"/>
+                                        <TextBlock Grid.Column="1"
+                                                   Text="{DynamicResource LOCAnikiTopBarAllAchievements}"
+                                                   FontSize="22"
+                                                   FontWeight="SemiBold"
+                                                   VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="2"
+                                                   Text="&#xE76C;"
+                                                   FontFamily="Segoe MDL2 Assets"
+                                                   FontSize="16"
+                                                   Foreground="{DynamicResource TextDetailBrush}"
+                                                   VerticalAlignment="Center"/>
+                                    </Grid>
+                                </ButtonEx>
+
+                                <!-- Prompts -->
+                                <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
+                                    <ButtonEx Style="{DynamicResource ButtonBottomMenuDark}"
+                                              Tag="A"
+                                              Content="{DynamicResource LOCButtonPrompt_Select}"
+                                              Focusable="False"
+                                              IsTabStop="False"/>
+                                    <ButtonEx Style="{DynamicResource ButtonBottomMenuDark}"
+                                              Tag="B"
+                                              Content="{DynamicResource LOCBackLabel}"
+                                              Command="{PluginSettings Plugin=AnikiHelper, Path=ThemeBackCommand}"
+                                              Focusable="False"
+                                              IsTabStop="False"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <ObjectDataProvider x:Key="AnikiEarlyRead_Views_AdditionalViews_TopBarAchievementsPreview_xaml_End" ObjectType="{x:Type anikiPerf:Stopwatch}" MethodName="GetTimestamp"/>
+</ResourceDictionary>

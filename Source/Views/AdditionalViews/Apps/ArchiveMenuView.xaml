@@ -1,0 +1,226 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Files: archive card (extract in its own folder or here, open with Windows), then conflict, progress or error -->
+    <Style x:Key="ArchiveMenuWindowStyle" TargetType="ContentControl">
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <Grid Background="Transparent" Focusable="False"
+                          KeyboardNavigation.TabNavigation="Contained"
+                          KeyboardNavigation.DirectionalNavigation="Contained"
+                          KeyboardNavigation.ControlTabNavigation="Contained">
+                        <Grid.Resources>
+                            <Style x:Key="ArchiveRowStyle" TargetType="ButtonEx" BasedOn="{StaticResource AnikiRowButtonStyle}">
+                                <Setter Property="Height" Value="66"/>
+                                <Setter Property="MinHeight" Value="66"/>
+                                <Setter Property="Margin" Value="0,0,0,8"/>
+                                <Setter Property="Padding" Value="12,0,18,0"/>
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                            </Style>
+                            <Style x:Key="ArchiveIconStyle" TargetType="TextBlock">
+                                <Setter Property="FontFamily" Value="{DynamicResource FontIcons}"/>
+                                <Setter Property="FontSize" Value="26"/>
+                                <Setter Property="Width" Value="48"/>
+                                <Setter Property="TextAlignment" Value="Center"/>
+                                <Setter Property="VerticalAlignment" Value="Center"/>
+                            </Style>
+                            <Style x:Key="ArchiveTitleStyle" TargetType="TextBlock">
+                                <Setter Property="FontSize" Value="22"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                                <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                <Setter Property="VerticalAlignment" Value="Center"/>
+                            </Style>
+                            <Style x:Key="ArchiveMessageStyle" TargetType="TextBlock">
+                                <Setter Property="FontSize" Value="19"/>
+                                <Setter Property="TextWrapping" Value="Wrap"/>
+                                <Setter Property="Margin" Value="2,0,2,16"/>
+                            </Style>
+                        </Grid.Resources>
+
+                        <Border Background="{DynamicResource AnikiPanelBackdrop}"/>
+
+                        <Border x:Name="ArchiveCard" Width="660" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="24,22,24,16" Opacity="0"
+                                CornerRadius="22" Background="{DynamicResource BackgroundMenu}" BorderBrush="{DynamicResource MenuBorderBrush}" BorderThickness="2"
+                                Effect="{DynamicResource SoftTextShadow}"
+                                TextElement.FontFamily="{DynamicResource FontMain}" TextElement.Foreground="{DynamicResource TextBrush}">
+                            <Border.RenderTransform>
+                                <TranslateTransform/>
+                            </Border.RenderTransform>
+                            <Border.Triggers>
+                                <EventTrigger RoutedEvent="FrameworkElement.Loaded">
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="ArchiveCard" Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.2"/>
+                                            <DoubleAnimation Storyboard.TargetName="ArchiveCard" Storyboard.TargetProperty="RenderTransform.(TranslateTransform.Y)"
+                                                             From="24" To="0" Duration="0:0:0.25">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <CubicEase EasingMode="EaseOut"/>
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </EventTrigger>
+                            </Border.Triggers>
+
+                            <StackPanel>
+                                <!-- Header: the archive -->
+                                <Grid Margin="2,0,2,18">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="&#xE7B8;" FontFamily="{DynamicResource FontIcons}" FontSize="34" VerticalAlignment="Center"
+                                               Foreground="{DynamicResource TextHighlightBrush}"/>
+                                    <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center">
+                                        <TextBlock Text="{PluginSettings Plugin=AnikiHelper, Path=ArchiveMenuName}" FontSize="26" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="{PluginSettings Plugin=AnikiHelper, Path=ArchiveMenuDetails}" FontSize="16" Margin="0,2,0,0" Foreground="{DynamicResource TextDetailBrush}"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- Choose -->
+                                <StackPanel>
+                                    <StackPanel.Style>
+                                        <Style TargetType="StackPanel">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=ArchiveMenuPage}" Value="Choose">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </StackPanel.Style>
+                                    <ButtonEx x:Name="ArchiveExtractFolderButton" Style="{StaticResource ArchiveRowStyle}"
+                                              Command="{PluginSettings Plugin=AnikiHelper, Path=ArchiveCommand}" CommandParameter="Folder">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="&#xE8F4;" Style="{StaticResource ArchiveIconStyle}"/>
+                                            <TextBlock Text="{PluginSettings Plugin=AnikiHelper, Path=ArchiveFolderLabel}" Style="{StaticResource ArchiveTitleStyle}" Margin="14,0,0,0"/>
+                                        </StackPanel>
+                                    </ButtonEx>
+                                    <ButtonEx x:Name="ArchiveExtractHereButton" Style="{StaticResource ArchiveRowStyle}"
+                                              Command="{PluginSettings Plugin=AnikiHelper, Path=ArchiveCommand}" CommandParameter="Here">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="&#xE8B7;" Style="{StaticResource ArchiveIconStyle}"/>
+                                            <TextBlock Text="{DynamicResource FileManager_ArchiveExtractHere}" Style="{StaticResource ArchiveTitleStyle}" Margin="14,0,0,0"/>
+                                        </StackPanel>
+                                    </ButtonEx>
+                                    <ButtonEx x:Name="ArchiveOpenWindowsButton" Style="{StaticResource ArchiveRowStyle}"
+                                              Command="{PluginSettings Plugin=AnikiHelper, Path=ArchiveCommand}" CommandParameter="Windows">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="&#xE8A7;" Style="{StaticResource ArchiveIconStyle}"/>
+                                            <TextBlock Text="{DynamicResource FileManager_ArchiveOpenWindows}" Style="{StaticResource ArchiveTitleStyle}" Margin="14,0,0,0"/>
+                                        </StackPanel>
+                                    </ButtonEx>
+                                </StackPanel>
+
+                                <!-- Files already there -->
+                                <StackPanel>
+                                    <StackPanel.Style>
+                                        <Style TargetType="StackPanel">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=ArchiveMenuPage}" Value="Conflict">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </StackPanel.Style>
+                                    <TextBlock Text="{PluginSettings Plugin=AnikiHelper, Path=ArchiveConflictText}" Style="{StaticResource ArchiveMessageStyle}"/>
+                                    <ButtonEx x:Name="ArchiveReplaceButton" Style="{StaticResource ArchiveRowStyle}"
+                                              Command="{PluginSettings Plugin=AnikiHelper, Path=ArchiveCommand}" CommandParameter="Replace">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="&#xE8AB;" Style="{StaticResource ArchiveIconStyle}"/>
+                                            <TextBlock Text="{DynamicResource FileManager_ArchiveReplace}" Style="{StaticResource ArchiveTitleStyle}" Margin="14,0,0,0"/>
+                                        </StackPanel>
+                                    </ButtonEx>
+                                    <ButtonEx x:Name="ArchiveKeepButton" Style="{StaticResource ArchiveRowStyle}"
+                                              Command="{PluginSettings Plugin=AnikiHelper, Path=ArchiveCommand}" CommandParameter="Keep">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="&#xE8FB;" Style="{StaticResource ArchiveIconStyle}"/>
+                                            <TextBlock Text="{DynamicResource FileManager_ArchiveKeep}" Style="{StaticResource ArchiveTitleStyle}" Margin="14,0,0,0"/>
+                                        </StackPanel>
+                                    </ButtonEx>
+                                </StackPanel>
+
+                                <!-- Progress: B cancels -->
+                                <StackPanel Margin="2,0,2,8">
+                                    <StackPanel.Style>
+                                        <Style TargetType="StackPanel">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=ArchiveMenuPage}" Value="Progress">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </StackPanel.Style>
+                                    <DockPanel>
+                                        <TextBlock DockPanel.Dock="Right" FontSize="20" FontWeight="SemiBold">
+                                            <Run Text="{PluginSettings Plugin=AnikiHelper, Path=ArchiveProgress, Mode=OneWay, StringFormat={}{0:0}}"/><Run Text=" %"/>
+                                        </TextBlock>
+                                        <TextBlock Text="{DynamicResource FileManager_ArchiveExtracting}" FontSize="20" FontWeight="SemiBold"/>
+                                    </DockPanel>
+                                    <ProgressBar Height="8" Margin="0,10,0,10" Minimum="0" Maximum="100" BorderThickness="0" Focusable="False"
+                                                 Value="{PluginSettings Plugin=AnikiHelper, Path=ArchiveProgress, Mode=OneWay}"
+                                                 Foreground="{DynamicResource TextHighlightBrush}" Background="{DynamicResource AnikiSettingsFlatRowLine}"/>
+                                    <TextBlock Text="{PluginSettings Plugin=AnikiHelper, Path=ArchiveProgressText}" FontSize="16" TextTrimming="CharacterEllipsis"
+                                               Foreground="{DynamicResource TextDetailBrush}"/>
+                                </StackPanel>
+
+                                <!-- Error -->
+                                <StackPanel>
+                                    <StackPanel.Style>
+                                        <Style TargetType="StackPanel">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=ArchiveMenuPage}" Value="Error">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </StackPanel.Style>
+                                    <TextBlock Text="{PluginSettings Plugin=AnikiHelper, Path=ArchiveErrorText}" Style="{StaticResource ArchiveMessageStyle}"/>
+                                    <ButtonEx x:Name="ArchiveOkButton" Style="{StaticResource ArchiveRowStyle}"
+                                              Command="{PluginSettings Plugin=AnikiHelper, Path=ArchiveCommand}" CommandParameter="Ok">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="&#xE73E;" Style="{StaticResource ArchiveIconStyle}"/>
+                                            <TextBlock Text="{DynamicResource FileManager_ArchiveOk}" Style="{StaticResource ArchiveTitleStyle}" Margin="14,0,0,0"/>
+                                        </StackPanel>
+                                    </ButtonEx>
+                                </StackPanel>
+
+                                <!-- Prompts: A and B, or only B (cancel) while extracting -->
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
+                                    <ButtonEx Tag="A" Content="{DynamicResource LOCButtonPrompt_Select}" IsHitTestVisible="False" Focusable="False" IsTabStop="False">
+                                        <ButtonEx.Style>
+                                            <Style TargetType="ButtonEx" BasedOn="{StaticResource ButtonBottomMenuDark}">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=ArchiveMenuPage}" Value="Progress">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </ButtonEx.Style>
+                                    </ButtonEx>
+                                    <ButtonEx Tag="B" Command="{Binding CloseCommand}" Focusable="False" IsTabStop="False">
+                                        <ButtonEx.Style>
+                                            <Style TargetType="ButtonEx" BasedOn="{StaticResource ButtonBottomMenuDark}">
+                                                <Setter Property="Content" Value="{DynamicResource LOCBackLabel}"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=ArchiveMenuPage}" Value="Progress">
+                                                        <Setter Property="Content" Value="{DynamicResource FileManager_ArchiveCancel}"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </ButtonEx.Style>
+                                    </ButtonEx>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

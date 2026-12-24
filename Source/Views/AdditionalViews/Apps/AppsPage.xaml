@@ -1,0 +1,870 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Style x:Key="AppsPageTopBarStyle" TargetType="Grid">
+        <Setter Property="Visibility" Value="Visible"/>
+        <Setter Property="Opacity" Value="1"/>
+        <Setter Property="Effect" Value="{DynamicResource AnikiTopBarTextShadow}"/>
+        <Setter Property="Margin" Value="0,0,0,0"/>
+    </Style>
+    <!-- App tile -->
+    <Style x:Key="AppsPageCardStyle" TargetType="ButtonEx">
+        <Setter Property="Width" Value="200"/>
+        <Setter Property="Height" Value="200"/>
+        <Setter Property="Margin" Value="0,0,26,0"/>
+        <Setter Property="Focusable" Value="True"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
+        <Setter Property="RenderTransform">
+            <Setter.Value>
+                <ScaleTransform ScaleX="1" ScaleY="1"/>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ButtonEx">
+                    <Grid>
+                        <Grid.Resources>
+                            <!-- Palette panel: palette text again -->
+                            <SolidColorBrush x:Key="TextBrush" Color="{DynamicResource TextColor}" />
+                            <SolidColorBrush x:Key="TextAltBrush" Color="{DynamicResource TextSecondaryColor}" />
+                            <SolidColorBrush x:Key="TextDetailBrush" Color="{DynamicResource TextDetail}" />
+                            <SolidColorBrush x:Key="TextDetailAltBrush" Color="{DynamicResource TextAltDetail}" />
+                            <SolidColorBrush x:Key="TextHighlightBrush" Color="{DynamicResource TextHighlight}" />
+                            <SolidColorBrush x:Key="ButtonIconDarkBrush" Color="{DynamicResource ButtonIconColorDark}" />
+                            <SolidColorBrush x:Key="ButtonIconLightBrush" Color="{DynamicResource ButtonIconColorLight}" />
+                        </Grid.Resources>
+                        <Border x:Name="Tile"
+                                CornerRadius="24"
+                                Background="{DynamicResource AnikiSettingsFlatRowBackground}"
+                                BorderBrush="{DynamicResource AnikiSettingsFlatRowLine}"
+                                BorderThickness="2"/>
+                        <Border x:Name="TileGlass" CornerRadius="24" Background="{DynamicResource GlassMainBrush}" IsHitTestVisible="False"/>
+                        <!-- Rounded image -->
+                        <Border x:Name="Icon" CornerRadius="24" Margin="44" RenderOptions.BitmapScalingMode="HighQuality">
+                            <Border.Background>
+                                <ImageBrush ImageSource="{Binding TileImage}" Stretch="UniformToFill" AlignmentX="Center" AlignmentY="Center"/>
+                            </Border.Background>
+                        </Border>
+                        <TextBlock x:Name="NameOnly"
+                                   Visibility="Collapsed"
+                                   Text="{Binding Name}"
+                                   Margin="16"
+                                   FontSize="26"
+                                   FontWeight="SemiBold"
+                                   TextWrapping="Wrap"
+                                   TextAlignment="Center"
+                                   VerticalAlignment="Center"
+                                   HorizontalAlignment="Center"
+                                   Foreground="{DynamicResource TextBrush}"
+                                   FontFamily="{DynamicResource FontMain}"/>
+                        <Border x:Name="Outline" CornerRadius="24" BorderThickness="4" BorderBrush="{DynamicResource FocusGameBorderBrush}" Opacity="0" IsHitTestVisible="False"/>
+                        <!-- Direction hints appear on the grabbed application, like ImageRotater's reorder mode. -->
+                        <Grid x:Name="MoveArrows" Visibility="Collapsed" IsHitTestVisible="False" Panel.ZIndex="10">
+                            <Border Width="40" Height="40" CornerRadius="20" Margin="8,0,0,0"
+                                    HorizontalAlignment="Left" VerticalAlignment="Center"
+                                    Background="{DynamicResource FocusGameBorderBrush}">
+                                <Border.Effect>
+                                    <DropShadowEffect Color="Black" BlurRadius="8" ShadowDepth="2" Opacity="0.5"/>
+                                </Border.Effect>
+                                <Path Width="12" Height="18" Data="M 16,3 L 7,12 L 16,21"
+                                      Stroke="#17202A" StrokeThickness="2.7"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                      Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <Border Width="40" Height="40" CornerRadius="20" Margin="0,0,8,0"
+                                    HorizontalAlignment="Right" VerticalAlignment="Center"
+                                    Background="{DynamicResource FocusGameBorderBrush}">
+                                <Border.Effect>
+                                    <DropShadowEffect Color="Black" BlurRadius="8" ShadowDepth="2" Opacity="0.5"/>
+                                </Border.Effect>
+                                <Path Width="12" Height="18" Data="M 8,3 L 17,12 L 8,21"
+                                      Stroke="#17202A" StrokeThickness="2.7"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                      Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                        </Grid>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <!-- Square picture -->
+                        <DataTrigger Binding="{Binding IconFillsTile}" Value="True">
+                            <!-- Inside the 2 px line: same curve as the tile, and nothing behind that could show in the corners -->
+                            <Setter TargetName="Icon" Property="Margin" Value="2"/>
+                            <Setter TargetName="Icon" Property="CornerRadius" Value="22"/>
+                            <Setter TargetName="Tile" Property="Background" Value="Transparent"/>
+                            <Setter TargetName="TileGlass" Property="Visibility" Value="Collapsed"/>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding IconPath}" Value="">
+                            <Setter TargetName="Icon" Property="Visibility" Value="Collapsed"/>
+                            <Setter TargetName="NameOnly" Property="Visibility" Value="Visible"/>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding IconPath}" Value="{x:Null}">
+                            <Setter TargetName="Icon" Property="Visibility" Value="Collapsed"/>
+                            <Setter TargetName="NameOnly" Property="Visibility" Value="Visible"/>
+                        </DataTrigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Outline" Property="Opacity" Value="1"/>
+                            <Setter TargetName="Tile" Property="BorderBrush" Value="Transparent"/>
+                        </Trigger>
+                        <!-- The Helper marks the grabbed ButtonEx itself (Tag), avoiding focus-related false negatives. -->
+                        <Trigger Property="Tag" Value="AnikiConsoleMoving">
+                            <Setter TargetName="Outline" Property="Opacity" Value="1"/>
+                            <Setter TargetName="Outline" Property="BorderBrush" Value="{DynamicResource FocusGameBorderBrush}"/>
+                            <Setter TargetName="Outline" Property="BorderThickness" Value="5"/>
+                            <Setter TargetName="MoveArrows" Property="Visibility" Value="Visible"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="Tag" Value="AnikiConsoleMoving">
+                <Setter Property="Panel.ZIndex" Value="20"/>
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter Property="Panel.ZIndex" Value="5"/>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <!-- Apps page -->
+    <Style x:Key="AnikiAppsPageStyle" TargetType="ContentControl">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <Grid x:Name="AppsNavigationRoot" Background="Transparent" KeyboardNavigation.TabNavigation="Cycle" KeyboardNavigation.DirectionalNavigation="Continue">
+                        <Border Background="{DynamicResource SecondaryViewBackground}" IsHitTestVisible="False"/>
+                        <!-- Previous app background -->
+                        <Image x:Name="AppsPageBackgroundPrevious" Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"
+                               RenderOptions.BitmapScalingMode="HighQuality"/>
+                        <!-- Focused app background -->
+                        <Image x:Name="AppsPageBackground" Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"
+                               RenderOptions.BitmapScalingMode="HighQuality" Source="{PluginSettings Plugin=AnikiHelper, Path=AppsPageSelected.BackgroundImagePath}"/>
+                        <!-- Shade: left for the name, bottom for the row -->
+                        <Border IsHitTestVisible="False" Background="{DynamicResource ArtworkShadeBrush}">
+                            <Border.OpacityMask>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Color="#D0FFFFFF" Offset="0"/>
+                                    <GradientStop Color="#70FFFFFF" Offset="0.38"/>
+                                    <GradientStop Color="#00FFFFFF" Offset="0.7"/>
+                                </LinearGradientBrush>
+                            </Border.OpacityMask>
+                        </Border>
+                        <Border IsHitTestVisible="False" Background="{DynamicResource ArtworkShadeBrush}">
+                            <Border.OpacityMask>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                    <GradientStop Color="#60FFFFFF" Offset="0"/>
+                                    <GradientStop Color="#00FFFFFF" Offset="0.2"/>
+                                    <GradientStop Color="#00FFFFFF" Offset="0.45"/>
+                                    <GradientStop Color="#C8FFFFFF" Offset="0.85"/>
+                                    <GradientStop Color="#E6FFFFFF" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.OpacityMask>
+                        </Border>
+
+                        <Grid x:Name="AppsPageContent" FocusVisualStyle="{x:Null}">
+                            <Grid.Resources>
+                                <!-- Over the artwork: light text on every palette -->
+                                <SolidColorBrush x:Key="TextBrush" Color="{DynamicResource OnArtwork}" />
+                                <SolidColorBrush x:Key="TextAltBrush" Color="{DynamicResource OnArtworkSecondary}" />
+                                <SolidColorBrush x:Key="TextDetailBrush" Color="{DynamicResource OnArtworkDetail}" />
+                                <SolidColorBrush x:Key="TextDetailAltBrush" Color="{DynamicResource OnArtworkAltDetail}" />
+                                <SolidColorBrush x:Key="TextHighlightBrush" Color="{DynamicResource OnArtworkHighlight}" />
+                                <SolidColorBrush x:Key="ButtonIconDarkBrush" Color="{DynamicResource OnArtworkIcon}" />
+                                <SolidColorBrush x:Key="ButtonIconLightBrush" Color="{DynamicResource OnArtworkIcon}" />
+                            </Grid.Resources>
+                            <Grid.RenderTransform>
+                                <TranslateTransform/>
+                            </Grid.RenderTransform>
+                            <!-- Focused app name -->
+                            <StackPanel Margin="120,0,120,200"
+                                        VerticalAlignment="Center"
+                                        HorizontalAlignment="Left"
+                                        Effect="{StaticResource SoftTextShadow}"
+                                        IsHitTestVisible="False">
+                                <StackPanel.Style>
+                                    <Style TargetType="StackPanel">
+                                        <Style.Triggers>
+                                    <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=AppsPageIsEmpty}" Value="True">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
+                                <!-- App logo; its name as text when it has none -->
+                                <Image Source="{PluginSettings Plugin=AnikiHelper, Path=AppsPageSelected.LogoPath}" MaxHeight="190" MaxWidth="760" Stretch="Uniform"
+                                       HorizontalAlignment="Left" Margin="0,0,0,10" RenderOptions.BitmapScalingMode="HighQuality">
+                                    <Image.Style>
+                                        <Style TargetType="Image">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=AppsPageSelected.LogoPath}" Value="">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=AppsPageSelected.LogoPath}" Value="{x:Null}">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Image.Style>
+                                </Image>
+                                <TextBlock Text="{PluginSettings Plugin=AnikiHelper, Path=AppsPageSelected.Name}"
+                                           FontSize="68"
+                                           FontWeight="Bold"
+                                           FontFamily="{DynamicResource FontMain}"
+                                           Foreground="{DynamicResource TextBrush}"
+                                           TextTrimming="CharacterEllipsis"
+                                           MaxWidth="1300">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=AppsPageSelected.LogoPath}" Value="">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=AppsPageSelected.LogoPath}" Value="{x:Null}">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <TextBlock Margin="2,4,0,0"
+                                           FontSize="24"
+                                           FontFamily="{DynamicResource FontMain}"
+                                           Foreground="{DynamicResource TextDetailBrush}"
+                                           MaxWidth="760"
+                                           TextWrapping="Wrap"
+                                           HorizontalAlignment="Left">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Text" Value="{DynamicResource LOCAnikiAppsSoftware}"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=AppsPageSelected.IsBuiltInFeature}" Value="True">
+                                                    <Setter Property="Text" Value="{DynamicResource LOCAnikiAppsIncluded}"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=AppsPageSelected.IsBuiltInFeature}" Value="False">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                </DataTrigger>
+                                                <!-- App without any picture -->
+                                                <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=AppsPageSelected.HasNoMetadata}" Value="True">
+                                                    <Setter Property="Text" Value="{DynamicResource LOCAnikiAppsNoMetadata}"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=AppsPageSelected.ActionId}" Value="builtin:discover">
+                                                    <Setter Property="Text" Value="{DynamicResource LOCAnikiAppsDescriptionDiscover}"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=AppsPageSelected.ActionId}" Value="builtin:help">
+                                                    <Setter Property="Text" Value="{DynamicResource LOCAnikiAppsDescriptionHelp}"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=AppsPageSelected.ActionId}" Value="builtin:files">
+                                                    <Setter Property="Text" Value="{DynamicResource LOCAnikiAppsDescriptionFiles}"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=AppsPageSelected.ActionId}" Value="builtin:notes">
+                                                    <Setter Property="Text" Value="{DynamicResource LOCAnikiAppsDescriptionNotes}"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=AppsPageSelected.ActionId}" Value="builtin:external-clients">
+                                                    <Setter Property="Text" Value="{DynamicResource LOCAnikiAppsDescriptionClients}"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=AppsPageSelected.ActionId}" Value="builtin:extensions">
+                                                    <Setter Property="Text" Value="{DynamicResource LOCAnikiAppsDescriptionExtensions}"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=AppsPageSelected.ActionId}" Value="builtin:web-browser">
+                                                    <Setter Property="Text" Value="{DynamicResource LOCAnikiAppsDescriptionBrowser}"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=AppsPageSelected.ActionId}" Value="builtin:music-player">
+                                                    <Setter Property="Text" Value="{DynamicResource LOCAnikiAppsDescriptionMusic}"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=AppsPageSelected.ActionId}" Value="builtin:video-player">
+                                                    <Setter Property="Text" Value="{DynamicResource LOCAnikiAppsDescriptionMedia}"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=AppsPageSelected.ActionId}" Value="builtin:media-gallery">
+                                                    <Setter Property="Text" Value="{DynamicResource LOCAnikiAppsDescriptionGallery}"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=AppsPageSelected.ActionId}" Value="builtin:theme-packs">
+                                                    <Setter Property="Text" Value="{DynamicResource LOCAnikiAppsDescriptionThemes}"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=AppsPageSelected.ActionId}" Value="builtin:youtube-tv">
+                                                    <Setter Property="Text" Value="{DynamicResource LOCAnikiAppsDescriptionYouTube}"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </StackPanel>
+
+                            <!-- Apps row: glides to the focused tile -->
+                            <ScrollViewer x:Name="AppsCoverScroll" VerticalAlignment="Bottom" Height="300" Focusable="False" CanContentScroll="False"
+                                          HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+                                <ScrollViewer.RenderTransform>
+                                    <TranslateTransform/>
+                                </ScrollViewer.RenderTransform>
+                                <ScrollViewer.Style>
+                                    <Style TargetType="ScrollViewer">
+                                        <Setter Property="Margin" Value="0,0,0,80"/>
+                                    </Style>
+                                </ScrollViewer.Style>
+                                <Grid x:Name="AppsFocusSurface">
+                                    <ItemsControl x:Name="AppsPageRow" Uid="AnikiSmoothScroll" Focusable="False" Margin="120,50,120,50"
+                                                  ItemsSource="{PluginSettings Plugin=AnikiHelper, Path=AppsPageItems}"
+                                                  KeyboardNavigation.DirectionalNavigation="Continue">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <StackPanel Orientation="Horizontal"/>
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <ButtonEx x:Name="AppsPageCard" Style="{StaticResource AppsPageCardStyle}"
+                                                          Command="{PluginSettings Plugin=AnikiHelper, Path=OpenAppsPageItemCommand}" CommandParameter="{Binding}"/>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </Grid>
+                            </ScrollViewer>
+                        </Grid>
+
+                        <!-- Minimal contextual console hints: keep the normal Apps page unobstructed. -->
+                        <!-- The native ButtonBottomMenu control reads the user's selected controller-icon pack. -->
+                        <Grid x:Name="AppsContextualHints" Panel.ZIndex="55" Focusable="False"
+                              HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                              Margin="0,0,64,353" Height="38"
+                              RenderTransform="{Binding ElementName=AppsCoverScroll, Path=RenderTransform}">
+                            <Grid.Resources>
+                                <!-- Over the artwork: light text on every palette -->
+                                <SolidColorBrush x:Key="TextBrush" Color="{DynamicResource OnArtwork}" />
+                                <SolidColorBrush x:Key="TextAltBrush" Color="{DynamicResource OnArtworkSecondary}" />
+                                <SolidColorBrush x:Key="TextDetailBrush" Color="{DynamicResource OnArtworkDetail}" />
+                                <SolidColorBrush x:Key="TextDetailAltBrush" Color="{DynamicResource OnArtworkAltDetail}" />
+                                <SolidColorBrush x:Key="TextHighlightBrush" Color="{DynamicResource OnArtworkHighlight}" />
+                                <SolidColorBrush x:Key="ButtonIconDarkBrush" Color="{DynamicResource OnArtworkIcon}" />
+                                <SolidColorBrush x:Key="ButtonIconLightBrush" Color="{DynamicResource OnArtworkIcon}" />
+                            </Grid.Resources>
+                            <!-- Browsing: a single unobtrusive Y / Manage hint on the right. -->
+                            <Viewbox Height="36" Stretch="Uniform" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <Viewbox.Style>
+                                    <Style TargetType="Viewbox">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=AppsPageIsMoving}" Value="True">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Viewbox.Style>
+                                <ButtonEx Style="{DynamicResource ButtonBottomMenu}"
+                                          Tag="Y" Focusable="False" IsTabStop="False"
+                                          Content="{PluginSettings Plugin=AnikiHelper, Path=AppsConsoleActionManage}" Command="{PluginSettings Plugin=AnikiHelper, Path=AppsConsoleHintCommand}" CommandParameter="Y" Cursor="Hand"/>
+                            </Viewbox>
+
+                            <!-- Reordering: only the confirmation/cancel hints remain; arrows are on the grabbed tile. -->
+                            <Viewbox Height="36" Stretch="Uniform" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <Viewbox.Style>
+                                    <Style TargetType="Viewbox">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=AppsPageIsMoving}" Value="True">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Viewbox.Style>
+                                <StackPanel Orientation="Horizontal">
+                                    <ButtonEx Style="{DynamicResource ButtonBottomMenu}"
+                                              Tag="X" Focusable="False" IsTabStop="False"
+                                              Content="{PluginSettings Plugin=AnikiHelper, Path=AppsConsoleActionPlace}" Command="{PluginSettings Plugin=AnikiHelper, Path=AppsConsoleHintCommand}" CommandParameter="X" Cursor="Hand"/>
+                                    <ButtonEx Style="{DynamicResource ButtonBottomMenu}"
+                                              Tag="B" Focusable="False" IsTabStop="False"
+                                              Content="{PluginSettings Plugin=AnikiHelper, Path=AppsConsoleActionCancel}" Command="{PluginSettings Plugin=AnikiHelper, Path=AppsConsoleHintCommand}" CommandParameter="B" Cursor="Hand"/>
+                                </StackPanel>
+                            </Viewbox>
+                        </Grid>
+                        <TextBlock Text="{DynamicResource LOCAnikiAppsFolderEmpty}" FontSize="28" Foreground="{DynamicResource TextBrush}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=AppsPageIsEmpty}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                        </TextBlock>
+                        <!-- Same top bar as the other pages, Apps lit -->
+                        <!-- Top bar dim: whole page, under the top bar -->
+                        <Grid x:Name="AppsCinematicOverlayTop" IsHitTestVisible="False" Panel.ZIndex="65" Opacity="0" Visibility="Collapsed" CacheMode="BitmapCache">
+                            <Rectangle Fill="{DynamicResource TopBarDimBrush}" />
+                            <Rectangle Fill="{DynamicResource CinematicOverlayTintBrush}" Opacity="0.15" />
+                        </Grid>
+                        <Grid x:Name="AppsTopBarBackground"
+                              VerticalAlignment="Top"
+                              HorizontalAlignment="Stretch"
+                              Grid.Row="0"
+                              Height="136"
+                              Panel.ZIndex="70"
+                              FocusVisualStyle="{x:Null}"
+                              Style="{StaticResource AppsPageTopBarStyle}"
+                              RenderTransformOrigin="0.5,0.5">
+                                <Grid.RenderTransform>
+                                    <TranslateTransform X="0" Y="{Binding RelativeSource={RelativeSource Self}, Path=X}"/>
+                                </Grid.RenderTransform>
+                                <Grid Height="80" VerticalAlignment="Top">
+
+
+                                    
+                                    <!-- Light palettes: the dark app artwork must not darken the bar -->
+                                    <Border Background="{DynamicResource LightPageShadeBrush}" Opacity="0.8" IsHitTestVisible="False"/>
+                                    <Control Template="{StaticResource AnikiTopBarShadowTemplate}"
+                                             IsHitTestVisible="False"
+                                             Focusable="False"/>
+                                    <Border CornerRadius="0"
+                                            Background="{DynamicResource TopBar}"
+                                            Opacity="{DynamicResource OpacityBar}"
+                                            HorizontalAlignment="Stretch"
+                                            VerticalAlignment="Stretch"/>
+
+                                    
+                                    <Border Opacity="{DynamicResource OpacityBar}"
+                                            CornerRadius="0"
+                                            IsHitTestVisible="False"
+                                            Background="{DynamicResource GlassMainBrush}"
+                                            HorizontalAlignment="Stretch"
+                                            VerticalAlignment="Stretch"/>
+
+                                    
+                                    <Border HorizontalAlignment="Stretch"
+                                            Height="1.5"
+                                            VerticalAlignment="Bottom"
+                                            Background="{DynamicResource SeparatorTopBarBrush}"
+                                            Opacity="{DynamicResource OpacityBar}"
+                                            CornerRadius="0"/>
+                                </Grid>
+
+                                <Grid Height="80" VerticalAlignment="Top">
+                                    <Grid.ColumnDefinitions>
+                                        
+                                        
+                                        <!-- Same side widths as the other top bars: every shortcut fits -->
+                                        <ColumnDefinition Width="500"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="500"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    
+                                    <Grid Grid.Column="0"
+                                          Grid.Row="0"
+                                          Margin="20,0,0,5"
+                                          HorizontalAlignment="Left"
+                                          VerticalAlignment="Center">
+
+                                        <ButtonEx x:Name="QuickAccessButton2"
+                                                  Grid.ColumnSpan="3"
+                                                  MinWidth="50"
+                                                  Height="60"
+                                                  Padding="10,0,10,0"
+                                                  Focusable="True"
+                                                  Command="{PluginSettings Plugin=AnikiHelper, Path=OpenChildWindow[QuickAccessWindowStyle|FocusFirst|OpenPanelSound]}">
+
+                                            <ButtonEx.Style>
+                                                <Style TargetType="ButtonEx" BasedOn="{StaticResource TopBarIndicatorButtonStyle}">
+                                                    <Setter Property="Opacity" Value="0.92"/>
+                                                </Style>
+
+
+                                            </ButtonEx.Style>
+
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="10"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+
+                                                
+                                                <Grid Width="56" Height="56" VerticalAlignment="Center">
+
+                                                    
+                                                    <Border x:Name="AvatarMaskHeader" Width="56" Height="56" Background="Black" CornerRadius="28"/>
+
+                                                    
+                                                    <TextBlock x:Name="ProfilePicturePathHeader" Tag="{Api Paths.ConfigurationPath}" Visibility="Collapsed">
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock">
+                                                                <Setter Property="Text">
+                                                                    <Setter.Value>
+                                                                        <MultiBinding StringFormat="{}{0}\ExtraMetadata\Themes\Common\ProfilePicture.png">
+                                                                            <Binding Path="Tag" RelativeSource="{RelativeSource Self}"/>
+                                                                        </MultiBinding>
+                                                                    </Setter.Value>
+                                                                </Setter>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
+
+                                                    
+                                                    <Grid Width="56" Height="56" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                        <Grid.OpacityMask>
+                                                            <VisualBrush Visual="{Binding ElementName=AvatarMaskHeader}"/>
+                                                        </Grid.OpacityMask>
+
+                                                        <Control x:Name="UserAvatarHeader"
+                                                                 Tag="{Binding ElementName=ProfilePicturePathHeader, Path=Text}"
+                                                                 Width="56"
+                                                                 Height="56"
+                                                                 Template="{StaticResource SteamSelfAvatarTemplate}"
+                                                                 Focusable="False"
+                                                                 IsTabStop="False"
+                                                                 IsHitTestVisible="False"/>
+                                                    </Grid>
+
+                                                    
+                                                    <Border Width="56"
+                                                            Height="56"
+                                                            CornerRadius="28"
+                                                            BorderBrush="{DynamicResource TextBrush}"
+                                                            BorderThickness="1.4"
+                                                            Background="#14000000"
+                                                            IsHitTestVisible="False"
+                                                            Panel.ZIndex="5"/>
+                                                
+                                                    <!-- Steam activity on the avatar -->
+                                                    <Border Style="{StaticResource AnikiTopBarAvatarSteamDotStyle}"/>
+                                                </Grid>
+
+                                                
+                                                <Grid Grid.Column="2" VerticalAlignment="Center">
+                                                    <Grid.RowDefinitions>
+                                                        <RowDefinition Height="Auto"/>
+                                                        <RowDefinition Height="Auto"/>
+                                                    </Grid.RowDefinitions>
+
+                                                    
+                                                    <TextBlock x:Name="UserNameHeader"
+                                                               Grid.Row="0"
+                                                               Text="{DynamicResource UserName}"
+                                                               Style="{DynamicResource TextBlockBaseStyle}"
+                                                               FontSize="26"
+                                                               FontWeight="SemiBold"
+                                                               VerticalAlignment="Center"
+                                                               TextTrimming="CharacterEllipsis"/>
+
+                                                    
+                                                    <ContentControl x:Name="UserStatusRow" Grid.Row="1" Margin="0,-3,0,0" VerticalAlignment="Center"
+                                                                Focusable="False" IsTabStop="False"
+                                                                Style="{StaticResource AnikiTopBarStatusSlideStyle}"/>
+                                                </Grid>
+                                            </Grid>
+                                        </ButtonEx>
+                                    </Grid>
+
+                                    
+                                    
+
+                                    
+                                    <Viewbox Grid.Column="1" Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Stretch" VerticalAlignment="Center">
+                                        <Grid x:Name="HubQuickActions"
+                                              Grid.Row="0"
+                                              VerticalAlignment="Center"
+                                              HorizontalAlignment="Center">
+                                            <!-- Same pages as Hub, My games and Library -->
+<StackPanel x:Name="AppsPageNavigation" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <ButtonEx x:Name="AppsPageHubButton"
+                                                      Content="{DynamicResource LOCHub}"
+                                                      MinWidth="120"
+                                                      Margin="5,0"
+                                                      Padding="16,8"
+                                                      FocusVisualStyle="{x:Null}"
+                                                      Style="{DynamicResource WelcomeHubQuickButtonStyle}"
+                                                      Command="{PluginSettings Plugin=AnikiHelper, Path=GoToTopBarPageCommand}"
+                                                      CommandParameter="Home"/>
+                                            <ButtonEx x:Name="AppsPageMyGamesButton"
+                                                      Content="{DynamicResource Library_MainView}"
+                                                      MinWidth="120"
+                                                      Margin="5,0"
+                                                      Padding="16,8"
+                                                      FocusVisualStyle="{x:Null}"
+                                                      Style="{DynamicResource WelcomeHubQuickButtonStyle}"
+                                                      Command="{PluginSettings Plugin=AnikiHelper, Path=GoToTopBarPageCommand}"
+                                                      CommandParameter="MyGames"/>
+                                            <ButtonEx x:Name="AppsPageLibraryButton"
+                                                      Content="{DynamicResource Library_Title}"
+                                                      MinWidth="120"
+                                                      Margin="5,0"
+                                                      Padding="16,8"
+                                                      FocusVisualStyle="{x:Null}"
+                                                      Style="{DynamicResource WelcomeHubQuickButtonStyle}"
+                                                      Command="{PluginSettings Plugin=AnikiHelper, Path=GoToTopBarPageCommand}"
+                                                      CommandParameter="Library"/>
+                                            <ButtonEx x:Name="AppsPageAppsButton"
+                                                      Content="{DynamicResource LOCAnikiAppsTitle}"
+                                                      MinWidth="120"
+                                                      Margin="5,0"
+                                                      Padding="16,8"
+                                                      FocusVisualStyle="{x:Null}"
+                                                      Style="{DynamicResource WelcomeHubQuickButtonStyle}"
+                                                      Foreground="{DynamicResource TextHighlightBrush}"/>
+                                            <ButtonEx x:Name="AppsPageSocialButton"
+                                                      MinWidth="120"
+                                                      Margin="5,0"
+                                                      Padding="16,8"
+                                                      FocusVisualStyle="{x:Null}"
+                                                      Style="{DynamicResource AnikiSocialTopBarButtonStyle}"
+                                                      Command="{PluginSettings Plugin=AnikiHelper, Path=GoToTopBarPageCommand}"
+                                                      CommandParameter="Social">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="{DynamicResource LOCAnikiSocialTitle}" VerticalAlignment="Center"/>
+                                                    <ContentControl Style="{DynamicResource AnikiSocialTopBarBadgeStyle}" Margin="7,0,0,0" VerticalAlignment="Center"/>
+                                                    <ContentControl Style="{DynamicResource AnikiSocialTopBarVoiceStyle}" Margin="-7,0,0,0" VerticalAlignment="Center"/>
+                                                </StackPanel>
+                                            </ButtonEx>
+                                            <ButtonEx x:Name="AppsPageStoreButton"
+                                                      Content="{DynamicResource LOCStoreButton}"
+                                                      MinWidth="120"
+                                                      Margin="5,0"
+                                                      Padding="16,8"
+                                                      FocusVisualStyle="{x:Null}"
+                                                      Command="{PluginSettings Plugin=AnikiHelper, Path=GoToTopBarPageCommand}"
+                                                      CommandParameter="Store"
+                                                      Style="{DynamicResource AnikiStoreTopBarButtonStyle}"/>
+                                            <ButtonEx x:Name="AppsPageSettingsButton"
+                                                      Content="{DynamicResource LOCSettingsMenu}"
+                                                      MinWidth="120"
+                                                      Margin="5,0"
+                                                      Padding="16,8"
+                                                      FocusVisualStyle="{x:Null}"
+                                                      Style="{DynamicResource WelcomeHubQuickButtonStyle}"
+                                                      Command="{PluginSettings Plugin=AnikiHelper, Path=GoToTopBarPageCommand}"
+                                                      CommandParameter="Settings"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </Viewbox>
+
+                                    
+                                    <!-- Search, wishlist and cart sit left of the clock -->
+<!-- Same shortcuts as the other top bars -->
+<Grid x:Name="HubRightTopButtons" Grid.Row="0" Grid.Column="2" Margin="0,0,20,5" HorizontalAlignment="Right">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+
+
+
+
+<!-- Trophies -->
+                                        <!-- Sound for the top bar buttons -->
+                                        <MediaElement x:Name="OpenViewSound"
+                                                      Source="{PluginSettings Plugin=AnikiHelper, Path=SoundPackOpenAdditionalViewPath}"
+                                                      LoadedBehavior="Manual"
+                                                      UnloadedBehavior="Close"
+                                                      Visibility="Collapsed"
+                                                      Volume="{Settings Fullscreen.InterfaceVolume}"
+                                                      IsMuted="False"/>
+                                        <!-- Fixed top bar icons: notifications, achievements (Playnite Achievements installed), audio, controllers -->
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal">
+<ButtonEx x:Name="TopBarNotificationsPinnedButton2" Margin="0,0,12,0" Height="40" MinWidth="50" Padding="0"
+          Command="{PluginSettings Plugin=AnikiHelper, Path=OpenNotificationCenterCommand}" CommandParameter="TopBar">
+    <ButtonEx.Style>
+        <Style TargetType="ButtonEx" BasedOn="{StaticResource TopBarIndicatorButtonStyle}">
+            <Style.Triggers>
+                <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=Options[ShowTopBarNotifications]}" Value="False">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </ButtonEx.Style>
+    <Grid>
+        <TextBlock Text="&#xEA8F;"
+                   FontFamily="{DynamicResource FontIcons}"
+                   FontSize="24"
+                   Foreground="{DynamicResource TextBrush}"
+                   HorizontalAlignment="Center"
+                   VerticalAlignment="Center"/>
+        <ContentControl Style="{DynamicResource AnikiNotificationTopBarRingStyle}"/>
+        <ContentControl Style="{DynamicResource AnikiNotificationTopBarBadgeStyle}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-7,-5,0"/>
+    </Grid>
+</ButtonEx>
+                                        <CheckBoxEx x:Name="TopBarTrophy_PA2"
+                                                    Margin="0,0,7,0"
+                                                    VerticalAlignment="Center"
+                                                    Height="40"
+                                                    MinWidth="50"
+                                                    Focusable="True"
+                                                    Command="{PluginSettings Plugin=AnikiHelper, Path=OpenChildWindow[TopBarAchievementsPreviewStyle|TopBarAchievementsPreviewSeeMoreButton|FocusFirst|NoDim|OpenPanelSound]}">
+                                            <CheckBoxEx.Style>
+                                                <Style TargetType="CheckBoxEx" BasedOn="{StaticResource TopBarAchievementButtonStyle}">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                    <Style.Triggers>
+                                                        <MultiDataTrigger>
+                                                            <MultiDataTrigger.Conditions>
+                                                                <Condition Binding="{PluginSettings Plugin=AnikiHelper, Path=TopBarAchievementsInstalled}" Value="True"/>
+                                                            </MultiDataTrigger.Conditions>
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                        </MultiDataTrigger>
+                                                        <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=Options[ShowTopBarTrophies]}" Value="False">
+                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </CheckBoxEx.Style>
+
+                                            <CheckBoxEx.Triggers>
+                                                <EventTrigger RoutedEvent="ButtonBase.Click">
+                                                    <BeginStoryboard>
+                                                        <Storyboard>
+                                                            <ObjectAnimationUsingKeyFrames Storyboard.TargetName="OpenViewSound" Storyboard.TargetProperty="LoadedBehavior">
+                                                                <DiscreteObjectKeyFrame KeyTime="0:0:0" Value="{x:Static MediaState.Stop}"/>
+                                                                <DiscreteObjectKeyFrame KeyTime="0:0:0.01" Value="{x:Static MediaState.Play}"/>
+                                                            </ObjectAnimationUsingKeyFrames>
+                                                        </Storyboard>
+                                                    </BeginStoryboard>
+                                                </EventTrigger>
+                                            </CheckBoxEx.Triggers>
+                                            <TextBlock Text="&#xE903;" FontFamily="{DynamicResource FontIcomoon}" FontSize="24"
+                                                   Foreground="{DynamicResource TextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </CheckBoxEx>
+                                        <ButtonEx x:Name="TopBarAudioSwitcherButton2"
+                                                  Margin="0,0,12,0"
+                                                  Height="40"
+                                                  MinWidth="50"
+                                                  Padding="0"
+                                                  Command="{PluginSettings Plugin=AnikiHelper, Path=OpenQuickAccessAudioSwitcherCommand}">
+                                            <ButtonEx.Style>
+                                                <Style TargetType="ButtonEx" BasedOn="{StaticResource TopBarIndicatorButtonStyle}">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                    <Style.Triggers>
+                                                        <MultiDataTrigger>
+                                                            <MultiDataTrigger.Conditions>
+                                                                <Condition Binding="{PluginSettings Plugin=AnikiHelper, Path=Audio.HasOutputDevice, FallbackValue=False}"
+                                                                           Value="True"/>
+                                                            </MultiDataTrigger.Conditions>
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                        </MultiDataTrigger>
+                                                        <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=Options[ShowTopBarAudioSwitcher]}" Value="False">
+                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </ButtonEx.Style>
+                                            <TextBlock Text=""
+                                                       FontFamily="{DynamicResource FontIcons}"
+                                                       FontSize="24"
+                                                       Foreground="{DynamicResource TextBrush}"
+                                                       HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center"/>
+                                        </ButtonEx>
+                                        <ButtonEx x:Name="TopBarControllerManagerButton2"
+                                                  Margin="0,0,12,0"
+                                                  Height="40"
+                                                  MinWidth="50"
+                                                  Padding="0"
+                                                  Command="{PluginSettings Plugin=AnikiHelper, Path=OpenWindow[ControllerManagerWindowStyle|ControllerRowButton|FocusFirst|OpenPanelSound]}">
+                                            <ButtonEx.Style>
+                                                <Style TargetType="ButtonEx" BasedOn="{StaticResource TopBarIndicatorButtonStyle}">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=HasConnectedControllers}" Value="True">
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=Options[ShowTopBarControllerBattery]}" Value="False">
+                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </ButtonEx.Style>
+                                            <Grid>
+                                                <TextBlock Text=""
+                                                           FontFamily="{DynamicResource FontIcons}"
+                                                           FontSize="24"
+                                                           Foreground="{DynamicResource TextBrush}"
+                                                           HorizontalAlignment="Center"
+                                                           VerticalAlignment="Center"/>
+                                                <ContentControl Style="{DynamicResource AnikiControllerTopBarRingStyle}" DataContext="{PluginSettings Plugin=AnikiHelper, Path=Controller1}"/>
+                                            </Grid>
+                                        </ButtonEx>
+                                        <ButtonEx x:Name="TopBarHeadsetButton2"
+                                                  Margin="0,0,12,0"
+                                                  Height="40"
+                                                  MinWidth="50"
+                                                  Padding="0"
+                                                  Command="{PluginSettings Plugin=AnikiHelper, Path=OpenWindow[HeadsetMenuWindowStyle|FocusFirst|OpenPanelSound]}">
+                                            <ButtonEx.Style>
+                                                <Style TargetType="ButtonEx" BasedOn="{StaticResource TopBarIndicatorButtonStyle}">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=Audio.HasHeadset, FallbackValue=False}" Value="True">
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=Options[ShowTopBarHeadsetBattery]}" Value="False">
+                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </ButtonEx.Style>
+                                            <Grid>
+                                                <TextBlock Text="&#xE7F6;"
+                                                           FontFamily="{DynamicResource FontIcons}"
+                                                           FontSize="24"
+                                                           Foreground="{DynamicResource TextBrush}"
+                                                           HorizontalAlignment="Center"
+                                                           VerticalAlignment="Center"/>
+                                                <ContentControl Style="{DynamicResource AnikiControllerTopBarRingStyle}" DataContext="{PluginSettings Plugin=AnikiHelper, Path=Audio.Headset}"/>
+                                            </Grid>
+                                        </ButtonEx>
+                                        </StackPanel>
+                                        <ButtonEx x:Name="QuickMenu2"
+                                                  Grid.Column="14"
+                                                  VerticalAlignment="Center"
+                                                  HorizontalContentAlignment="Center"
+                                                  HorizontalAlignment="Center"
+                                                  VerticalContentAlignment="Center"
+                                                  Padding="0"
+                                                  Margin="0,0,12,0"
+                                                  MinWidth="60"
+                                                  Height="40"
+                                                  Focusable="False" IsTabStop="False" IsHitTestVisible="False">
+
+                                            <ButtonEx.Style>
+                                                <Style TargetType="ButtonEx" BasedOn="{StaticResource TopBarIndicatorButtonStyle}">
+                                                    <Setter Property="Opacity" Value="0.92"/>
+                                                </Style>
+                                            </ButtonEx.Style>
+
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center">
+
+                                                <!-- WiFi and battery, shared with the other top bars -->
+                                                <ContentControl Focusable="False"
+                                                                IsTabStop="False"
+                                                                VerticalAlignment="Center"
+                                                                Template="{DynamicResource AnikiTopBarWifiBatteryTemplate}"/>
+                                                <!-- Clock -->
+                                                <TextBlock Text="{PluginSettings Plugin=AnikiHelper, Path=DetailsTopBarClockText}"
+                                                           Margin="0,0,7,0"
+                                                           Style="{DynamicResource TextBlockBaseStyle}"
+                                                           VerticalAlignment="Center"
+                                                           HorizontalAlignment="Center"
+                                                           TextAlignment="Center"
+                                                           FontSize="19"/>
+                                            </StackPanel>
+                                        </ButtonEx>
+                                    </Grid>
+
+                                </Grid>
+                            </Grid>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

@@ -16,7 +16,12 @@
                     <Grid Background="{TemplateBinding Background}" Margin="0,0,20,0" >
                         <Border x:Name="StaticBorder" Margin="0,0,0,0" BorderThickness="2" Opacity="0.5" CornerRadius="{DynamicResource Corner}"
                                 BorderBrush="{DynamicResource NoFocusBorderButtonBrush}" />
-                        <Border x:Name="MainBackground" Margin="0" CornerRadius="{DynamicResource Corner}" Background="{DynamicResource ButtonBackgroundFocus}" Tag="False" Visibility="Collapsed" />
+                        <Border x:Name="MainBackground"
+                                Margin="0"
+                                CornerRadius="{DynamicResource Corner}"
+                                Background="{DynamicResource AnikiSettingsFlatRowFocus}"
+                                Tag="False"
+                                Visibility="Collapsed"/>
                         <Border x:Name="MainBorder" Margin="0" BorderThickness="3" CornerRadius="{DynamicResource Corner}" BorderBrush="{DynamicResource FocusGameBorderBrush}"
                                 Tag="False" Visibility="Collapsed" />
                         <Border x:Name="FlashMenuBorder" Margin="0" CornerRadius="{DynamicResource Corner}" Style="{DynamicResource AnimatedFlashMenu}"
@@ -54,52 +59,24 @@
         </Setter>
     </Style>
 
+    <!-- Main menu button: shared rectangle look -->
     <Style x:Key="MenuButtonAniki" BasedOn="{StaticResource {x:Type ButtonEx}}" TargetType="ButtonEx">
         <Setter Property="Margin" Value="10,10,10,10" />
         <Setter Property="Height" Value="70" />
         <Setter Property="MinWidth" Value="300" />
         <Setter Property="HorizontalAlignment" Value="Center" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="Button">
-                    <Grid Background="{TemplateBinding Background}">
-                        <Border CornerRadius="{DynamicResource Corner}" Visibility="Collapsed" Background="{DynamicResource ButtonBackgroundFocus}"
-                                x:Name="MainBackground"/>
-                        <Border x:Name="MainBorder" Margin="0"
-                                SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"
-                                BorderBrush="{DynamicResource FocusGameBorderBrush}"
-                                BorderThickness="3" CornerRadius="{DynamicResource Corner}" Visibility="Collapsed" />
-                        <TextBlock x:Name="Text" Style="{DynamicResource ButtonTextBlockBaseStyle}"
-                                   Foreground="{TemplateBinding Foreground}" FontWeight="SemiBold"
-                                   HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                   VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
-                                   Margin="25,0" FontSize="24">
-                            <ContentPresenter />
-                        </TextBlock>
-                    </Grid>
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="IsEnabled" Value="False">
-                            <Setter Property="Opacity" Value="0.5" />
-                        </Trigger>
-
-                        <Trigger Property="IsFocused" Value="True">
-                            <Setter Property="Visibility" Value="Visible" TargetName="MainBorder" />
-                            <Setter Property="Visibility" Value="Visible" TargetName="MainBackground"  />
-                        </Trigger>
-
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter Property="Visibility" Value="Visible" TargetName="MainBorder" />
-                            <Setter Property="Visibility" Value="Visible" TargetName="MainBackground"  />
-                        </Trigger>
-
-                        <Trigger Property="IsEnabled" Value="False">
-                            <Setter Property="Foreground" Value="Transparent" />
-                        </Trigger>
-                    </ControlTemplate.Triggers>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Padding" Value="25,0" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        <Setter Property="FontFamily" Value="{DynamicResource FontMain}" />
+        <Setter Property="FontSize" Value="24" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AnikiSettingsFlatRowLine}" />
+        <Setter Property="BorderThickness" Value="2" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template" Value="{DynamicResource AnikiButtonTemplate}" />
     </Style>
 
     <Style x:Key="WelcomeHubQuickButtonStyle" TargetType="ButtonEx">
@@ -107,6 +84,7 @@
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        <Setter Property="FontFamily" Value="{DynamicResource FontMain}" />
         <Setter Property="FontSize" Value="21" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Padding" Value="16,6" />
@@ -123,7 +101,7 @@
                     <Grid x:Name="Root"
                           SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}">
 
-                        <!-- léger fond hover/focus -->
+                        <!-- Hover / focus background -->
                         <Border x:Name="HoverBackground"
                                 CornerRadius="9"
                                 Background="#00000000"
@@ -187,6 +165,87 @@
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
+    </Style>
+
+    <!-- Bottom section bar of Home and Apps (built by the plugin): same focus frame as the My games filter bar -->
+    <Style x:Key="ConsoleBottomNavButtonStyle" TargetType="ButtonEx">
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        <Setter Property="FontFamily" Value="{DynamicResource FontMain}" />
+        <Setter Property="FontSize" Value="23" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Padding" Value="20,0" />
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ButtonEx">
+                    <Grid x:Name="Root" Height="60" Margin="6,10" Background="Transparent">
+                        <Border x:Name="MainBorder"
+                                BorderThickness="3"
+                                CornerRadius="{DynamicResource Corner}"
+                                BorderBrush="{DynamicResource FocusGameBorderBrush}"
+                                Visibility="Collapsed" />
+                        <Border x:Name="FlashMenuBorder"
+                                CornerRadius="{DynamicResource Corner}"
+                                Style="{DynamicResource AnimatedFlashMenu}"
+                                Tag="False"
+                                Visibility="Collapsed" />
+                        <ContentPresenter x:Name="ContentHost"
+                                          Margin="{TemplateBinding Padding}"
+                                          HorizontalAlignment="Center"
+                                          VerticalAlignment="Center"
+                                          Opacity="0.5"
+                                          RecognizesAccessKey="True"
+                                          TextElement.Foreground="{TemplateBinding Foreground}"
+                                          TextElement.FontFamily="{TemplateBinding FontFamily}"
+                                          TextElement.FontSize="{TemplateBinding FontSize}"
+                                          TextElement.FontWeight="{TemplateBinding FontWeight}" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <!-- Current page: like a checked filter -->
+                        <Trigger Property="Tag" Value="Selected">
+                            <Setter TargetName="ContentHost" Property="Opacity" Value="1" />
+                            <Setter TargetName="FlashMenuBorder" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="FlashMenuBorder" Property="Tag" Value="True" />
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="ContentHost" Property="Opacity" Value="1" />
+                        </Trigger>
+                        <Trigger Property="IsFocused" Value="True">
+                            <Setter TargetName="ContentHost" Property="Opacity" Value="1" />
+                            <Setter TargetName="MainBorder" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="FlashMenuBorder" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="FlashMenuBorder" Property="Tag" Value="True" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.35" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="AnikiStoreTopBarButtonStyle" TargetType="ButtonEx" BasedOn="{StaticResource WelcomeHubQuickButtonStyle}">
+        <Style.Triggers>
+            <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=SteamStoreEnabled}" Value="False">
+                <Setter Property="Visibility" Value="Collapsed"/>
+            </DataTrigger>
+            <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=ProfileStoreAllowed, FallbackValue=True}" Value="False">
+                <Setter Property="Visibility" Value="Collapsed"/>
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="AnikiSocialTopBarButtonStyle" TargetType="ButtonEx" BasedOn="{StaticResource WelcomeHubQuickButtonStyle}">
+        <Style.Triggers>
+            <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=IsMainAnikiProfile, FallbackValue=True}" Value="False">
+                <Setter Property="Visibility" Value="Collapsed"/>
+            </DataTrigger>
+        </Style.Triggers>
     </Style>
 
     <Style TargetType="{x:Type Button}" x:Key="PlayersCountButtonStyle">
@@ -307,101 +366,7 @@
         </Setter>
     </Style>
 
-    <Style x:Key="NowPlayingActionButtonPremium" TargetType="ButtonEx">
-        <Setter Property="Width" Value="330"/>
-        <Setter Property="Height" Value="70"/>
-        <Setter Property="FontSize" Value="24"/>
-        <Setter Property="FontWeight" Value="SemiBold"/>
-        <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
-        <Setter Property="Background" Value="Transparent"/>
-        <Setter Property="BorderThickness" Value="0"/>
-        <Setter Property="HorizontalContentAlignment" Value="Center"/>
-        <Setter Property="VerticalContentAlignment" Value="Center"/>
-        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="ButtonEx">
-                    <Border x:Name="Root"
-                            Width="{TemplateBinding Width}"
-                            Height="{TemplateBinding Height}"
-                            Background="Transparent"
-                            BorderThickness="0"
-                            SnapsToDevicePixels="True">
-
-                        <Grid Margin="4">
-                            <Border x:Name="FocusOverlay"
-                                    CornerRadius="18"
-                                    Background="{DynamicResource FocusSuccessCardBackgroundBrush}"
-                                    Opacity="0"
-                                    IsHitTestVisible="False"/>
-
-                            <Border x:Name="BaseBackground"
-                                    CornerRadius="18"
-                                    Background="{DynamicResource BackgroundItem}"
-                                    BorderBrush="#30FFFFFF"
-                                    BorderThickness="1"
-                                    IsHitTestVisible="False"/>
-
-                            <Border x:Name="TopGlow"
-                                    CornerRadius="18"
-                                    Opacity="0.16"
-                                    IsHitTestVisible="False">
-                                <Border.Background>
-                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                        <GradientStop Color="#22FFFFFF" Offset="0"/>
-                                        <GradientStop Color="#00FFFFFF" Offset="0.42"/>
-                                    </LinearGradientBrush>
-                                </Border.Background>
-                            </Border>
-
-                            <Border x:Name="DangerTint"
-                                    CornerRadius="18"
-                                    Background="#66A31515"
-                                    Opacity="0"
-                                    IsHitTestVisible="False"/>
-
-                            <Border x:Name="PressedFill"
-                                    CornerRadius="18"
-                                    Background="{DynamicResource FocusSuccessCardBackgroundBrush}"
-                                    Opacity="0"
-                                    IsHitTestVisible="False"/>
-
-                            <Border x:Name="FocusStroke"
-                                    CornerRadius="18"
-                                    BorderThickness="2"
-                                    BorderBrush="{DynamicResource FocusFriendsCardBorder}"
-                                    Background="Transparent"
-                                    Opacity="0"
-                                    IsHitTestVisible="False"/>
-
-                            <ContentPresenter HorizontalAlignment="Center"
-                                              VerticalAlignment="Center"/>
-                        </Grid>
-                    </Border>
-
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
-                            <Setter TargetName="FocusOverlay" Property="Opacity" Value="1"/>
-                            <Setter TargetName="FocusStroke" Property="Opacity" Value="1"/>
-                        </Trigger>
-
-                        <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="PressedFill" Property="Opacity" Value="0.22"/>
-                        </Trigger>
-
-                        <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="Root" Property="Opacity" Value="0.45"/>
-                        </Trigger>
-
-                        <DataTrigger Binding="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=Tag}" Value="Danger">
-                            <Setter TargetName="DangerTint" Property="Opacity" Value="0.18"/>
-                            <Setter TargetName="FocusStroke" Property="BorderBrush" Value="#FFCC6B6B"/>
-                        </DataTrigger>
-                    </ControlTemplate.Triggers>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
-    </Style>
+    
 
     <Style x:Key="HubTabStyle" TargetType="ButtonEx">
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
@@ -489,7 +454,7 @@
                     </Grid>
 
                     <ControlTemplate.Triggers>
-                        <!-- Désactivé -->
+                        <!-- Disabled -->
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter Property="Opacity" Value="0.5"/>
                         </Trigger>
@@ -530,21 +495,21 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Grid Background="{TemplateBinding Background}" RenderTransformOrigin="0.5,0.5">
-                        <!-- Ajout d’un scale -->
+                        <!-- Scale -->
                         <Grid.RenderTransform>
                             <ScaleTransform x:Name="ItemScale" ScaleX="1" ScaleY="1"/>
                         </Grid.RenderTransform>
 
-                        <!-- Fond carte -->
+                        <!-- Card background -->
                         <Border CornerRadius="10" Opacity="0.9" Background="Transparent"
                                 x:Name="MainBackground"/>
 
-                        <!-- Bordure focus -->
+                        <!-- Focus border -->
                         <Border x:Name="MainBorder" Margin="-1"
                                 SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"
                                 BorderThickness="3" CornerRadius="10" Visibility="Collapsed" />
 
-                        <!-- Texte -->
+                        <!-- Text -->
                         <TextBlock x:Name="Text" Style="{DynamicResource TextBlockBaseStyle}"
                                    Foreground="{TemplateBinding Foreground}" FontSize="28"
                                    HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
@@ -555,7 +520,7 @@
                     </Grid>
 
                     <ControlTemplate.Triggers>
-                        <!-- Désactivé -->
+                        <!-- Disabled -->
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter Property="Opacity" Value="0.5"/>
                         </Trigger>
@@ -592,7 +557,7 @@
         <Setter Property="HorizontalContentAlignment" Value="Center" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
 
-        <!-- Scale par défaut -->
+        <!-- Default scale -->
         <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
         <Setter Property="RenderTransform">
             <Setter.Value>
@@ -606,9 +571,12 @@
                     <Grid Background="{TemplateBinding Background}">
 
 
-                        <!-- Fond -->
-                        <Border CornerRadius="{DynamicResource Corner}" Opacity="0.8"
+                        <!-- Background -->
+                        <Border CornerRadius="{DynamicResource Corner}" Opacity="0"
                                 Background="{DynamicResource ButtonPlayColor}" x:Name="MainBackground"/>
+                        <!-- Not focused: transparent with a thin outline, the focused button stands out -->
+                        <Border x:Name="IdleBorder" CornerRadius="{DynamicResource Corner}" BorderThickness="2"
+                                BorderBrush="{DynamicResource AnikiSettingsFlatRowLine}" SnapsToDevicePixels="True"/>
                         <Border x:Name="FlashMenuBorder" Margin="0" CornerRadius="{DynamicResource Corner}" Style="{DynamicResource AnimatedFlashMenu}"
                                 Tag="False" Visibility="Collapsed"/>
                         <Border x:Name="MainBorder" Margin="0"
@@ -624,11 +592,7 @@
                                    Margin="5,0,5,5">
                             <ContentPresenter />
                         </TextBlock>
-                        <TextBlock x:Name="NowPlay" Text="{DynamicResource LOCStopmonitoring}" Style="{DynamicResource TextBlockBaseStyle}"
-                                   Foreground="{TemplateBinding Foreground}" FontWeight="SemiBold" FontSize="24"
-                                   HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                   VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
-                                   Margin="5,0,5,5" Visibility="Collapsed"/>
+                        
                     </Grid>
 
                     <!-- Triggers -->
@@ -638,12 +602,15 @@
                             <Setter Property="Opacity" Value="0.5"/>
                         </Trigger>
 
-                        <!-- Focus clavier/manette -->
+                        <!-- Focus clavier/manette: inverted, accent background and dark text -->
                         <Trigger Property="IsFocused" Value="True">
+                            <Setter TargetName="IdleBorder" Property="Visibility" Value="Collapsed"/>
                             <Setter Property="Tag" Value="True" TargetName="FlashMenuBorder" />
                             <Setter Property="Visibility" Value="Visible" TargetName="FlashMenuBorder" />
                             <Setter TargetName="MainBorder" Property="Visibility" Value="Visible"/>
                             <Setter TargetName="MainBackground" Property="Opacity" Value="1"/>
+                            <Setter TargetName="MainBackground" Property="Background" Value="{DynamicResource ActiveButtonBackgroundBrush}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource GameImageSourceTabActiveForeground}"/>
                             <Setter Property="RenderTransform">
                                 <Setter.Value>
                                     <ScaleTransform ScaleX="1.08" ScaleY="1.08"/>
@@ -653,6 +620,7 @@
 
                         <!-- Hover souris -->
                         <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="IdleBorder" Property="Visibility" Value="Collapsed"/>
                             <Setter Property="Tag" Value="True" TargetName="FlashMenuBorder" />
                             <Setter Property="Visibility" Value="Visible" TargetName="FlashMenuBorder" />
                             <Setter TargetName="MainBorder" Property="Visibility" Value="Visible"/>
@@ -662,6 +630,9 @@
                                     <ScaleTransform ScaleX="1.05" ScaleY="1.05"/>
                                 </Setter.Value>
                             </Setter>
+                            <!-- Mouse: same inverted look as the controller / keyboard focus -->
+                            <Setter TargetName="MainBackground" Property="Background" Value="{DynamicResource ActiveButtonBackgroundBrush}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource GameImageSourceTabActiveForeground}"/>
                         </Trigger>
 
                         <!-- Pressed -->
@@ -672,26 +643,6 @@
                                 </Setter.Value>
                             </Setter>
                         </Trigger>
-
-                        <!-- Text ↔ NowPlay -->
-                        <MultiDataTrigger>
-                            <MultiDataTrigger.Conditions>
-                                <Condition Binding="{PluginStatus Plugin=NowPlaying_db4e7ade-57fb-426c-8392-60e2347a0209, Status=Installed}" Value="True" />
-                                <Condition Binding="{PluginSettings Plugin=NowPlaying, Path=IsGameRunning}" Value="True" />
-                                <Condition Binding="{Binding ElementName=PART_ElemGameDetails, Path=Visibility}" Value="Visible"/>
-                                <Condition Binding="{Binding IsRunning}" Value="True"/>
-                            </MultiDataTrigger.Conditions>
-                            <Setter Property="Visibility" Value="Visible" TargetName="NowPlay"/>
-                            <Setter Property="Visibility" Value="Collapsed" TargetName="Text"/>
-                        </MultiDataTrigger>
-                        <MultiDataTrigger>
-                            <MultiDataTrigger.Conditions>
-                                <Condition Binding="{Binding IsRunning}" Value="False"/>
-                                <Condition Binding="{Binding ElementName=PART_ElemGameDetails, Path=Visibility}" Value="Visible"/>
-                            </MultiDataTrigger.Conditions>
-                            <Setter TargetName="NowPlay" Property="Visibility" Value="Collapsed"/>
-                            <Setter TargetName="Text" Property="Visibility" Value="Visible"/>
-                        </MultiDataTrigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
@@ -711,8 +662,11 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Grid Background="{TemplateBinding Background}">
-                        <Border CornerRadius="{DynamicResource Corner}" Opacity="0.8" Background="{DynamicResource ButtonDetailsColor}"
+                        <Border CornerRadius="{DynamicResource Corner}" Opacity="0" Background="{DynamicResource ButtonDetailsColor}"
                                 x:Name="MainBackground"/>
+                        <!-- Not focused: transparent with a thin outline, the focused button stands out -->
+                        <Border x:Name="IdleBorder" CornerRadius="{DynamicResource Corner}" BorderThickness="2"
+                                BorderBrush="{DynamicResource AnikiSettingsFlatRowLine}" SnapsToDevicePixels="True"/>
                         <Border x:Name="FlashMenuBorder" Margin="0" CornerRadius="{DynamicResource Corner}" Style="{DynamicResource AnimatedFlashMenu}"
                                 Tag="False" Visibility="Collapsed"/>
                         <Border x:Name="MainBorder" Margin="0"
@@ -728,20 +682,27 @@
                         </Trigger>
 
                         <Trigger Property="IsFocused" Value="True">
+                            <Setter TargetName="IdleBorder" Property="Visibility" Value="Collapsed"/>
                             <Setter Property="Tag" Value="True" TargetName="FlashMenuBorder" />
                             <Setter Property="Visibility" Value="Visible" TargetName="FlashMenuBorder" />
                             <Setter Property="Tag" Value="True" TargetName="MainBorder" />
                             <Setter Property="Visibility" Value="Visible" TargetName="MainBorder" />
                             <Setter Property="Opacity" Value="1" TargetName="MainBackground" />
+                            <!-- Inverted: accent background and dark icon -->
+                            <Setter Property="Background" Value="{DynamicResource ActiveButtonBackgroundBrush}" TargetName="MainBackground" />
+                            <Setter Property="Foreground" Value="{DynamicResource GameImageSourceTabActiveForeground}" />
                         </Trigger>
 
                         <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="IdleBorder" Property="Visibility" Value="Collapsed"/>
                             <Setter Property="Tag" Value="True" TargetName="FlashMenuBorder" />
                             <Setter Property="Visibility" Value="Visible" TargetName="FlashMenuBorder" />
                             <Setter Property="Tag" Value="True" TargetName="MainBorder" />
                             <Setter Property="Visibility" Value="Visible" TargetName="MainBorder" />
                             <Setter Property="Opacity" Value="1" TargetName="MainBackground" />
-                            <Setter Property="Background" Value="{DynamicResource ButtonBackgroundFocus}" TargetName="MainBackground" />
+                            <!-- Mouse: same inverted look as the controller / keyboard focus -->
+                            <Setter TargetName="MainBackground" Property="Background" Value="{DynamicResource ActiveButtonBackgroundBrush}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource GameImageSourceTabActiveForeground}"/>
                         </Trigger>
 
                         <Trigger Property="IsEnabled" Value="False">
@@ -770,7 +731,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Grid Background="{TemplateBinding Background}">
-                        <Border CornerRadius="{DynamicResource Corner}" Visibility="Collapsed" Background="{DynamicResource ButtonBackgroundFocus}"
+                        <Border CornerRadius="{DynamicResource Corner}" Visibility="Collapsed" Background="{DynamicResource ActiveButtonBackgroundBrush}"
                                 x:Name="MainBackground"/>
                         <Border x:Name="MainBorder" Margin="0"
                                 SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"
@@ -789,6 +750,7 @@
                             <Setter Property="Opacity" Value="0.5" />
                         </Trigger>
                         <Trigger Property="IsFocused" Value="True">
+                            <Setter Property="Foreground" Value="{DynamicResource GameImageSourceTabActiveForeground}" />
                             <Setter Property="Tag" Value="True" TargetName="MainBorder" />
                             <Setter Property="Visibility" Value="Visible" TargetName="MainBorder" />
                             <Setter Property="Visibility" Value="Visible" TargetName="MainBackground"  />
@@ -807,65 +769,7 @@
         </Setter>
     </Style>
 
-    <Style x:Key="GameDetailsAltNowPlayingButton" TargetType="Button">
-        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
-        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="Height" Value="50" />
-        <Setter Property="Margin" Value="0" />
-        <Setter Property="SnapsToDevicePixels" Value="True" />
-        <Setter Property="HorizontalContentAlignment" Value="Center" />
-        <Setter Property="VerticalContentAlignment" Value="Center" />
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="Button">
-                    <Grid Background="{TemplateBinding Background}">
-                        <Border CornerRadius="{DynamicResource Corner}" Visibility="Collapsed" Background="{DynamicResource ButtonBackgroundFocus}"
-                                x:Name="MainBackground"/>
-                        <Border x:Name="MainBorder" Margin="0"
-                                SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"
-                                BorderBrush="{DynamicResource FocusGameBorderBrush}" Tag="False"
-                                BorderThickness="3" CornerRadius="{DynamicResource Corner}" Visibility="Collapsed" />
-
-                        <TextBlock Style="{DynamicResource TextBlockBaseStyle}"
-                                   Foreground="{TemplateBinding Foreground}" FontWeight="SemiBold" FontSize="24"
-                                   HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                   VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
-                                   Margin="0,0,10,0">
-                            <ContentPresenter />
-                        </TextBlock>
-
-                    </Grid>
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="IsEnabled" Value="False">
-                            <Setter Property="Opacity" Value="0.5" />
-                        </Trigger>
-
-                        <Trigger Property="IsFocused" Value="True">
-
-                            <Setter Property="Tag" Value="True" TargetName="MainBorder" />
-                            <Setter Property="Visibility" Value="Visible" TargetName="MainBorder" />
-                            <Setter Property="Opacity" Value="1" TargetName="MainBackground" />
-                            <Setter Property="Background" Value="{DynamicResource ButtonBackgroundFocus}" TargetName="MainBackground" />
-                        </Trigger>
-
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter Property="Visibility" Value="Visible" TargetName="MainBorder" />
-                            <Setter Property="Background" Value="{DynamicResource OverlayMenu}" TargetName="MainBackground" />
-
-                            <Setter Property="Opacity" Value="1" TargetName="MainBackground" />
-                            <Setter Property="Tag" Value="True" TargetName="MainBorder" />
-                        </Trigger>
-
-                        <Trigger Property="IsEnabled" Value="False">
-                            <Setter Property="Foreground" Value="Transparent" />
-                        </Trigger>
-
-                    </ControlTemplate.Triggers>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
-    </Style>
+    
 
     <Style x:Key="QuickMenuButtonStyle" TargetType="ButtonEx">
         <Setter Property="Height" Value="72"/>
@@ -894,7 +798,7 @@
                         <Border x:Name="MainBackground"
                                 Margin="0"
                                 CornerRadius="4"
-                                Background="{DynamicResource ButtonBackgroundFocus}"
+                                Background="{DynamicResource AnikiSettingsFlatRowFocus}"
                                 Visibility="Collapsed"/>
 
                         <!-- FOCUS BORDER -->
@@ -990,7 +894,7 @@
         </Setter>
     </Style>
 
-    <Style x:Key="GameDetailsNowPlayingButtonInGameOptions" TargetType="Button">
+    <Style x:Key="GameDetailsReturnToGameButton" TargetType="Button">
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
         <Setter Property="Background" Value="Transparent" />
@@ -1003,7 +907,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Grid Background="{TemplateBinding Background}">
-                        <Border CornerRadius="{DynamicResource Corner}" Opacity="0.8" Background="{DynamicResource ButtonPlayColor}"
+                        <Border CornerRadius="{DynamicResource Corner}" Background="Transparent" BorderBrush="{DynamicResource AnikiSettingsFlatRowLine}" BorderThickness="2"
                                 x:Name="MainBackground"/>
                         <Border x:Name="MainBorder" Margin="0"
                                 SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"
@@ -1029,12 +933,12 @@
                             <Setter Property="Tag" Value="True" TargetName="MainBorder" />
                             <Setter Property="Visibility" Value="Visible" TargetName="MainBorder" />
                             <Setter Property="Opacity" Value="1" TargetName="MainBackground" />
-                            <Setter Property="Background" Value="{DynamicResource ButtonBackgroundFocus}" TargetName="MainBackground" />
+                            <Setter Property="Background" Value="{DynamicResource ActiveButtonBackgroundBrush}" TargetName="MainBackground" />
+                            <Setter Property="Foreground" Value="{DynamicResource GameImageSourceTabActiveForeground}" />
                         </Trigger>
 
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter Property="Visibility" Value="Visible" TargetName="MainBorder" />
-                            <Setter Property="Background" Value="{DynamicResource OverlayMenu}" TargetName="MainBackground" />
 
                             <Setter Property="Opacity" Value="1" TargetName="MainBackground" />
                             <Setter Property="Tag" Value="True" TargetName="MainBorder" />
@@ -1162,8 +1066,20 @@
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock Text="&#xefc4;" FontFamily="{DynamicResource FontIcoFont}" Foreground="{TemplateBinding Foreground}" FontSize="40" HorizontalAlignment="Left" VerticalAlignment="Center" Grid.Column="0" />
-                            <TextBlock Style="{DynamicResource ButtonTextBlockBaseStyle}" Foreground="{TemplateBinding Foreground}" FontSize="26" Margin="15,0" HorizontalAlignment="Center" VerticalAlignment="Center" Grid.Column="1">
+                            <TextBlock Text="&#xefc4;"
+                                       FontFamily="{DynamicResource FontIcoFont}"
+                                       Foreground="{TemplateBinding Foreground}"
+                                       FontSize="40"
+                                       HorizontalAlignment="Left"
+                                       VerticalAlignment="Center"
+                                       Grid.Column="0"/>
+                            <TextBlock Style="{DynamicResource ButtonTextBlockBaseStyle}"
+                                       Foreground="{TemplateBinding Foreground}"
+                                       FontSize="26"
+                                       Margin="15,0"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"
+                                       Grid.Column="1">
                                 <ContentPresenter />
                             </TextBlock>
                         </Grid>
@@ -1218,8 +1134,20 @@
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock Text="&#xef9e;" FontFamily="{DynamicResource FontIcoFont}" Foreground="{TemplateBinding Foreground}" FontSize="40" HorizontalAlignment="Left" VerticalAlignment="Center" Grid.Column="0" />
-                            <TextBlock Style="{DynamicResource ButtonTextBlockBaseStyle}" Foreground="{TemplateBinding Foreground}" FontSize="26" Margin="15,0" HorizontalAlignment="Center" VerticalAlignment="Center" Grid.Column="1">
+                            <TextBlock Text="&#xef9e;"
+                                       FontFamily="{DynamicResource FontIcoFont}"
+                                       Foreground="{TemplateBinding Foreground}"
+                                       FontSize="40"
+                                       HorizontalAlignment="Left"
+                                       VerticalAlignment="Center"
+                                       Grid.Column="0"/>
+                            <TextBlock Style="{DynamicResource ButtonTextBlockBaseStyle}"
+                                       Foreground="{TemplateBinding Foreground}"
+                                       FontSize="26"
+                                       Margin="15,0"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"
+                                       Grid.Column="1">
                                 <ContentPresenter />
                             </TextBlock>
                         </Grid>
@@ -1274,8 +1202,20 @@
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock Text="&#xefc4;" FontFamily="{DynamicResource FontIcoFont}" Foreground="{TemplateBinding Foreground}" FontSize="40" HorizontalAlignment="Left" VerticalAlignment="Center" Grid.Column="0" />
-                            <TextBlock Style="{DynamicResource ButtonTextBlockBaseStyle}" Foreground="{TemplateBinding Foreground}" FontSize="26" Margin="15,0" HorizontalAlignment="Center" VerticalAlignment="Center" Grid.Column="1">
+                            <TextBlock Text="&#xefc4;"
+                                       FontFamily="{DynamicResource FontIcoFont}"
+                                       Foreground="{TemplateBinding Foreground}"
+                                       FontSize="40"
+                                       HorizontalAlignment="Left"
+                                       VerticalAlignment="Center"
+                                       Grid.Column="0"/>
+                            <TextBlock Style="{DynamicResource ButtonTextBlockBaseStyle}"
+                                       Foreground="{TemplateBinding Foreground}"
+                                       FontSize="26"
+                                       Margin="15,0"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"
+                                       Grid.Column="1">
                                 <ContentPresenter />
                             </TextBlock>
                         </Grid>
@@ -1330,8 +1270,20 @@
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock Text="&#xef80;" FontFamily="{DynamicResource FontIcoFont}" Foreground="{TemplateBinding Foreground}" FontSize="40" HorizontalAlignment="Left" VerticalAlignment="Center" Grid.Column="0" />
-                            <TextBlock Style="{DynamicResource ButtonTextBlockBaseStyle}" Foreground="{TemplateBinding Foreground}" FontSize="26" Margin="15,0" HorizontalAlignment="Center" VerticalAlignment="Center" Grid.Column="1">
+                            <TextBlock Text="&#xef80;"
+                                       FontFamily="{DynamicResource FontIcoFont}"
+                                       Foreground="{TemplateBinding Foreground}"
+                                       FontSize="40"
+                                       HorizontalAlignment="Left"
+                                       VerticalAlignment="Center"
+                                       Grid.Column="0"/>
+                            <TextBlock Style="{DynamicResource ButtonTextBlockBaseStyle}"
+                                       Foreground="{TemplateBinding Foreground}"
+                                       FontSize="26"
+                                       Margin="15,0"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"
+                                       Grid.Column="1">
                                 <ContentPresenter />
                             </TextBlock>
                         </Grid>
@@ -1386,8 +1338,20 @@
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock Text="&#xef16;" FontFamily="{DynamicResource FontIcoFont}" Foreground="{TemplateBinding Foreground}" FontSize="40" HorizontalAlignment="Left" VerticalAlignment="Center" Grid.Column="0" />
-                            <TextBlock Style="{DynamicResource ButtonTextBlockBaseStyle}" Foreground="{TemplateBinding Foreground}" FontSize="26" Margin="15,0" HorizontalAlignment="Center" VerticalAlignment="Center" Grid.Column="1">
+                            <TextBlock Text="&#xef16;"
+                                       FontFamily="{DynamicResource FontIcoFont}"
+                                       Foreground="{TemplateBinding Foreground}"
+                                       FontSize="40"
+                                       HorizontalAlignment="Left"
+                                       VerticalAlignment="Center"
+                                       Grid.Column="0"/>
+                            <TextBlock Style="{DynamicResource ButtonTextBlockBaseStyle}"
+                                       Foreground="{TemplateBinding Foreground}"
+                                       FontSize="26"
+                                       Margin="15,0"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"
+                                       Grid.Column="1">
                                 <ContentPresenter />
                             </TextBlock>
                         </Grid>
@@ -1442,8 +1406,20 @@
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock Text="&#xef1d;" FontFamily="{DynamicResource FontIcoFont}" Foreground="{TemplateBinding Foreground}" FontSize="40" HorizontalAlignment="Left" VerticalAlignment="Center" Grid.Column="0" />
-                            <TextBlock Style="{DynamicResource ButtonTextBlockBaseStyle}" Foreground="{TemplateBinding Foreground}" FontSize="26" Margin="15,0" HorizontalAlignment="Center" VerticalAlignment="Center" Grid.Column="1">
+                            <TextBlock Text="&#xef1d;"
+                                       FontFamily="{DynamicResource FontIcoFont}"
+                                       Foreground="{TemplateBinding Foreground}"
+                                       FontSize="40"
+                                       HorizontalAlignment="Left"
+                                       VerticalAlignment="Center"
+                                       Grid.Column="0"/>
+                            <TextBlock Style="{DynamicResource ButtonTextBlockBaseStyle}"
+                                       Foreground="{TemplateBinding Foreground}"
+                                       FontSize="26"
+                                       Margin="15,0"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"
+                                       Grid.Column="1">
                                 <ContentPresenter />
                             </TextBlock>
                         </Grid>
@@ -1498,8 +1474,20 @@
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock Text="&#128471;" FontFamily="{DynamicResource FontIcoFont}" Foreground="{TemplateBinding Foreground}" FontSize="40" HorizontalAlignment="Left" VerticalAlignment="Center" Grid.Column="0" />
-                            <TextBlock Style="{DynamicResource ButtonTextBlockBaseStyle}" Foreground="{TemplateBinding Foreground}"  FontSize="26" Margin="15,0" HorizontalAlignment="Center" VerticalAlignment="Center" Grid.Column="1">
+                            <TextBlock Text="&#128471;"
+                                       FontFamily="{DynamicResource FontIcoFont}"
+                                       Foreground="{TemplateBinding Foreground}"
+                                       FontSize="40"
+                                       HorizontalAlignment="Left"
+                                       VerticalAlignment="Center"
+                                       Grid.Column="0"/>
+                            <TextBlock Style="{DynamicResource ButtonTextBlockBaseStyle}"
+                                       Foreground="{TemplateBinding Foreground}"
+                                       FontSize="26"
+                                       Margin="15,0"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"
+                                       Grid.Column="1">
                                 <ContentPresenter />
                             </TextBlock>
                         </Grid>
@@ -1550,7 +1538,7 @@
                     <Grid x:Name="Root"
                           Background="Transparent">
 
-                        <!-- Bordure principale -->
+                        <!-- Main border -->
                         <Border x:Name="MainBorder"
                                 Margin="-2"
                                 BorderThickness="2"
@@ -1559,7 +1547,7 @@
                                 Tag="False"
                                 Visibility="Collapsed" />
 
-                        <!-- Bordure clignotante pour le menu -->
+                        <!-- Blinking menu border -->
                         <Border x:Name="FlashMenuBorder"
                                 Margin="0"
                                 CornerRadius="{DynamicResource Corner}"
@@ -1622,7 +1610,7 @@
                 <ControlTemplate TargetType="Button">
                     <Grid x:Name="Root" Background="Transparent">
 
-                        <!-- Bordure principale -->
+                        <!-- Main border -->
                         <Border x:Name="MainBorder"
                                 Margin="-2"
                                 BorderThickness="2"
@@ -1631,7 +1619,7 @@
                                 Tag="False"
                                 Visibility="Collapsed" />
 
-                        <!-- Bordure clignotante pour le menu -->
+                        <!-- Blinking menu border -->
                         <Border x:Name="FlashMenuBorder"
                                 Margin="0"
                                 CornerRadius="{DynamicResource Corner}"
@@ -1639,7 +1627,7 @@
                                 Tag="False"
                                 Visibility="Collapsed" />
 
-                        <!-- image circulaire -->
+                        <!-- Round image -->
                         <Border x:Name="AvatarBorder"
                                 Width="30"
                                 Height="30"

@@ -3,6 +3,11 @@
 
 
     <Style x:Key="ItemSelectionButton" BasedOn="{StaticResource {x:Type ButtonEx}}" TargetType="ButtonEx">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderBrush" Value="Transparent"/>
+        <Setter Property="BorderThickness" Value="2"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="Margin" Value="45,10,20,10" />
         <Setter Property="Height" Value="60" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -10,12 +15,12 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Grid Background="{TemplateBinding Background}">
-                        <Border CornerRadius="{DynamicResource Corner}" Visibility="Collapsed" Background="{DynamicResource ButtonBackgroundFocus}"
+                        <Border CornerRadius="{DynamicResource AnikiCornerRow}" Visibility="Collapsed" Background="{DynamicResource AnikiSettingsFlatRowFocus}"
                                 x:Name="MainBackground"/>
                         <Border x:Name="MainBorder" Margin="0"
                                 SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"
                                 BorderBrush="{DynamicResource FocusGameBorderBrush}"
-                                BorderThickness="3" CornerRadius="{DynamicResource Corner}" Visibility="Collapsed" />
+                                BorderThickness="2" CornerRadius="{DynamicResource AnikiCornerRow}" Visibility="Collapsed" />
                         <TextBlock x:Name="Text" Style="{DynamicResource ButtonTextBlockBaseStyle}"
                                    Foreground="{TemplateBinding Foreground}" FontWeight="SemiBold"
                                    HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
@@ -29,7 +34,7 @@
                             <Setter Property="Opacity" Value="0.5" />
                         </Trigger>
 
-                        <Trigger Property="IsFocused" Value="True">
+                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
                             <Setter Property="Visibility" Value="Visible" TargetName="MainBorder" />
                             <Setter Property="Visibility" Value="Visible" TargetName="MainBackground"  />
                         </Trigger>
@@ -62,10 +67,10 @@
 
     <Style x:Key="ItemSelectionBorder" TargetType="Border">
         <Setter Property="Tag" Value="{DynamicResource BackgroundImageIndex}" />
-        <Setter Property="CornerRadius" Value="{DynamicResource Corner}" />
-        <Setter Property="Background" Value="{DynamicResource OverlayMenu}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource MenuBorderBrush}" />
-        <Setter Property="BorderThickness" Value="3" />
+        <Setter Property="CornerRadius" Value="{DynamicResource AnikiCornerRow}" />
+        <Setter Property="Background" Value="{DynamicResource BackgroundMenu}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AnikiSettingsFlatRowLine}" />
+        <Setter Property="BorderThickness" Value="2" />
         <Setter Property="Opacity" Value="0.85"/>
         <Setter Property="Width" Value="400" />
         <Style.Triggers>
@@ -282,7 +287,7 @@
                 <Setter Property="Opacity" Value="1" />
             </DataTrigger>
 
-            <!-- Rare / Lucky Mode background override -->
+            <!-- Lucky Mode background -->
             <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=IsLuckyDay}" Value="True">
                 <Setter Property="Background" Value="{DynamicResource ItemMenuActiveVisualPackBackground}"/>
                 <Setter Property="Opacity" Value="1"/>

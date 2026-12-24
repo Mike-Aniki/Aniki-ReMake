@@ -1,0 +1,234 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- External clients: same page as Extensions -->
+    <Style x:Key="ClientsWindowStyle" TargetType="ContentControl">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <Grid x:Name="ClientsRoot" Background="{DynamicResource SecondaryViewBackground}"
+                          KeyboardNavigation.DirectionalNavigation="Contained" KeyboardNavigation.TabNavigation="Contained">
+                        <Grid.Resources>
+                            <!-- Row: flat tile, accent border on focus -->
+                            <Style x:Key="ClientRowStyle" TargetType="ButtonEx">
+                                <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                <Setter Property="Margin" Value="0,0,0,8"/>
+                                <Setter Property="Padding" Value="20,0"/>
+                                <Setter Property="Height" Value="68"/>
+                                <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ButtonEx">
+                                            <Border x:Name="RowFrame" CornerRadius="{DynamicResource AnikiCornerRow}" BorderThickness="2" Padding="{TemplateBinding Padding}"
+                                                    Background="{DynamicResource AnikiSettingsFlatRowBackground}" BorderBrush="{DynamicResource AnikiSettingsFlatRowLine}">
+                                                <ContentPresenter VerticalAlignment="Center"/>
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="RowFrame" Property="BorderBrush" Value="{DynamicResource FocusGameBorderBrush}"/>
+                                                </Trigger>
+                                                <Trigger Property="IsKeyboardFocused" Value="True">
+                                                    <Setter TargetName="RowFrame" Property="BorderBrush" Value="{DynamicResource FocusGameBorderBrush}"/>
+                                                    <Setter TargetName="RowFrame" Property="Background" Value="{DynamicResource AnikiSettingsFlatRowFocus}"/>
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+
+                            <!-- Client icon, or a monitor when it has none -->
+                            <DataTemplate x:Key="ClientIconTemplate">
+                                <Grid>
+                                    <TextBlock Text="&#xE7F4;" FontFamily="{DynamicResource FontIcons}" FontSize="24" Foreground="{DynamicResource TextBrush}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding HasIcon}" Value="True">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                    <Image Source="{Binding IconPath, IsAsync=True}" Stretch="Uniform" RenderOptions.BitmapScalingMode="Fant"/>
+                                </Grid>
+                            </DataTemplate>
+                        </Grid.Resources>
+
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="140"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="72"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- Header -->
+                        <StackPanel Margin="70,34,70,0" VerticalAlignment="Center">
+                            <!-- Logo of the Clients tile; text title when the logo is missing -->
+                            <Image x:Name="ClientsLogo" Source="{PluginSettings Plugin=AnikiHelper, Path=ClientsLogoPath}"
+                                   Height="80" MaxWidth="700" Stretch="Uniform" HorizontalAlignment="Left"
+                                   RenderOptions.BitmapScalingMode="Fant"/>
+                            <StackPanel>
+                                <StackPanel.Style>
+                                    <Style TargetType="StackPanel">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=ClientsLogoPath}" Value="">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </StackPanel.Style>
+                                <TextBlock Text="A N I K I" FontSize="15" Foreground="{DynamicResource TextBrush}" Opacity="0.75"/>
+                                <TextBlock FontFamily="{DynamicResource FontMain}" FontSize="38" FontWeight="Bold" Foreground="{DynamicResource TextBrush}">
+                                    <Run Text="CLI"/><Run Text="ENTS" Foreground="{DynamicResource TextHighlightBrush}"/>
+                                </TextBlock>
+                                <TextBlock Text="{DynamicResource LOCAnikiClientsSubtitle}" FontSize="18" Margin="0,4,0,0" Foreground="{DynamicResource TextDetailBrush}"/>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <Grid x:Name="ClientsPageBody" Grid.Row="1" Margin="70,10,70,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="520"/>
+                                <ColumnDefinition Width="40"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Clients -->
+                            <ScrollViewer VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled" Focusable="False" Padding="4,4,8,4">
+                                <ItemsControl x:Name="ClientsList" ItemsSource="{PluginSettings Plugin=AnikiHelper, Path=ClientsList}" Focusable="False">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <ButtonEx Command="{PluginSettings Plugin=AnikiHelper, Path=ClientsOpenCommand}" CommandParameter="{Binding}">
+                                                <ButtonEx.Style>
+                                                    <Style TargetType="ButtonEx" BasedOn="{StaticResource ClientRowStyle}">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                                                                <Setter Property="Foreground" Value="{DynamicResource TextHighlightBrush}"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </ButtonEx.Style>
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <ContentPresenter Width="36" Height="36" Content="{Binding}" ContentTemplate="{StaticResource ClientIconTemplate}" VerticalAlignment="Center"/>
+                                                    <TextBlock Grid.Column="1"
+                                                               Text="{Binding Name}"
+                                                               FontSize="21"
+                                                               FontWeight="SemiBold"
+                                                               Margin="16,0,0,0"
+                                                               VerticalAlignment="Center"
+                                                               TextTrimming="CharacterEllipsis"
+                                                               Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ButtonEx}}"/>
+                                                    <TextBlock Grid.Column="2"
+                                                               Text="{Binding GameCount}"
+                                                               FontSize="17"
+                                                               Foreground="{DynamicResource TextDetailBrush}"
+                                                               VerticalAlignment="Center"
+                                                               Margin="12,0,0,0"/>
+                                                </Grid>
+                                            </ButtonEx>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+
+                            <!-- Focused client -->
+                            <Border Grid.Column="2" CornerRadius="{DynamicResource AnikiCornerRow}" BorderThickness="2" Padding="30,26,30,20"
+                                    Background="{DynamicResource BackgroundMenu}" BorderBrush="{DynamicResource AnikiSettingsFlatRowLine}">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=ClientsIsEmpty}" Value="True">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,26">
+                                        <ContentPresenter Width="72" Height="72"
+                                                          Content="{PluginSettings Plugin=AnikiHelper, Path=ClientsCurrent}"
+                                                          ContentTemplate="{StaticResource ClientIconTemplate}"
+                                                          VerticalAlignment="Center"/>
+                                        <StackPanel Margin="22,0,0,0" VerticalAlignment="Center">
+                                            <TextBlock Text="{PluginSettings Plugin=AnikiHelper, Path=ClientsCurrent.Name}"
+                                                       Style="{DynamicResource TextBlockBaseStyle}"
+                                                       FontSize="30"
+                                                       FontWeight="SemiBold"/>
+                                            <TextBlock Text="{PluginSettings Plugin=AnikiHelper, Path=ClientsCurrent.GameCountText}"
+                                                       FontSize="17"
+                                                       Margin="0,4,0,0"
+                                                       Foreground="{DynamicResource TextDetailBrush}"/>
+                                        </StackPanel>
+                                    </StackPanel>
+
+                                    <StackPanel x:Name="ClientsActions">
+                                    <ButtonEx Style="{StaticResource ClientRowStyle}" Height="62"
+                                              Command="{PluginSettings Plugin=AnikiHelper, Path=ClientsOpenCommand}"
+                                              CommandParameter="{PluginSettings Plugin=AnikiHelper, Path=ClientsCurrent}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="&#xE8A7;" FontFamily="{DynamicResource FontIcons}" FontSize="20" Width="34"
+                                                       Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
+                                            <TextBlock Text="{DynamicResource LOCAnikiClientsOpen}" FontSize="20"
+                                                       Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </ButtonEx>
+                                    <ButtonEx Style="{StaticResource ClientRowStyle}" Height="62"
+                                              Command="{PluginSettings Plugin=AnikiHelper, Path=ClientsCloseCommand}"
+                                              CommandParameter="{PluginSettings Plugin=AnikiHelper, Path=ClientsCurrent}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="&#xE711;" FontFamily="{DynamicResource FontIcons}" FontSize="20" Width="34"
+                                                       Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
+                                            <TextBlock Text="{DynamicResource LOCAnikiClientsClose}" FontSize="20"
+                                                       Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </ButtonEx>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- No installed client -->
+                            <TextBlock Grid.ColumnSpan="3" Text="{DynamicResource LOCAnikiClientsEmpty}" FontSize="22" Foreground="{DynamicResource TextDetailBrush}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=ClientsIsEmpty}" Value="True">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </Grid>
+
+                        <!-- Bottom bar -->
+                        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,60,0">
+                            <ButtonEx Style="{DynamicResource ButtonBottomMenuDark}"
+                                      Tag="A"
+                                      Content="{DynamicResource LOCAnikiClientsOpen}"
+                                      Focusable="False"
+                                      IsTabStop="False"
+                                      IsHitTestVisible="False"/>
+                            <ButtonEx Style="{DynamicResource ButtonBottomMenuDark}"
+                                      Tag="B"
+                                      Content="{DynamicResource LOCBackLabel}"
+                                      Command="{PluginSettings Plugin=AnikiHelper, Path=ThemeBackCommand}"
+                                      Focusable="False"
+                                      IsTabStop="False"/>
+                        </StackPanel>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+</ResourceDictionary>

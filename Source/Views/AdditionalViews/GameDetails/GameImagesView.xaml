@@ -1,0 +1,931 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Customize images: background, cover and logo tiles, then a picker per image -->
+    <Style x:Key="GameImagesWindowStyle" TargetType="ContentControl">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <Grid x:Name="GameImagesRoot"
+                          Background="{DynamicResource SecondaryViewBackground}"
+                          KeyboardNavigation.DirectionalNavigation="Contained" KeyboardNavigation.TabNavigation="Contained">
+                        <Grid.Resources>
+                            <!-- Flat frame, accent border on focus -->
+                            <Style x:Key="ImgFrameStyle" TargetType="ButtonEx">
+                                <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                                <Setter Property="Padding" Value="0"/>
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                <Setter Property="VerticalContentAlignment" Value="Stretch"/>
+                                <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ButtonEx">
+                                            <Grid>
+                                                <!-- Rounded shape used to clip the image -->
+                                                <Border x:Name="Mask" CornerRadius="{DynamicResource AnikiCornerRow}" Background="Black"/>
+                                                <Grid>
+                                                    <Grid.OpacityMask>
+                                                        <VisualBrush Visual="{Binding ElementName=Mask}"/>
+                                                    </Grid.OpacityMask>
+                                                    <Border x:Name="Fill" Background="{DynamicResource AnikiSettingsFlatRowBackground}"/>
+                                                    <ContentPresenter Margin="{TemplateBinding Padding}"/>
+                                                </Grid>
+                                                <!-- Border drawn over the image -->
+                                                <Border x:Name="Frame" CornerRadius="{DynamicResource AnikiCornerRow}" BorderThickness="3"
+                                                        BorderBrush="{DynamicResource AnikiSettingsFlatRowLine}" IsHitTestVisible="False"/>
+                                            </Grid>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource FocusGameBorderBrush}"/>
+                                                </Trigger>
+                                                <Trigger Property="IsKeyboardFocused" Value="True">
+                                                    <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource FocusGameBorderBrush}"/>
+                                                    <Setter TargetName="Fill" Property="Background" Value="{DynamicResource AnikiSettingsFlatRowFocus}"/>
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+
+                            <!-- Name strip at the bottom of a tile -->
+                            <Style x:Key="ImgLabelStrip" TargetType="Border">
+                                <Setter Property="VerticalAlignment" Value="Bottom"/>
+                                <Setter Property="Padding" Value="18,34,14,12"/>
+                                <Setter Property="Background">
+                                    <Setter.Value>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                            <GradientStop Color="#00000000" Offset="0"/>
+                                            <GradientStop Color="#CC000000" Offset="1"/>
+                                        </LinearGradientBrush>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                            <Style x:Key="ImgLabelText" TargetType="TextBlock">
+                                <Setter Property="FontSize" Value="19"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Style>
+                            <Style x:Key="ImgEmptyGlyph" TargetType="TextBlock">
+                                <Setter Property="FontFamily" Value="{DynamicResource FontIcons}"/>
+                                <Setter Property="FontSize" Value="46"/>
+                                <Setter Property="Text" Value="&#xE91B;"/>
+                                <Setter Property="Opacity" Value="0.35"/>
+                                <Setter Property="HorizontalAlignment" Value="Center"/>
+                                <Setter Property="VerticalAlignment" Value="Center"/>
+                                <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+                            </Style>
+                            <BooleanToVisibilityConverter x:Key="ImgBoolToVisibility"/>
+                            <Style x:Key="ImgLabelGlyph" TargetType="TextBlock">
+                                <Setter Property="FontFamily" Value="{DynamicResource FontIcons}"/>
+                                <Setter Property="FontSize" Value="18"/>
+                                <Setter Property="Margin" Value="0,0,12,0"/>
+                                <Setter Property="VerticalAlignment" Value="Center"/>
+                                <Setter Property="Foreground" Value="{DynamicResource TextHighlightBrush}"/>
+                            </Style>
+                            <Style x:Key="ImgInfoText" TargetType="TextBlock">
+                                <Setter Property="FontSize" Value="14"/>
+                                <Setter Property="Margin" Value="30,3,0,0"/>
+                                <Setter Property="Foreground" Value="#B3FFFFFF"/>
+                            </Style>
+                            <!-- Changed here: Default metadata can restore it -->
+                            <Style x:Key="ImgChangedBadge" TargetType="Border">
+                                <Setter Property="CornerRadius" Value="10"/>
+                                <Setter Property="Padding" Value="10,2"/>
+                                <Setter Property="Margin" Value="14,0,0,0"/>
+                                <Setter Property="VerticalAlignment" Value="Center"/>
+                                <Setter Property="BorderThickness" Value="1.5"/>
+                                <Setter Property="BorderBrush" Value="{DynamicResource TextHighlightBrush}"/>
+                            </Style>
+                            <!-- Shown when the text has something -->
+                            <Style x:Key="ImgRotationBadge" TargetType="Border" BasedOn="{StaticResource ImgChangedBadge}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Child.Text, RelativeSource={RelativeSource Self}}" Value="{x:Null}">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Child.Text, RelativeSource={RelativeSource Self}}" Value="">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                            <Style x:Key="ImgChangedText" TargetType="TextBlock">
+                                <Setter Property="FontSize" Value="13"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                                <Setter Property="Foreground" Value="{DynamicResource TextHighlightBrush}"/>
+                            </Style>
+                            <!-- A prompt on the focused tile -->
+                            <Style x:Key="ImgChangePrompt" TargetType="ContentControl">
+                                <Setter Property="Focusable" Value="False"/>
+                                <Setter Property="HorizontalAlignment" Value="Right"/>
+                                <Setter Property="VerticalAlignment" Value="Bottom"/>
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ContentControl">
+                                            <Border CornerRadius="18" Padding="8,5,16,5" Background="#99000000">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Image Style="{DynamicResource IconAButton}" Width="26" Height="26" RenderOptions.BitmapScalingMode="Fant"/>
+                                                    <TextBlock Text="{DynamicResource GameImages_Change}" FontSize="17" FontWeight="SemiBold" Margin="10,0,0,0"
+                                                               VerticalAlignment="Center" Foreground="White"/>
+                                                </StackPanel>
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsKeyboardFocused, RelativeSource={RelativeSource AncestorType=ButtonEx}}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Grid.Resources>
+
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="72"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- Game background, faded towards the right -->
+                        <Image Grid.RowSpan="2"
+                               Source="{PluginSettings Plugin=AnikiHelper, Path=GameImagesBackground}"
+                               Stretch="UniformToFill"
+                               Opacity="0.4"
+                               IsHitTestVisible="False"/>
+                        <Border Grid.RowSpan="2" IsHitTestVisible="False" Background="{DynamicResource MediaShadeBrush}">
+                            <Border.OpacityMask>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#E6FFFFFF" Offset="0"/>
+                                    <GradientStop Color="#B3FFFFFF" Offset="0.6"/>
+                                    <GradientStop Color="#80FFFFFF" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.OpacityMask>
+                        </Border>
+
+                        <Grid x:Name="GameImagesPageBody" Margin="90,48,90,0">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <!-- Header: title, game, hint -->
+                            <Grid Margin="0,0,0,26">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock FontSize="40" FontWeight="Bold">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock" BasedOn="{StaticResource TextBlockBaseStyle}">
+                                                <Setter Property="Text" Value="{DynamicResource GameImages_Title}"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=GameImagesPicking}" Value="True">
+                                                        <Setter Property="Text" Value="{DynamicResource GameImages_PickTitle}"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                        <TextBlock Text="{PluginSettings Plugin=AnikiHelper, Path=GameImagesGame.Name}" FontSize="20"
+                                                   Foreground="{DynamicResource TextDetailBrush}" TextTrimming="CharacterEllipsis" MaxWidth="1200"/>
+                                        <TextBlock FontSize="20" Foreground="{DynamicResource TextHighlightBrush}" FontWeight="SemiBold" Margin="14,0,0,0">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=GameImagesPicking}" Value="True">
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                            <Run Text="·"/>
+                                            <Run Text="{PluginSettings Plugin=AnikiHelper, Path=GameImagesTargetLabel, Mode=OneWay}"/>
+                                        </TextBlock>
+                                    </StackPanel>
+                                </StackPanel>
+                                <!-- Current logo in the corner -->
+                                <Image Grid.Column="1" Source="{PluginSettings Plugin=AnikiHelper, Path=GameImagesLogo}" MaxHeight="96" MaxWidth="360"
+                                       Stretch="Uniform" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="Fant">
+                                    <Image.Effect>
+                                        <DropShadowEffect BlurRadius="24" ShadowDepth="0" Opacity="0.7" Color="#000000"/>
+                                    </Image.Effect>
+                                </Image>
+                            </Grid>
+
+                            <!-- The three images: cover on the left, background and logo on the right -->
+                            <Grid Grid.Row="1" Margin="0,0,0,20">
+                                <Grid.Style>
+                                    <Style TargetType="Grid">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=GameImagesPicking}" Value="True">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Grid.Style>
+                                <Viewbox Stretch="Uniform" StretchDirection="DownOnly">
+                                <StackPanel>
+                                <Grid Height="{PluginSettings Plugin=AnikiHelper, Path=CoverFit[618:600].Height}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="3*"/>
+                                    <RowDefinition Height="18"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+
+                                <!-- Cover -->
+                                <ButtonEx x:Name="GameImagesTile_cover" Grid.RowSpan="3" Style="{StaticResource ImgFrameStyle}" Margin="0,0,22,0"
+                                          Width="{PluginSettings Plugin=AnikiHelper, Path=CoverFit[618:600].Width}"
+                                          VerticalAlignment="Stretch"
+                                          Command="{PluginSettings Plugin=AnikiHelper, Path=GameImagesTileCommand}" CommandParameter="cover">
+                                    <Grid>
+                                        <TextBlock>
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock" BasedOn="{StaticResource ImgEmptyGlyph}">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=GameImagesHasCover}" Value="True">
+                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                        <Image Source="{PluginSettings Plugin=AnikiHelper, Path=GameImagesCover}" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="Fant"/>
+                                        <Border Style="{StaticResource ImgLabelStrip}">
+                                            <Grid>
+                                                <StackPanel>
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBlock Text="&#xE8B9;" Style="{StaticResource ImgLabelGlyph}"/>
+                                                        <TextBlock Text="{DynamicResource GameImages_Cover}" Style="{StaticResource ImgLabelText}"/>
+                                                        <Border Style="{StaticResource ImgChangedBadge}"
+                                                                Visibility="{PluginSettings Plugin=AnikiHelper, Path=GameImagesCoverChanged, Converter={StaticResource ImgBoolToVisibility}}">
+                                                            <TextBlock Text="{DynamicResource GameImages_Modified}" Style="{StaticResource ImgChangedText}"/>
+                                                        </Border>
+                                                        <!-- ImageRotater: how many images rotate -->
+                                                        <Border Style="{StaticResource ImgRotationBadge}">
+                                                            <TextBlock Text="{PluginSettings Plugin=AnikiHelper, Path=GameImagesCoverRotation}" Style="{StaticResource ImgChangedText}"/>
+                                                        </Border>
+                                                    </StackPanel>
+                                                    <TextBlock Text="{PluginSettings Plugin=AnikiHelper, Path=GameImagesCoverInfo}" Style="{StaticResource ImgInfoText}"/>
+                                                </StackPanel>
+                                                <ContentControl Style="{StaticResource ImgChangePrompt}"/>
+                                            </Grid>
+                                        </Border>
+                                    </Grid>
+                                </ButtonEx>
+
+                                <!-- Background -->
+                                <ButtonEx x:Name="GameImagesTile_background" Grid.Column="1" Style="{StaticResource ImgFrameStyle}" Width="800"
+                                          Command="{PluginSettings Plugin=AnikiHelper, Path=GameImagesTileCommand}" CommandParameter="background">
+                                    <Grid>
+                                        <TextBlock>
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock" BasedOn="{StaticResource ImgEmptyGlyph}">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=GameImagesHasBackground}" Value="True">
+                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                        <Image Source="{PluginSettings Plugin=AnikiHelper, Path=GameImagesBackground}" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="Fant"/>
+                                        <Border Style="{StaticResource ImgLabelStrip}">
+                                            <Grid>
+                                                <StackPanel>
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBlock Text="&#xEB9F;" Style="{StaticResource ImgLabelGlyph}"/>
+                                                        <TextBlock Text="{DynamicResource GameImages_Background}" Style="{StaticResource ImgLabelText}"/>
+                                                        <Border Style="{StaticResource ImgChangedBadge}"
+                                                                Visibility="{PluginSettings Plugin=AnikiHelper, Path=GameImagesBackgroundChanged, Converter={StaticResource ImgBoolToVisibility}}">
+                                                            <TextBlock Text="{DynamicResource GameImages_Modified}" Style="{StaticResource ImgChangedText}"/>
+                                                        </Border>
+                                                        <!-- ImageRotater: how many images rotate -->
+                                                        <Border Style="{StaticResource ImgRotationBadge}">
+                                                            <TextBlock Text="{PluginSettings Plugin=AnikiHelper, Path=GameImagesBackgroundRotation}" Style="{StaticResource ImgChangedText}"/>
+                                                        </Border>
+                                                        <!-- Flipped with Y -->
+                                                        <Border Style="{StaticResource ImgChangedBadge}"
+                                                                Visibility="{PluginSettings Plugin=AnikiHelper, Path=GameImagesBackgroundFlipped, Converter={StaticResource ImgBoolToVisibility}}">
+                                                            <TextBlock Text="{DynamicResource GameImages_Flipped}" Style="{StaticResource ImgChangedText}"/>
+                                                        </Border>
+                                                    </StackPanel>
+                                                    <TextBlock Text="{PluginSettings Plugin=AnikiHelper, Path=GameImagesBackgroundInfo}" Style="{StaticResource ImgInfoText}"/>
+                                                </StackPanel>
+                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom">
+                                                    <!-- Y: flip the background -->
+                                                    <Border CornerRadius="18" Padding="8,5,16,5" Background="#99000000" Margin="0,0,10,0">
+                                                        <Border.Style>
+                                                            <Style TargetType="Border">
+                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                                <Style.Triggers>
+                                                                    <MultiDataTrigger>
+                                                                        <MultiDataTrigger.Conditions>
+                                                                            <Condition Binding="{Binding IsKeyboardFocused, RelativeSource={RelativeSource AncestorType=ButtonEx}}" Value="True"/>
+                                                                            <Condition Binding="{PluginSettings Plugin=AnikiHelper, Path=GameImagesCanFlipBackground}" Value="True"/>
+                                                                        </MultiDataTrigger.Conditions>
+                                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                                    </MultiDataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Border.Style>
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <Image Style="{DynamicResource IconYButton}" Width="26" Height="26" RenderOptions.BitmapScalingMode="Fant"/>
+                                                            <TextBlock FontSize="17" FontWeight="SemiBold" Margin="10,0,0,0" VerticalAlignment="Center" Foreground="White">
+                                                                <TextBlock.Style>
+                                                                    <Style TargetType="TextBlock">
+                                                                        <Setter Property="Text" Value="{DynamicResource GameImages_Flip}"/>
+                                                                        <Style.Triggers>
+                                                                            <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=GameImagesBackgroundFlipped}" Value="True">
+                                                                                <Setter Property="Text" Value="{DynamicResource GameImages_Unflip}"/>
+                                                                            </DataTrigger>
+                                                                        </Style.Triggers>
+                                                                    </Style>
+                                                                </TextBlock.Style>
+                                                            </TextBlock>
+                                                        </StackPanel>
+                                                    </Border>
+                                                    <ContentControl Style="{StaticResource ImgChangePrompt}"/>
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+                                    </Grid>
+                                </ButtonEx>
+
+                                <!-- Logo, over a dimmed background -->
+                                <ButtonEx x:Name="GameImagesTile_logo" Grid.Column="1" Grid.Row="2" Style="{StaticResource ImgFrameStyle}" Width="800"
+                                          Command="{PluginSettings Plugin=AnikiHelper, Path=GameImagesTileCommand}" CommandParameter="logo">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="360"/>
+                                        </Grid.ColumnDefinitions>
+                                        <!-- The logo over the game's own background, as it shows in the theme (no theme colour behind) -->
+                                        <Border Grid.ColumnSpan="2" Background="Black"/>
+                                        <Image Grid.ColumnSpan="2" Source="{PluginSettings Plugin=AnikiHelper, Path=GameImagesBackground}" Stretch="UniformToFill" Opacity="0.55"
+                                               RenderOptions.BitmapScalingMode="Fant"/>
+                                        <TextBlock Grid.ColumnSpan="2">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock" BasedOn="{StaticResource ImgEmptyGlyph}">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=GameImagesHasLogo}" Value="True">
+                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                        <Image Grid.Column="1" Source="{PluginSettings Plugin=AnikiHelper, Path=GameImagesLogo}" Stretch="Uniform" Margin="20,14,26,46"
+                                               RenderOptions.BitmapScalingMode="Fant"/>
+                                        <Border Grid.ColumnSpan="2" Style="{StaticResource ImgLabelStrip}">
+                                            <Grid>
+                                                <StackPanel>
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBlock Text="&#xE8D2;" Style="{StaticResource ImgLabelGlyph}"/>
+                                                        <TextBlock Text="{DynamicResource GameImages_Logo}" Style="{StaticResource ImgLabelText}"/>
+                                                        <Border Style="{StaticResource ImgChangedBadge}"
+                                                                Visibility="{PluginSettings Plugin=AnikiHelper, Path=GameImagesLogoChanged, Converter={StaticResource ImgBoolToVisibility}}">
+                                                            <TextBlock Text="{DynamicResource GameImages_Modified}" Style="{StaticResource ImgChangedText}"/>
+                                                        </Border>
+                                                        <!-- ImageRotater: how many images rotate -->
+                                                        <Border Style="{StaticResource ImgRotationBadge}">
+                                                            <TextBlock Text="{PluginSettings Plugin=AnikiHelper, Path=GameImagesLogoRotation}" Style="{StaticResource ImgChangedText}"/>
+                                                        </Border>
+                                                    </StackPanel>
+                                                    <TextBlock Text="{PluginSettings Plugin=AnikiHelper, Path=GameImagesLogoInfo}" Style="{StaticResource ImgInfoText}"/>
+                                                </StackPanel>
+                                                <ContentControl Style="{StaticResource ImgChangePrompt}"/>
+                                            </Grid>
+                                        </Border>
+                                    </Grid>
+                                </ButtonEx>
+                                </Grid>
+                                <UniformGrid Rows="1" Margin="0,20,0,0">
+                                    <ButtonEx x:Name="GameImagesTile_rotation" Height="94"
+                                              Command="{PluginSettings Plugin=AnikiHelper, Path=GameImagesTileCommand}" CommandParameter="rotation">
+                                        <ButtonEx.Style>
+                                            <Style TargetType="ButtonEx" BasedOn="{StaticResource ImgFrameStyle}">
+                                                <Setter Property="Margin" Value="0,0,20,0"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=GameImagesHasRotater}" Value="False">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </ButtonEx.Style>
+                                        <Grid Margin="24,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="&#xE8EB;" FontFamily="{DynamicResource FontIcons}" FontSize="32" Foreground="{DynamicResource TextHighlightBrush}" VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="1" Text="ImageRotater" Margin="18,0" FontSize="23" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Grid.Column="2" Text="&#xE76C;" FontFamily="{DynamicResource FontIcons}" FontSize="19" Foreground="{DynamicResource TextDetailBrush}" VerticalAlignment="Center"/>
+                                        </Grid>
+                                    </ButtonEx>
+                                    <ButtonEx x:Name="GameImagesTile_splash" Height="94"
+                                              Command="{PluginSettings Plugin=AnikiHelper, Path=GameImagesTileCommand}" CommandParameter="splash">
+                                        <ButtonEx.Style>
+                                            <Style TargetType="ButtonEx" BasedOn="{StaticResource ImgFrameStyle}">
+                                                
+                                            </Style>
+                                        </ButtonEx.Style>
+                                        <Grid Margin="24,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="&#xE786;" FontFamily="{DynamicResource FontIcons}" FontSize="32" Foreground="{DynamicResource TextHighlightBrush}" VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="1" Text="{DynamicResource GameLaunchSplash_Title}" Margin="18,0" FontSize="23" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Grid.Column="2" Text="&#xE76C;" FontFamily="{DynamicResource FontIcons}" FontSize="19" Foreground="{DynamicResource TextDetailBrush}" VerticalAlignment="Center"/>
+                                        </Grid>
+                                    </ButtonEx>
+                                </UniformGrid>
+                                </StackPanel>
+                                </Viewbox>
+                            </Grid>
+
+                            <!-- Picker -->
+                            <Grid Grid.Row="1">
+                                <Grid.Style>
+                                    <Style TargetType="Grid">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=GameImagesPicking}" Value="True">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Grid.Style>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+
+                                <!-- Sources, LB / RB -->
+                                <StackPanel Orientation="Horizontal">
+                                    <ContentControl Width="44" Height="40" Focusable="False" Content="LB" ContentTemplate="{DynamicResource ButtonPromptLB}" VerticalAlignment="Center"/>
+                                    <ItemsControl x:Name="ArtworkSources" ItemsSource="{PluginSettings Plugin=AnikiHelper, Path=GameImagesSources}" Focusable="False" Margin="12,0">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <StackPanel Orientation="Horizontal"/>
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <ButtonEx x:Name="SourceTab"
+                                                          Height="Auto"
+                                                          Padding="22,10"
+                                                          Margin="0,0,10,0"
+                                                          Cursor="Hand"
+                                                          Command="{PluginSettings Plugin=AnikiHelper, Path=GameImagesSourceCommand}"
+                                                          CommandParameter="{Binding}">
+                                                    <ButtonEx.Style>
+                                                        <Style TargetType="ButtonEx" BasedOn="{StaticResource AnikiSectionPillStyle}">
+                                                            <Setter Property="Background" Value="{DynamicResource GameImageSourceTabBackground}"/>
+                                                        </Style>
+                                                    </ButtonEx.Style>
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBlock Text="{Binding Glyph}"
+                                                                   FontFamily="{DynamicResource FontIcons}"
+                                                                   FontSize="19"
+                                                                   VerticalAlignment="Center"/>
+                                                        <TextBlock Text="{Binding Name}"
+                                                                   FontFamily="{DynamicResource FontMain}"
+                                                                   FontSize="19"
+                                                                   FontWeight="SemiBold"
+                                                                   Margin="10,0,0,0"
+                                                                   VerticalAlignment="Center"/>
+                                                    </StackPanel>
+                                                </ButtonEx>
+                                                <DataTemplate.Triggers>
+                                                    <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                                                        <Setter TargetName="SourceTab" Property="BorderBrush" Value="{DynamicResource TextHighlightBrush}"/>
+                                                        <Setter TargetName="SourceTab" Property="BorderThickness" Value="2"/>
+                                                    </DataTrigger>
+                                                </DataTemplate.Triggers>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <ContentControl Width="44" Height="40" Focusable="False" Content="RB" ContentTemplate="{DynamicResource ButtonPromptRB}" VerticalAlignment="Center"/>
+                                    <!-- Text searched on the web, X edits it -->
+                                    <Border CornerRadius="22" Padding="18,9" Margin="30,0,0,0" VerticalAlignment="Center" MaxWidth="620"
+                                            Background="#59000000" BorderThickness="1.5" BorderBrush="{DynamicResource AnikiSettingsFlatRowLine}">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=GameImagesIsWeb}" Value="True">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="&#xE721;" FontFamily="{DynamicResource FontIcons}" FontSize="18" VerticalAlignment="Center"
+                                                       Foreground="{DynamicResource TextDetailBrush}"/>
+                                            <TextBlock Text="{PluginSettings Plugin=AnikiHelper, Path=GameImagesQuery}" FontSize="18" Margin="12,0,0,0"
+                                                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextBrush}"/>
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+
+                                <!-- Count or search state -->
+                                <TextBlock Grid.Row="1" Text="{PluginSettings Plugin=AnikiHelper, Path=GameImagesStatus}" FontSize="18" Margin="4,20,0,14"
+                                           VerticalAlignment="Center" Foreground="{DynamicResource TextDetailBrush}"/>
+
+                                <ButtonEx Grid.Row="1" HorizontalAlignment="Right" Height="48" MinWidth="250" Margin="0,6,0,8"
+                                          Content="{PluginSettings Plugin=AnikiHelper, Path=ArtworkImportLabel}"
+                                          Command="{PluginSettings Plugin=AnikiHelper, Path=ArtworkImportCommand}">
+                                    <ButtonEx.Style>
+                                        <Style TargetType="ButtonEx" BasedOn="{StaticResource ImgFrameStyle}">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=HasArtworkSelection}" Value="True">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </ButtonEx.Style>
+                                </ButtonEx>
+                                <!-- Results -->
+                                <ScrollViewer Grid.Row="2" x:Name="GameImagesGridScroll" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled"
+                                              Focusable="False" Padding="2,2,0,20">
+                                    <ScrollViewer.Style>
+                                        <Style TargetType="ScrollViewer">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=GameImagesIsLocal}" Value="True">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </ScrollViewer.Style>
+                                    <ItemsControl x:Name="GameImagesGrid" ItemsSource="{PluginSettings Plugin=AnikiHelper, Path=GameImagesCandidates}" Focusable="False">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <WrapPanel Orientation="Horizontal"/>
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <ButtonEx Style="{StaticResource ImgFrameStyle}" Margin="0,0,18,18"
+                                                          Command="{PluginSettings Plugin=AnikiHelper, Path=GameImagesApplyCommand}" CommandParameter="{Binding}">
+                                                    <StackPanel Width="{Binding TileWidth}" MinWidth="170">
+                                                        <Grid Height="{PluginSettings Plugin=AnikiHelper, Path=GameImagesThumbHeight}" Background="#33000000">
+                                                            <!-- Video of the rotation: no still, a play mark -->
+                                                            <TextBlock Text="&#xE768;" FontFamily="{DynamicResource FontIcons}" FontSize="40" Opacity="0.5"
+                                                                       HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextBrush}">
+                                                                <TextBlock.Style>
+                                                                    <Style TargetType="TextBlock">
+                                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                                        <Style.Triggers>
+                                                                            <DataTrigger Binding="{Binding Thumb}" Value="{x:Null}">
+                                                                                <Setter Property="Visibility" Value="Visible"/>
+                                                                            </DataTrigger>
+                                                                        </Style.Triggers>
+                                                                    </Style>
+                                                                </TextBlock.Style>
+                                                            </TextBlock>
+                                                            <Image Source="{Binding Thumb}"
+                                                                   Stretch="{PluginSettings Plugin=AnikiHelper, Path=GameImagesThumbStretch}"
+                                                                   Margin="{PluginSettings Plugin=AnikiHelper, Path=GameImagesThumbPadding}"
+                                                                   RenderOptions.BitmapScalingMode="Fant">
+                                                                <Image.Style>
+                                                                    <Style TargetType="Image">
+                                                                        <Style.Triggers>
+                                                                            <!-- Left out of the rotation: dimmed -->
+                                                                            <DataTrigger Binding="{Binding IsExcluded}" Value="True">
+                                                                                <Setter Property="Opacity" Value="0.35"/>
+                                                                            </DataTrigger>
+                                                                        </Style.Triggers>
+                                                                    </Style>
+                                                                </Image.Style>
+                                                            </Image>
+                                                            <Border Width="40" Height="40" CornerRadius="20" Margin="12" Background="{DynamicResource TextHighlightBrush}" HorizontalAlignment="Right" VerticalAlignment="Top">
+                                                                <Border.Style>
+                                                                    <Style TargetType="Border">
+                                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                                        <Style.Triggers>
+                                                                            <DataTrigger Binding="{Binding Marked}" Value="True">
+                                                                                <Setter Property="Visibility" Value="Visible"/>
+                                                                            </DataTrigger>
+                                                                        </Style.Triggers>
+                                                                    </Style>
+                                                                </Border.Style>
+                                                                <TextBlock Text="&#xE73E;" FontFamily="{DynamicResource FontIcons}" FontSize="23" Foreground="{DynamicResource SecondaryViewBackground}" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                                                            </Border>
+                                                            <!-- Grabbed: accent frame with the two directions -->
+                                                            <Border BorderThickness="4" BorderBrush="{DynamicResource TextHighlightBrush}" Background="#26000000" IsHitTestVisible="False">
+                                                                <Border.Style>
+                                                                    <Style TargetType="Border">
+                                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                                        <Style.Triggers>
+                                                                            <DataTrigger Binding="{Binding IsMoving}" Value="True">
+                                                                                <Setter Property="Visibility" Value="Visible"/>
+                                                                            </DataTrigger>
+                                                                        </Style.Triggers>
+                                                                    </Style>
+                                                                </Border.Style>
+                                                                <Grid>
+                                                                    <Border CornerRadius="18" Width="36" Height="36" Margin="10,0" HorizontalAlignment="Left" VerticalAlignment="Center"
+                                                                            Background="{DynamicResource TextHighlightBrush}">
+                                                                        <TextBlock Text="&#xE76B;" FontFamily="{DynamicResource FontIcons}" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                                                   Foreground="{DynamicResource SecondaryViewBackground}"/>
+                                                                    </Border>
+                                                                    <Border CornerRadius="18" Width="36" Height="36" Margin="10,0" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                                            Background="{DynamicResource TextHighlightBrush}">
+                                                                        <TextBlock Text="&#xE76C;" FontFamily="{DynamicResource FontIcons}" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                                                   Foreground="{DynamicResource SecondaryViewBackground}"/>
+                                                                    </Border>
+                                                                </Grid>
+                                                            </Border>
+                                                            <!-- Pinned in the rotation -->
+                                                            <Border CornerRadius="16" Width="32" Height="32" Margin="10" HorizontalAlignment="Right" VerticalAlignment="Top"
+                                                                    Background="{DynamicResource TextHighlightBrush}">
+                                                                <Border.Style>
+                                                                    <Style TargetType="Border">
+                                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                                        <Style.Triggers>
+                                                                            <DataTrigger Binding="{Binding IsPinned}" Value="True">
+                                                                                <Setter Property="Visibility" Value="Visible"/>
+                                                                            </DataTrigger>
+                                                                        </Style.Triggers>
+                                                                    </Style>
+                                                                </Border.Style>
+                                                                <TextBlock Text="&#xE718;" FontFamily="{DynamicResource FontIcons}" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                                           Foreground="{DynamicResource SecondaryViewBackground}"/>
+                                                            </Border>
+                                                        </Grid>
+                                                        <StackPanel Margin="14,10,14,12">
+                                                            <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                                                                       Foreground="{DynamicResource TextBrush}"/>
+                                                            <TextBlock Text="{Binding Detail}" FontSize="14" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"
+                                                                       Foreground="{DynamicResource TextDetailBrush}"/>
+                                                        </StackPanel>
+                                                    </StackPanel>
+                                                </ButtonEx>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+
+                                <!-- Searching: the theme's loading dots in the middle -->
+                                <StackPanel Grid.Row="2" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,80" IsHitTestVisible="False">
+                                    <StackPanel.Style>
+                                        <Style TargetType="StackPanel">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=GameImagesSearching}" Value="True">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </StackPanel.Style>
+                                    <ContentControl Template="{DynamicResource AnikiLoadingDotsTemplate}" Focusable="False" IsTabStop="False" HorizontalAlignment="Center">
+                                        <ContentControl.LayoutTransform>
+                                            <ScaleTransform ScaleX="2" ScaleY="2"/>
+                                        </ContentControl.LayoutTransform>
+                                    </ContentControl>
+                                    <TextBlock Text="{DynamicResource GameImages_Searching}" FontSize="20" Margin="0,22,0,0" HorizontalAlignment="Center"
+                                               Foreground="{DynamicResource TextDetailBrush}"/>
+                                </StackPanel>
+
+                                <!-- Local files -->
+                                <ButtonEx Grid.Row="2" x:Name="GameImagesBrowseButton" Width="680" Height="230"
+                                          HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,60,0,0" Padding="40,0"
+                                          Command="{PluginSettings Plugin=AnikiHelper, Path=GameImagesBrowseCommand}">
+                                    <ButtonEx.Style>
+                                        <Style TargetType="ButtonEx" BasedOn="{StaticResource ImgFrameStyle}">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=GameImagesIsLocal}" Value="True">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </ButtonEx.Style>
+                                    <Grid VerticalAlignment="Center">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="&#xE8B7;" FontFamily="{DynamicResource FontIcons}" FontSize="64" VerticalAlignment="Center"
+                                                   Foreground="{DynamicResource TextHighlightBrush}"/>
+                                        <StackPanel Grid.Column="1" Margin="32,0,0,0" VerticalAlignment="Center">
+                                            <TextBlock Text="{DynamicResource GameImages_Browse}" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"/>
+                                            <TextBlock Text="{DynamicResource GameImages_BrowseHint}" FontSize="17" Margin="0,8,0,0" TextWrapping="Wrap"
+                                                       Foreground="{DynamicResource TextDetailBrush}"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </ButtonEx>
+                            </Grid>
+                        </Grid>
+
+                        <!-- Theme bottom bar -->
+                        <Border Grid.Row="1" Background="Transparent" BorderBrush="{DynamicResource SeparatorBottomBarBrush}" BorderThickness="0,1,0,0">
+                            <Grid IsHitTestVisible="False">
+                                <Border Background="{DynamicResource BottomBar}" Opacity="0.18"/>
+                                <Border Background="{DynamicResource GlassMainBrush}"/>
+                                <Border Background="{DynamicResource GlassInnerLineBrush}" Height="1" VerticalAlignment="Top" Opacity="0.6"/>
+                            </Grid>
+                        </Border>
+                        <StackPanel Grid.Row="1" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,30,0"
+                                    Effect="{DynamicResource SoftTextShadow}">
+                            <ButtonEx Content="{DynamicResource GameImages_ChangeSource}"
+                                      Focusable="False" IsTabStop="False" IsHitTestVisible="False">
+                                <ButtonEx.Style>
+                                    <Style TargetType="ButtonEx" BasedOn="{StaticResource ButtonBottomMenuShouldersDark}">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=GameImagesPicking}" Value="True">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </ButtonEx.Style>
+                            </ButtonEx>
+                            <!-- View: add to ImageRotater -->
+                            <ButtonEx Tag="Back" Content="{PluginSettings Plugin=AnikiHelper, Path=ArtworkViewLabel}"
+                                      Focusable="False" IsTabStop="False" IsHitTestVisible="False">
+                                <ButtonEx.Style>
+                                    <Style TargetType="ButtonEx" BasedOn="{StaticResource ButtonBottomMenuDark}">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=GameImagesCanAddToRotation}" Value="True">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </ButtonEx.Style>
+                            </ButtonEx>
+                            <!-- X: grab an image of the rotation -->
+                            <ButtonEx Tag="X" Content="{DynamicResource GameImages_Move}"
+                                      Focusable="False" IsTabStop="False" IsHitTestVisible="False">
+                                <ButtonEx.Style>
+                                    <Style TargetType="ButtonEx" BasedOn="{StaticResource ButtonBottomMenuDark}">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=GameImagesCanMove}" Value="True">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </ButtonEx.Style>
+                            </ButtonEx>
+                            <!-- X: edit the search -->
+                            <ButtonEx Tag="X" Content="{DynamicResource GameImages_EditSearch}"
+                                      Focusable="False" IsTabStop="False" IsHitTestVisible="False">
+                                <ButtonEx.Style>
+                                    <Style TargetType="ButtonEx" BasedOn="{StaticResource ButtonBottomMenuDark}">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=GameImagesIsWeb}" Value="True">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </ButtonEx.Style>
+                            </ButtonEx>
+                            <!-- Y: my format / all formats -->
+                            <ButtonEx Tag="Y" Content="{PluginSettings Plugin=AnikiHelper, Path=GameImagesFormatLabel}"
+                                      Focusable="False" IsTabStop="False" IsHitTestVisible="False">
+                                <ButtonEx.Style>
+                                    <Style TargetType="ButtonEx" BasedOn="{StaticResource ButtonBottomMenuDark}">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=GameImagesHasFormatFilter}" Value="True">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </ButtonEx.Style>
+                            </ButtonEx>
+                            <ButtonEx Style="{DynamicResource ButtonBottomMenuDark}" Tag="A" Content="{DynamicResource LOCButtonPrompt_Select}"
+                                      Focusable="False" IsTabStop="False" IsHitTestVisible="False"/>
+                            <ButtonEx Style="{DynamicResource ButtonBottomMenuDark}" Tag="B" Content="{DynamicResource LOCBackLabel}"
+                                      Command="{PluginSettings Plugin=AnikiHelper, Path=ThemeBackCommand}" Focusable="False" IsTabStop="False"/>
+                        </StackPanel>
+
+                        <!-- Rotation image menu: B closes -->
+                        <Grid Grid.RowSpan="2" Background="#B3000000">
+                            <Grid.Style>
+                                <Style TargetType="Grid">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=GameImagesActionsOpen}" Value="True">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Grid.Style>
+                            <Grid x:Name="GameImagesActionsCard" Width="980" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                <Border CornerRadius="{DynamicResource AnikiCornerRow}" Background="{DynamicResource SecondaryViewBackground}"
+                                        BorderBrush="{DynamicResource AnikiSettingsFlatRowLine}" BorderThickness="1.5">
+                                    <Border.Effect>
+                                        <DropShadowEffect BlurRadius="40" ShadowDepth="0" Opacity="0.6" Color="#000000"/>
+                                    </Border.Effect>
+                                </Border>
+                                <Grid Margin="34">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="360"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel VerticalAlignment="Top">
+                                        <Border CornerRadius="{DynamicResource AnikiCornerRow}" Height="260" Background="#33000000" ClipToBounds="True">
+                                            <Image Source="{PluginSettings Plugin=AnikiHelper, Path=GameImagesActionsPreview}" Stretch="Uniform" RenderOptions.BitmapScalingMode="Fant"/>
+                                        </Border>
+                                        <TextBlock Text="{PluginSettings Plugin=AnikiHelper, Path=GameImagesActionsTitle}" FontSize="18" FontWeight="SemiBold" Margin="2,14,0,0"
+                                                   TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextBrush}"/>
+                                        <TextBlock Text="{PluginSettings Plugin=AnikiHelper, Path=GameImagesActionOrigin}" FontSize="14" Margin="2,4,0,0" Foreground="{DynamicResource TextDetailBrush}"/>
+                                    </StackPanel>
+                                    <ItemsControl Grid.Column="1" x:Name="GameImagesActionsList" Margin="30,0,0,0" Focusable="False"
+                                                  ItemsSource="{PluginSettings Plugin=AnikiHelper, Path=GameImagesActions}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <ButtonEx Height="56" Margin="0,0,0,8" Padding="18,0" Style="{StaticResource ImgFrameStyle}"
+                                                          Command="{PluginSettings Plugin=AnikiHelper, Path=GameImagesActionCommand}" CommandParameter="{Binding}">
+                                                    <Grid VerticalAlignment="Center">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                            <ColumnDefinition Width="*"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBlock x:Name="Icon" Text="{Binding Glyph}" FontFamily="{DynamicResource FontIcons}" FontSize="20" VerticalAlignment="Center"
+                                                                   Foreground="{DynamicResource TextHighlightBrush}"/>
+                                                        <TextBlock x:Name="Label" Grid.Column="1" Text="{Binding Name}" FontSize="19" Margin="16,0,0,0" VerticalAlignment="Center"
+                                                                   TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextBrush}"/>
+                                                    </Grid>
+                                                </ButtonEx>
+                                                <DataTemplate.Triggers>
+                                                    <DataTrigger Binding="{Binding IsDanger}" Value="True">
+                                                        <Setter TargetName="Icon" Property="Foreground" Value="#FFE57373"/>
+                                                        <Setter TargetName="Label" Property="Foreground" Value="#FFE57373"/>
+                                                    </DataTrigger>
+                                                </DataTemplate.Triggers>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </Grid>
+                            </Grid>
+                        </Grid>
+
+                        <ButtonEx x:Name="ArtworkStageClose" Grid.RowSpan="2" Command="{PluginSettings Plugin=AnikiHelper, Path=ThemeBackCommand}">
+                            <ButtonEx.Style>
+                                <Style TargetType="ButtonEx">
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="ButtonEx">
+                                                <Grid Background="Black">
+                                                    <Viewbox Stretch="Uniform">
+                                                        <ContentControl Content="{PluginSettings Plugin=AnikiHelper, Path=ArtworkStage}"/>
+                                                    </Viewbox>
+                                                </Grid>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=ArtworkStage}" Value="{x:Null}">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </ButtonEx.Style>
+                        </ButtonEx>
+
+                        <!-- Download in progress: B cancels -->
+                        <Grid Grid.RowSpan="2" Background="#D9000000">
+                            <Grid.Style>
+                                <Style TargetType="Grid">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=GameImagesBusy}" Value="True">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Grid.Style>
+                            <StackPanel Width="720" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                <TextBlock Text="{PluginSettings Plugin=AnikiHelper, Path=GameImagesBusyText}" FontSize="26" TextWrapping="Wrap" TextAlignment="Center"
+                                           Foreground="{DynamicResource TextBrush}"/>
+                                <ProgressBar Height="8" Margin="0,28,0,26" Minimum="0" Maximum="1" BorderThickness="0"
+                                             Foreground="{DynamicResource TextHighlightBrush}"
+                                             Value="{PluginSettings Plugin=AnikiHelper, Path=GameImagesProgress, Mode=OneWay}"
+                                             IsIndeterminate="{PluginSettings Plugin=AnikiHelper, Path=GameImagesProgressUnknown, Mode=OneWay}"/>
+                                <ButtonEx x:Name="GameImagesBusyCancel" Style="{DynamicResource ButtonBottomMenuDark}" Tag="B" HorizontalAlignment="Center"
+                                          Content="{DynamicResource LOCCancelLabel}" Command="{PluginSettings Plugin=AnikiHelper, Path=GameImagesCancelCommand}"/>
+                            </StackPanel>
+                        </Grid>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+</ResourceDictionary>

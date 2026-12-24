@@ -1,0 +1,2251 @@
+<UserControl
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:pctrls="clr-namespace:Playnite.FullscreenApp.Controls;assembly=Playnite.FullscreenApp"
+    xmlns:pin="clr-namespace:Playnite.Input;assembly=Playnite"
+    KeyboardNavigation.TabNavigation="Cycle"
+    KeyboardNavigation.DirectionalNavigation="Contained">
+
+    <UserControl.Resources>
+        <!-- Complete Pack accent -->
+        <SolidColorBrush x:Key="CommunityPackInfoAccentBrush" Color="{DynamicResource TextHighlight}"/>
+
+        <LinearGradientBrush x:Key="CommunityPreviewFadeBrush" StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#00000000" Offset="0.48"/>
+            <GradientStop Color="#80FFFFFF" Offset="0.74"/>
+            <GradientStop Color="#D8FFFFFF" Offset="1"/>
+        </LinearGradientBrush>
+
+        <Style x:Key="CommunityPreviewLoadingStyle" TargetType="ContentControl">
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="IsTabStop" Value="False"/>
+            <Setter Property="IsHitTestVisible" Value="False"/>
+            <Setter Property="Template" Value="{DynamicResource AnikiLoadingDotsTemplate}"/>
+            <Setter Property="Visibility" Value="Collapsed"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsPreviewPending}" Value="True">
+                    <Setter Property="Visibility" Value="Visible"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="CommunitySkeletonStyle" TargetType="ContentControl">
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="IsTabStop" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ContentControl">
+                        <Border CornerRadius="16"
+                                BorderThickness="2"
+                                BorderBrush="{DynamicResource HubCardBorderBrush}"
+                                Background="{DynamicResource AnikiCardBaseBrush}">
+                            <ContentControl Template="{DynamicResource AnikiLoadingDotsTemplate}"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="CommunitySkeletonCardStyle" TargetType="Viewbox">
+            <Setter Property="Margin" Value="17,8,17,17"/>
+            <Setter Property="VerticalAlignment" Value="Top"/>
+        </Style>
+
+        <!-- Community categories -->
+        <Style x:Key="CommunityTopBarTabStyle" TargetType="{x:Type pctrls:ButtonEx}">
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="FontSize" Value="21"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="20,8"/>
+            <Setter Property="MinWidth" Value="120"/>
+            <Setter Property="Height" Value="56"/>
+            <Setter Property="Margin" Value="2,0"/>
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type pctrls:ButtonEx}">
+                        <Grid x:Name="Root" SnapsToDevicePixels="True">
+                            <Border x:Name="HoverBackground"
+                                    CornerRadius="9"
+                                    Background="Transparent"
+                                    Opacity="0"/>
+                            <ContentPresenter x:Name="ContentHost"
+                                              Margin="{TemplateBinding Padding}"
+                                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                              TextElement.Foreground="{TemplateBinding Foreground}"
+                                              TextElement.FontFamily="{DynamicResource FontMain}"
+                                              TextElement.FontSize="{TemplateBinding FontSize}"
+                                              TextElement.FontWeight="{TemplateBinding FontWeight}"
+                                              Opacity="0.78"/>
+                            <Border x:Name="FocusBorder"
+                                    Height="3"
+                                    Width="74"
+                                    VerticalAlignment="Bottom"
+                                    HorizontalAlignment="Center"
+                                    Margin="0,0,0,1"
+                                    CornerRadius="2"
+                                    Background="{DynamicResource FocusGameBorderBrush}"
+                                    Opacity="0"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ContentHost" Property="Opacity" Value="0.96"/>
+                            </Trigger>
+                            <Trigger Property="IsFocused" Value="True">
+                                <Setter TargetName="ContentHost" Property="Opacity" Value="1"/>
+                                <Setter TargetName="FocusBorder" Property="Opacity" Value="1"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="HoverBackground" Property="Opacity" Value="1"/>
+                                <Setter TargetName="HoverBackground" Property="Background" Value="{DynamicResource AnikiSettingsFlatRowFocus}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="CommunityTopBarToolStyle" TargetType="{x:Type pctrls:ButtonEx}">
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="FontSize" Value="18"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="12,6"/>
+            <Setter Property="MinWidth" Value="140"/>
+            <Setter Property="Height" Value="50"/>
+            <Setter Property="Margin" Value="2,0"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type pctrls:ButtonEx}">
+                        <Grid SnapsToDevicePixels="True">
+                            <ContentPresenter x:Name="ContentHost"
+                                              Margin="{TemplateBinding Padding}"
+                                              HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"
+                                              TextElement.Foreground="{TemplateBinding Foreground}"
+                                              TextElement.FontFamily="{DynamicResource FontMain}"
+                                              TextElement.FontSize="{TemplateBinding FontSize}"
+                                              TextElement.FontWeight="{TemplateBinding FontWeight}"
+                                              Opacity="0.76"/>
+                            <Border x:Name="FocusBorder"
+                                    Height="3"
+                                    Width="82"
+                                    VerticalAlignment="Bottom"
+                                    HorizontalAlignment="Center"
+                                    CornerRadius="2"
+                                    Background="{DynamicResource FocusGameBorderBrush}"
+                                    Opacity="0"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ContentHost" Property="Opacity" Value="0.96"/>
+                            </Trigger>
+                            <Trigger Property="IsFocused" Value="True">
+                                <Setter TargetName="ContentHost" Property="Opacity" Value="1"/>
+                                <Setter TargetName="FocusBorder" Property="Opacity" Value="1"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Hub card focus -->
+        <Style x:Key="CommunityCardButtonStyle" TargetType="{x:Type pctrls:ButtonEx}">
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Margin" Value="0"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="VerticalContentAlignment" Value="Stretch"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type pctrls:ButtonEx}">
+                        <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                          Margin="{TemplateBinding Padding}"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Hub border, no scale here -->
+        <Style x:Key="CommunityCardBorderStyle" TargetType="Border">
+            <Setter Property="CornerRadius" Value="{DynamicResource AnikiCornerRow}"/>
+            <Setter Property="Background" Value="{DynamicResource AnikiSettingsFlatRowBackground}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AnikiSettingsFlatRowLine}"/>
+            <Setter Property="BorderThickness" Value="2"/>
+            <Setter Property="ClipToBounds" Value="True"/>
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsKeyboardFocusWithin, RelativeSource={RelativeSource AncestorType={x:Type pctrls:ButtonEx}}}"
+                             Value="True">
+                    <Setter Property="BorderBrush" Value="{DynamicResource FocusGameBorderBrush}"/>
+                    <Setter Property="BorderThickness" Value="3"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="CommunityDetailsButtonStyle" TargetType="{x:Type pctrls:ButtonEx}">
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Background" Value="{DynamicResource AnikiSettingsFlatRowBackground}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AnikiSettingsFlatRowLine}"/>
+            <Setter Property="BorderThickness" Value="2"/>
+            <Setter Property="FontFamily" Value="{DynamicResource FontMain}"/>
+            <Setter Property="FontSize" Value="17"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="MinWidth" Value="0"/>
+            <Setter Property="Height" Value="56"/>
+            <Setter Property="Padding" Value="22,0"/>
+            <Setter Property="Margin" Value="0,0,0,10"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Template" Value="{DynamicResource AnikiRowButtonTemplate}"/>
+        </Style>
+
+
+        <DataTemplate x:Key="CommunityPackCardTemplate">
+            <!-- 16:9 card -->
+            <Viewbox Margin="17,8,17,17"
+                     HorizontalAlignment="Stretch"
+                     VerticalAlignment="Top"
+                     Stretch="Uniform"
+                     StretchDirection="Both"
+                     UseLayoutRounding="True"
+                     SnapsToDevicePixels="True"
+                     RenderTransformOrigin="0.5,0.5"
+                     Tag="CommunityCard">
+                <!-- Whole card scales -->
+                <Viewbox.RenderTransform>
+                    <ScaleTransform ScaleX="1" ScaleY="1"/>
+                </Viewbox.RenderTransform>
+                <Border Width="560"
+                        Height="315"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Focusable="False">
+                <pctrls:ButtonEx Tag="CardAction"
+                                 Style="{StaticResource CommunityCardButtonStyle}"
+                                 HorizontalContentAlignment="Stretch"
+                                 VerticalContentAlignment="Stretch"
+                                 Focusable="True">
+                    <Border x:Name="CommunityFocusCard" Tag="1.035" CornerRadius="18"
+                            Style="{StaticResource CommunityCardBorderStyle}">
+                        <Grid>
+                            <!-- Card opacity mask -->
+                            <Border x:Name="CommunityCardMask"
+                                    Background="{DynamicResource BlackColorBrush}"
+                                    CornerRadius="16"/>
+
+                            <Grid>
+                                <Grid.OpacityMask>
+                                    <VisualBrush Visual="{Binding ElementName=CommunityCardMask}"
+                                                 Stretch="Fill"/>
+                                </Grid.OpacityMask>
+
+                            <!-- Artwork-only cards -->
+                            <Grid ClipToBounds="True">
+                                <Border x:Name="ArtworkMask"
+                                        CornerRadius="16"
+                                        Background="{DynamicResource HubCardMaskImageBrush}"/>
+                                <Image Source="{Binding PreviewImage}"
+                                       Stretch="UniformToFill"
+                                       RenderOptions.BitmapScalingMode="Fant">
+                                    <Image.OpacityMask>
+                                        <VisualBrush Visual="{Binding ElementName=ArtworkMask}"
+                                                     Stretch="Fill"
+                                                     RenderOptions.BitmapScalingMode="Fant"/>
+                                    </Image.OpacityMask>
+                                </Image>
+
+                                <ContentControl Style="{StaticResource CommunityPreviewLoadingStyle}"/>
+
+                                <TextBlock Text="{DynamicResource CommunityPack_NoPreview}"
+                                           Foreground="{DynamicResource TextAltBrush}"
+                                           FontSize="17"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding HasPreview}" Value="False">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding IsPreviewPending}" Value="True">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+
+                                <Border Background="{DynamicResource HubCardImageDimBrush}" Opacity="0.12"/>
+                                <Border Background="{DynamicResource ArtworkShadeBrush}" OpacityMask="{StaticResource CommunityPreviewFadeBrush}"/>
+
+                                <!-- Minimal shop cards -->
+                                <StackPanel VerticalAlignment="Bottom" Margin="14,0,100,12">
+                                    <TextBlock Text="{Binding Name}"
+                                                   Foreground="{DynamicResource OnArtworkBrush}"
+                                               FontSize="22"
+                                               FontWeight="SemiBold"
+                                               LineHeight="24"
+                                               TextWrapping="Wrap"
+                                               MaxHeight="50"
+                                               TextTrimming="CharacterEllipsis"
+                               Style="{DynamicResource TextBlockBaseStyle}"/>
+
+                                    <TextBlock Text="{Binding AuthorDisplay}"
+                                               Foreground="{DynamicResource OnArtworkSecondaryBrush}"
+                                               FontSize="19"
+                                               Opacity="0.9"
+                                               Margin="0,5,0,0"
+                                               TextTrimming="CharacterEllipsis"
+                               Style="{DynamicResource TextBlockBaseStyle}"/>
+
+                                    <!-- Complete Pack reference -->
+                                    <TextBlock Text="{Binding ParentCompletePackDisplayWithoutIcon}"
+                                               Foreground="{DynamicResource OnArtworkHighlightBrush}"
+                                               FontSize="18"
+                                               FontWeight="SemiBold"
+                                               TextWrapping="NoWrap"
+                                               TextTrimming="CharacterEllipsis"
+                                               Margin="0,5,0,0">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="FontFamily" Value="{DynamicResource FontMain}"/>
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding HasParentCompletePack}" Value="True">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </StackPanel>
+
+                                <!-- Metric badges -->
+                                <StackPanel Orientation="Horizontal"
+                                            HorizontalAlignment="Right"
+                                            VerticalAlignment="Bottom"
+                                            Margin="12"
+                                            IsHitTestVisible="False">
+                                    <Border Padding="13,5"
+                                            Margin="0,0,6,0"
+                                            CornerRadius="14"
+                                            Background="{DynamicResource AnikiPillBackgroundBrush}"
+                                            BorderBrush="{DynamicResource AnikiPillTextBrush}"
+                                            BorderThickness="1.5">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding ShowCardDownloadBadge}" Value="True">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <TextBlock Text="{Binding DownloadCountCompactDisplay}"
+                                                   Foreground="{DynamicResource AnikiPillTextBrush}"
+                                                   FontSize="18"
+                                                   FontWeight="SemiBold"
+                                                   Style="{DynamicResource TextBlockBaseStyle}"/>
+                                    </Border>
+
+                                    <Border Padding="13,5"
+                                            CornerRadius="14"
+                                            Background="{DynamicResource AnikiPillBackgroundBrush}"
+                                            BorderBrush="{DynamicResource AnikiPillTextBrush}"
+                                            BorderThickness="1.5">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <MultiDataTrigger>
+                                                        <MultiDataTrigger.Conditions>
+                                                            <Condition Binding="{Binding ShowCardLikeBadge}" Value="True"/>
+                                                            <Condition Binding="{Binding HasLikeData}" Value="True"/>
+                                                        </MultiDataTrigger.Conditions>
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </MultiDataTrigger>
+                                                    <DataTrigger Binding="{Binding LikeCount}" Value="0">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <TextBlock Text="{Binding LikeCountCompactDisplay}"
+                                                   Foreground="{DynamicResource AnikiPillTextBrush}"
+                                                   FontSize="18"
+                                                   FontWeight="SemiBold"
+                                                   Style="{DynamicResource TextBlockBaseStyle}"/>
+                                    </Border>
+                                </StackPanel>
+
+                                <StackPanel Orientation="Horizontal"
+                                            HorizontalAlignment="Left"
+                                            VerticalAlignment="Top"
+                                            Margin="12">
+                                    <Border Margin="0,0,7,0"
+                                            Padding="13,5"
+                                            CornerRadius="14"
+                                            Background="{DynamicResource AnikiPillBackgroundBrush}"
+                                            BorderBrush="{DynamicResource AnikiPillTextBrush}"
+                                            BorderThickness="1.5">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Featured}" Value="True">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <TextBlock Text="{DynamicResource CommunityPack_Featured}"
+                                                   Foreground="{DynamicResource AnikiPillTextBrush}"
+                                                   FontSize="18"
+                                                   FontWeight="Bold"
+                               Style="{DynamicResource TextBlockBaseStyle}"/>
+                                    </Border>
+
+                                    <Border Padding="13,5"
+                                            CornerRadius="14"
+                                            Background="{DynamicResource AnikiPillBackgroundBrush}"
+                                            BorderBrush="{DynamicResource AnikiPillTextBrush}"
+                                            BorderThickness="1.5">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsNew}" Value="True">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <TextBlock Text="{DynamicResource CommunityHub_NewBadge}"
+                                                   Foreground="{DynamicResource AnikiPillTextBrush}"
+                                                   FontSize="18"
+                                                   FontWeight="Bold"
+                               Style="{DynamicResource TextBlockBaseStyle}"/>
+                                    </Border>
+
+                                    <!-- Popular discovery badge: no public download score. -->
+                                    <Border Margin="7,0,0,0"
+                                            Padding="13,5"
+                                            CornerRadius="14"
+                                            Background="{DynamicResource AnikiPillBackgroundBrush}"
+                                            BorderBrush="{DynamicResource AnikiPillTextBrush}"
+                                            BorderThickness="1.5">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsPopular}" Value="True">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <StackPanel Orientation="Horizontal"
+                                                    VerticalAlignment="Center">
+                                            <TextBlock Text="✦"
+                                                       FontFamily="Segoe UI Symbol"
+                                                       Foreground="{DynamicResource AnikiPillTextBrush}"
+                                                       FontSize="18"
+                                                       FontWeight="Bold"
+                                                       VerticalAlignment="Center"
+                                                       Margin="0,0,5,0"
+                               Style="{DynamicResource TextBlockBaseStyle}"/>
+                                            <TextBlock Text="{DynamicResource CommunityHub_PopularBadge}"
+                                                       Foreground="{DynamicResource AnikiPillTextBrush}"
+                                                       FontSize="18"
+                                                       FontWeight="Bold"
+                                                       VerticalAlignment="Center"
+                               Style="{DynamicResource TextBlockBaseStyle}"/>
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+
+                                <Border HorizontalAlignment="Right"
+                                        VerticalAlignment="Top"
+                                        Margin="12"
+                                        Padding="13,5"
+                                        CornerRadius="14"
+                                        BorderThickness="1.5"
+                                        BorderBrush="{DynamicResource AnikiPillTextBrush}">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Setter Property="Background" Value="{DynamicResource AnikiPillBackgroundBrush}"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsInstalled}" Value="True">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding UpdateAvailable}" Value="True">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                    <Setter Property="Background" Value="{DynamicResource AnikiPillBackgroundBrush}"/>
+                                                    <Setter Property="BorderBrush" Value="{DynamicResource AnikiPillTextBrush}"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <TextBlock Text="{Binding StatusLabel}" Foreground="{DynamicResource AnikiPillTextBrush}"
+                                               FontSize="18"
+                                               FontWeight="Bold"
+                               Style="{DynamicResource TextBlockBaseStyle}"/>
+                                </Border>
+                            </Grid>
+
+                            </Grid>
+                        </Grid>
+                    </Border>
+                </pctrls:ButtonEx>
+                </Border>
+            </Viewbox>
+        </DataTemplate>
+
+        <!-- Home: category tile, newest pack of the category as picture -->
+        <DataTemplate x:Key="CommunityCategoryTileTemplate">
+            <Viewbox Margin="12,8,12,17" Stretch="Uniform" VerticalAlignment="Top" Tag="CommunityCard">
+                <Border Width="560" Height="250" Background="Transparent" Focusable="False">
+                    <pctrls:ButtonEx Tag="OpenCategory"
+                                     Style="{StaticResource CommunityCardButtonStyle}"
+                                     HorizontalContentAlignment="Stretch"
+                                     VerticalContentAlignment="Stretch"
+                                     Focusable="True">
+                        <Border x:Name="CommunityFocusCard" Tag="1.035" CornerRadius="18" Style="{StaticResource CommunityCardBorderStyle}">
+                            <Grid>
+                                <Border x:Name="CategoryMask" CornerRadius="16" Background="{DynamicResource BlackColorBrush}"/>
+                                <Grid>
+                                    <Grid.OpacityMask>
+                                        <VisualBrush Visual="{Binding ElementName=CategoryMask}" Stretch="Fill"/>
+                                    </Grid.OpacityMask>
+                                    <Border Background="{DynamicResource AnikiCardBaseBrush}"/>
+                                    <Image Source="{Binding Sample.PreviewImage}" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="Fant"/>
+                                    <Border Background="{DynamicResource ArtworkShadeBrush}" Opacity="0.55"/>
+                                    <Border Background="{DynamicResource ArtworkShadeBrush}" OpacityMask="{StaticResource CommunityPreviewFadeBrush}"/>
+                                </Grid>
+                                <StackPanel VerticalAlignment="Bottom" Margin="22,0,22,18">
+                                    <TextBlock Text="{Binding DisplayName}"
+                                       Foreground="{DynamicResource OnArtworkBrush}"
+                                               FontSize="34"
+                                               FontWeight="SemiBold"
+                                               TextTrimming="CharacterEllipsis"
+                                               Style="{DynamicResource TextBlockBaseStyle}"/>
+                                    <TextBlock Text="{Binding CountLabel}"
+                                               FontSize="24"
+                                               Margin="1,2,0,0"
+                                               Foreground="{DynamicResource OnArtworkSecondaryBrush}"
+                                               Style="{DynamicResource TextBlockBaseStyle}"/>
+                                </StackPanel>
+                                <!-- New packs in this category -->
+                                <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="14"
+                                        Padding="13,5" CornerRadius="14" BorderThickness="1.5"
+                                        BorderBrush="{DynamicResource AnikiPillTextBrush}"
+                                        Background="{DynamicResource AnikiPillBackgroundBrush}">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding HasNew}" Value="True">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <TextBlock Text="{DynamicResource CommunityHub_NewBadge}"
+                                               Foreground="{DynamicResource AnikiPillTextBrush}"
+                                               FontSize="18"
+                                               FontWeight="Bold"
+                                               Style="{DynamicResource TextBlockBaseStyle}"/>
+                                </Border>
+                            </Grid>
+                        </Border>
+                    </pctrls:ButtonEx>
+                </Border>
+            </Viewbox>
+        </DataTemplate>
+
+        <!-- Home row title, same as the category header -->
+        <Style x:Key="CommunityHomeRowTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="28"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontFamily" Value="{DynamicResource FontMain}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="VerticalAlignment" Value="Bottom"/>
+        </Style>
+
+        <!-- Browse pages: filter chip -->
+        <Style x:Key="CommunityFilterChipStyle" TargetType="{x:Type pctrls:ButtonEx}">
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Margin" Value="0,0,10,0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type pctrls:ButtonEx}">
+                        <Border x:Name="Chip" CornerRadius="19" Height="38" Padding="20,0" BorderThickness="1.5"
+                                Background="Transparent" BorderBrush="{DynamicResource AnikiSettingsFlatRowLine}">
+                            <StackPanel x:Name="ChipText" Orientation="Horizontal" VerticalAlignment="Center" Opacity="0.8"
+                                        TextElement.Foreground="{DynamicResource TextBrush}">
+                                <TextBlock x:Name="ChipIcon" Text="{Binding Icon}" FontFamily="Segoe UI Symbol" FontSize="16"
+                                           Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="{Binding DisplayName}" VerticalAlignment="Center"
+                                           FontSize="17" FontWeight="SemiBold" FontFamily="{DynamicResource FontMain}"/>
+                                <TextBlock x:Name="ChipCount" Text="{Binding CountLabel}" VerticalAlignment="Center"
+                                           FontSize="16" Margin="9,0,0,0" Opacity="0.65" FontFamily="{DynamicResource FontMain}"/>
+                            </StackPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <DataTrigger Binding="{Binding HasIcon}" Value="False">
+                                <Setter TargetName="ChipIcon" Property="Visibility" Value="Collapsed"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding CountLabel}" Value="">
+                                <Setter TargetName="ChipCount" Property="Visibility" Value="Collapsed"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                <Setter TargetName="Chip" Property="BorderBrush" Value="{DynamicResource TextHighlightBrush}"/>
+                                <Setter TargetName="ChipText" Property="Opacity" Value="1"/>
+                            </DataTrigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Chip" Property="Opacity" Value="0.4"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ChipText" Property="Opacity" Value="1"/>
+                            </Trigger>
+                            <!-- Focus: filled, like the section pills -->
+                            <Trigger Property="IsFocused" Value="True">
+                                <Setter TargetName="Chip" Property="Background" Value="{DynamicResource ActiveButtonBackgroundBrush}"/>
+                                <Setter TargetName="ChipText" Property="TextElement.Foreground" Value="{DynamicResource GameImageSourceTabActiveForeground}"/>
+                                <Setter TargetName="Chip" Property="BorderBrush" Value="{DynamicResource FocusGameBorderBrush}"/>
+                                <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
+                                <Setter Property="RenderTransform">
+                                    <Setter.Value>
+                                        <ScaleTransform ScaleX="1.05" ScaleY="1.05"/>
+                                    </Setter.Value>
+                                </Setter>
+                                <Setter TargetName="ChipText" Property="Opacity" Value="1"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Browse pages: sort chip at the end of the filter row -->
+        <Style x:Key="CommunitySortChipStyle" TargetType="{x:Type pctrls:ButtonEx}">
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type pctrls:ButtonEx}">
+                        <Border x:Name="Chip" CornerRadius="19" Height="38" Padding="20,0" BorderThickness="1.5"
+                                Background="Transparent" BorderBrush="{DynamicResource AnikiSettingsFlatRowLine}">
+                            <TextBlock x:Name="ChipText" Text="{Binding SortPillText}" VerticalAlignment="Center"
+                                       FontSize="17" FontWeight="SemiBold" FontFamily="{DynamicResource FontMain}"
+                                       Foreground="{DynamicResource TextBrush}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <!-- Focus: filled, like the section pills -->
+                            <Trigger Property="IsFocused" Value="True">
+                                <Setter TargetName="Chip" Property="Background" Value="{DynamicResource ActiveButtonBackgroundBrush}"/>
+                                <Setter TargetName="ChipText" Property="Foreground" Value="{DynamicResource GameImageSourceTabActiveForeground}"/>
+                                <Setter TargetName="Chip" Property="BorderBrush" Value="{DynamicResource FocusGameBorderBrush}"/>
+                                <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
+                                <Setter Property="RenderTransform">
+                                    <Setter.Value>
+                                        <ScaleTransform ScaleX="1.05" ScaleY="1.05"/>
+                                    </Setter.Value>
+                                </Setter>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Browse pages: one line of the sort menu -->
+        <Style x:Key="CommunitySortItemStyle" TargetType="{x:Type pctrls:ButtonEx}">
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type pctrls:ButtonEx}">
+                        <Grid Height="50" Background="Transparent">
+                        <!-- Same focus as the theme's buttons: row background, focus border, flash -->
+                        <Border x:Name="MainBackground" CornerRadius="{DynamicResource Corner}"
+                                Background="{DynamicResource AnikiSettingsFlatRowFocus}" Tag="False" Visibility="Collapsed"/>
+                        <Border x:Name="MainBorder" BorderThickness="3" CornerRadius="{DynamicResource Corner}"
+                                BorderBrush="{DynamicResource FocusGameBorderBrush}" Tag="False" Visibility="Collapsed"/>
+                        <Border x:Name="FlashMenuBorder" CornerRadius="{DynamicResource Corner}"
+                                Style="{DynamicResource AnimatedFlashMenu}" Tag="False" Visibility="Collapsed"/>
+                        <Border x:Name="Row" Padding="16,0" Background="Transparent">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="28"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock x:Name="Check" Text="&#x2713;" FontFamily="Segoe UI Symbol" FontSize="18" FontWeight="Bold"
+                                           VerticalAlignment="Center" Visibility="Hidden" Foreground="{DynamicResource TextHighlightBrush}"/>
+                                <TextBlock x:Name="Label" Grid.Column="1" Text="{Binding DisplayName}" VerticalAlignment="Center"
+                                           FontSize="19" FontWeight="SemiBold" FontFamily="{DynamicResource FontMain}"
+                                           Foreground="{DynamicResource TextBrush}" Opacity="0.85"/>
+                            </Grid>
+                        </Border>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                <Setter TargetName="Check" Property="Visibility" Value="Visible"/>
+                                <Setter TargetName="Label" Property="Foreground" Value="{DynamicResource TextHighlightBrush}"/>
+                                <Setter TargetName="Label" Property="Opacity" Value="1"/>
+                            </DataTrigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Label" Property="Opacity" Value="1"/>
+                            </Trigger>
+                            <Trigger Property="IsFocused" Value="True">
+                                <Setter TargetName="MainBackground" Property="Tag" Value="True"/>
+                                <Setter TargetName="MainBackground" Property="Visibility" Value="Visible"/>
+                                <Setter TargetName="MainBorder" Property="Tag" Value="True"/>
+                                <Setter TargetName="MainBorder" Property="Visibility" Value="Visible"/>
+                                <Setter TargetName="FlashMenuBorder" Property="Tag" Value="True"/>
+                                <Setter TargetName="FlashMenuBorder" Property="Visibility" Value="Visible"/>
+                                <Setter TargetName="Label" Property="Opacity" Value="1"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Browse pages: shop card, picture on top, infos below -->
+        <DataTemplate x:Key="CommunityBrowseCardTemplate">
+            <Viewbox Margin="17,8,17,22" Stretch="Uniform" VerticalAlignment="Top" Tag="CommunityCard"
+                     UseLayoutRounding="True" SnapsToDevicePixels="True">
+                <Border Width="560" Height="437" Background="Transparent" Focusable="False">
+                    <pctrls:ButtonEx Tag="CardAction"
+                                     Style="{StaticResource CommunityCardButtonStyle}"
+                                     HorizontalContentAlignment="Stretch"
+                                     VerticalContentAlignment="Stretch"
+                                     Focusable="True">
+                        <Border x:Name="CommunityFocusCard" Tag="1.035" CornerRadius="18" Style="{StaticResource CommunityCardBorderStyle}">
+                            <Grid>
+                                <Border x:Name="BrowseCardMask" CornerRadius="16" Background="{DynamicResource BlackColorBrush}"/>
+                                <Grid>
+                                    <Grid.OpacityMask>
+                                        <VisualBrush Visual="{Binding ElementName=BrowseCardMask}" Stretch="Fill"/>
+                                    </Grid.OpacityMask>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="315"/>
+                                        <RowDefinition Height="*"/>
+                                    </Grid.RowDefinitions>
+                                    <Border Grid.RowSpan="2" Background="{DynamicResource AnikiCardBaseBrush}"/>
+
+                                    <!-- Picture -->
+                                    <Image Source="{Binding PreviewImage}" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="Fant"/>
+                                    <ContentControl Style="{StaticResource CommunityPreviewLoadingStyle}"/>
+                                    <TextBlock Text="{DynamicResource CommunityPack_NoPreview}"
+                                               Foreground="{DynamicResource TextAltBrush}" FontSize="17"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding HasPreview}" Value="False">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding IsPreviewPending}" Value="True">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                    <Border Height="2" VerticalAlignment="Bottom" Background="{DynamicResource AnikiSettingsFlatRowLine}"/>
+
+                                    <!-- Badges on the picture -->
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="12" IsHitTestVisible="False">
+                                    <Border Padding="12,4" CornerRadius="13" BorderThickness="1.5" Margin="0,0,7,0"
+                                            BorderBrush="{DynamicResource AnikiPillTextBrush}"
+                                            Background="{DynamicResource AnikiPillBackgroundBrush}">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Featured}" Value="True">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <TextBlock Text="{DynamicResource CommunityPack_Featured}" Foreground="{DynamicResource AnikiPillTextBrush}"
+                                                   FontSize="18" FontWeight="Bold" Style="{DynamicResource TextBlockBaseStyle}"/>
+                                    </Border>
+                                    <Border Padding="12,4" CornerRadius="13" BorderThickness="1.5"
+                                            BorderBrush="{DynamicResource AnikiPillTextBrush}"
+                                            Background="{DynamicResource AnikiPillBackgroundBrush}">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsNew}" Value="True">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <TextBlock Text="{DynamicResource CommunityHub_NewBadge}" Foreground="{DynamicResource AnikiPillTextBrush}"
+                                                   FontSize="18" FontWeight="Bold" Style="{DynamicResource TextBlockBaseStyle}"/>
+                                    </Border>
+                                    </StackPanel>
+                                    <StackPanel HorizontalAlignment="Right" VerticalAlignment="Top" Margin="12" IsHitTestVisible="False">
+                                    <Border Padding="12,4" CornerRadius="13" BorderThickness="1.5"
+                                            BorderBrush="{DynamicResource AnikiPillTextBrush}"
+                                            Background="{DynamicResource AnikiPillBackgroundBrush}">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsInstalled}" Value="True">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <TextBlock Text="{Binding StatusLabel}" Foreground="{DynamicResource AnikiPillTextBrush}"
+                                                   FontSize="18" FontWeight="Bold" Style="{DynamicResource TextBlockBaseStyle}"/>
+                                    </Border>
+                                    </StackPanel>
+
+                                    <!-- Infos -->
+                                    <StackPanel Grid.Row="1" Margin="18,12,18,10" VerticalAlignment="Top">
+                                        <TextBlock Text="{Binding Name}" FontSize="22" FontWeight="SemiBold"
+                                                   TextTrimming="CharacterEllipsis" Style="{DynamicResource TextBlockBaseStyle}"/>
+                                        <Grid Margin="0,4,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding AuthorDisplay}" FontSize="20" Opacity="0.9"
+                                                       Foreground="{DynamicResource TextAltBrush}"
+                                                       TextTrimming="CharacterEllipsis" Style="{DynamicResource TextBlockBaseStyle}"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding BrowseMetaLine}" FontSize="20" FontWeight="SemiBold"
+                                                       Margin="12,0,0,0" Foreground="{DynamicResource TextHighlightBrush}"
+                                                       Style="{DynamicResource TextBlockBaseStyle}"/>
+                                        </Grid>
+                                        <!-- Complete Pack: what is inside -->
+                                        <TextBlock Text="{Binding CompleteComponentsDisplay}" FontSize="19" Margin="0,5,0,0"
+                                                   Foreground="{DynamicResource TextAltBrush}" TextTrimming="CharacterEllipsis">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="FontFamily" Value="{DynamicResource FontMain}"/>
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding HasCompleteComponents}" Value="True">
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                        <!-- Pack made from a Complete Pack -->
+                                        <TextBlock Text="{Binding ParentCompletePackDisplayWithoutIcon}" FontSize="18" Margin="0,5,0,0"
+                                                   Foreground="{StaticResource CommunityPackInfoAccentBrush}" FontWeight="SemiBold"
+                                                   TextTrimming="CharacterEllipsis">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="FontFamily" Value="{DynamicResource FontMain}"/>
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding HasParentCompletePack}" Value="True">
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </StackPanel>
+                                </Grid>
+                            </Grid>
+                        </Border>
+                    </pctrls:ButtonEx>
+                </Border>
+            </Viewbox>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Grid Background="{DynamicResource SecondaryViewBackground}">
+    <Border Background="{DynamicResource FullscreenSettingsActiveVisualPackBackground}" IsHitTestVisible="False"/>
+    <Viewbox Stretch="Uniform">
+    <Grid x:Name="CommunityOpeningSurface" Width="1920" Height="1080">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="80"/>
+            <RowDefinition Height="0"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="72"/>
+        </Grid.RowDefinitions>
+
+        <!-- Controller shortcuts -->
+        <Grid.InputBindings>
+            <pin:GameControllerInputBinding Button="X" Command="{Binding SortShortcutCommand}"/>
+            <pin:GameControllerInputBinding Button="Y" Command="{Binding FilterShortcutCommand}"/>
+            <!-- Controller B binding -->
+            <pin:GameControllerInputBinding Button="B" Command="{Binding BackCommand}"/>
+        </Grid.InputBindings>
+
+        <ContentControl x:Name="AnikiPageArrowHost"
+                        Grid.Row="2"
+                        Panel.ZIndex="100"
+                        Tag="CommunityPacksWindow"
+                        Style="{StaticResource AnikiPageArrowHostStyle}"/>
+        <!-- Hub-style glass top bar -->
+        <Grid x:Name="CommunityPageTopBar" Grid.Row="0" Panel.ZIndex="10" Effect="{DynamicResource AnikiTopBarTextShadow}">
+            <Control Template="{StaticResource AnikiTopBarShadowTemplate}"
+                     IsHitTestVisible="False"
+                     Focusable="False"/>
+            <Border Background="{DynamicResource TopBar}" Opacity="{DynamicResource OpacityBar}"/>
+            <Border Background="{DynamicResource GlassMainBrush}" Opacity="{DynamicResource OpacityBar}" IsHitTestVisible="False"/>
+            <Border Height="1.5" VerticalAlignment="Bottom" Background="{DynamicResource SeparatorTopBarBrush}" Opacity="{DynamicResource OpacityBar}"/>
+
+            <Grid Margin="30,0,30,5">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="500"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="500"/>
+                </Grid.ColumnDefinitions>
+
+
+                <TextBlock Grid.Column="0"
+                           Text="{DynamicResource CommunityHub_Title}"
+                           FontSize="26"
+                           FontWeight="SemiBold"
+                           VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis"
+                                                   Style="{DynamicResource TextBlockBaseStyle}"/>
+
+                <ItemsControl Grid.Column="1"
+                              ItemsSource="{Binding Tabs}"
+                              HorizontalAlignment="Center"
+                              VerticalAlignment="Center"
+                              Focusable="False">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel IsItemsHost="True" Orientation="Horizontal"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <pctrls:ButtonEx Tag="SelectTab" Style="{StaticResource CommunityTopBarTabStyle}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding DisplayName}"
+                                               FontSize="21"
+                                               FontWeight="SemiBold">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="FontFamily" Value="{DynamicResource FontMain}"/>
+                                                <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                        <Setter Property="Foreground" Value="{DynamicResource TextHighlightBrush}"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                    <TextBlock Grid.Column="1"
+                                               Text="✦"
+                                               FontFamily="Segoe UI Symbol"
+                                               Foreground="{DynamicResource TextHighlightBrush}"
+                                               FontSize="11"
+                                               Margin="5,0,0,0"
+                                               VerticalAlignment="Center">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="FontFamily" Value="{DynamicResource FontMain}"/>
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding HasNew}" Value="True">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </Grid>
+                            </pctrls:ButtonEx>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <!-- Sort lives in the page header (X) -->
+                </StackPanel>
+            </Grid>
+        </Grid>
+
+        <Grid x:Name="CommunityOpeningBody" Grid.Row="1" Grid.RowSpan="2">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="0"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+        <!-- Active section header -->
+        <Grid Grid.Row="0" Margin="80,0,80,0">
+            <Grid.Style>
+                <Style TargetType="Grid">
+                    <Setter Property="Visibility" Value="Visible"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsLoading}" Value="True">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Grid.Style>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="{DynamicResource LOCAnikiCommunityFeatured}"
+                           FontSize="44"
+                           FontWeight="Light"
+                           Style="{DynamicResource TextBlockBaseStyle}"/>
+                <TextBlock Text="{Binding StatusText}"
+                           Foreground="{DynamicResource TextAltBrush}"
+                           FontSize="16"
+                           Margin="2,2,20,0"
+                           TextWrapping="Wrap"
+                                                   Style="{DynamicResource TextBlockBaseStyle}"/>
+            </StackPanel>
+
+        </Grid>
+
+        <Grid x:Name="CommunityCatalogPage" Grid.Row="1" Margin="63,0,63,8">
+            <Grid.Style>
+                <Style TargetType="Grid">
+                    <Setter Property="Visibility" Value="Visible"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsLoading}" Value="True">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Grid.Style>
+
+            <TextBlock Text="{Binding EmptyText}"
+                       Foreground="{DynamicResource TextAltBrush}"
+                       FontSize="23"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       TextAlignment="Center"
+                       TextWrapping="Wrap">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsEmpty}" Value="True">
+                                <Setter Property="Visibility" Value="Visible"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+
+            <ScrollViewer x:Name="CatalogScrollViewer"
+                          VerticalScrollBarVisibility="Hidden"
+                          HorizontalScrollBarVisibility="Disabled"
+                          CanContentScroll="False"
+                          Focusable="False">
+                <Grid x:Name="CommunityFocusSurface">
+                <StackPanel>
+                <!-- Featured: title, then the banner -->
+                <StackPanel Margin="17,18,17,16">
+                    <StackPanel.Style>
+                        <Style TargetType="StackPanel">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding HeroPack}" Value="{x:Null}">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IsHome}" Value="False">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </StackPanel.Style>
+                    <TextBlock Text="{DynamicResource LOCAnikiCommunityFeatured}" FontSize="44" FontWeight="Light" Style="{DynamicResource TextBlockBaseStyle}"/>
+                    <TextBlock Text="{Binding StatusText}"
+                               FontSize="16"
+                               Margin="2,2,0,0"
+                               Foreground="{DynamicResource TextAltBrush}"
+                               TextWrapping="Wrap"
+                               Style="{DynamicResource TextBlockBaseStyle}"/>
+                </StackPanel>
+                <!-- Featured pack: the banner of the page -->
+                <Viewbox x:Name="CommunityHeroCard" Tag="CommunityCard" Margin="17,0,17,34" Stretch="Uniform" HorizontalAlignment="Stretch" DataContext="{Binding HeroPack}">
+                    <Viewbox.Style>
+                        <Style TargetType="Viewbox">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding}" Value="{x:Null}">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding DataContext.IsHome, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="False">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Viewbox.Style>
+                    <Border Width="1760" Height="400" Background="Transparent" Focusable="False">
+                        <pctrls:ButtonEx Tag="CardAction" Style="{StaticResource CommunityCardButtonStyle}" Focusable="True">
+                            <Border x:Name="CommunityFocusCard" Tag="1" CornerRadius="18" Style="{StaticResource CommunityCardBorderStyle}">
+                                <Grid>
+                                    <Border x:Name="HeroMask" CornerRadius="16" Background="{DynamicResource BlackColorBrush}"/>
+                                    <Grid>
+                                        <Grid.OpacityMask>
+                                            <VisualBrush Visual="{Binding ElementName=HeroMask}"/>
+                                        </Grid.OpacityMask>
+                                        <!-- Text left, artwork right -->
+                                        <Border Background="{DynamicResource AnikiCardBaseBrush}"/>
+                                        <!-- Artwork fades in from the left, no hard edge -->
+                                        <Image Source="{Binding PreviewImage}" Width="920" Stretch="UniformToFill" HorizontalAlignment="Right">
+                                            <Image.OpacityMask>
+                                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                                    <GradientStop Color="#00000000" Offset="0"/>
+                                                    <GradientStop Color="#33000000" Offset="0.1"/>
+                                                    <GradientStop Color="#99000000" Offset="0.22"/>
+                                                    <GradientStop Color="#E6000000" Offset="0.33"/>
+                                                    <GradientStop Color="#FF000000" Offset="0.42"/>
+                                                </LinearGradientBrush>
+                                            </Image.OpacityMask>
+                                        </Image>
+                                        <ContentControl Width="900"
+                                                        HorizontalAlignment="Right"
+                                                        Style="{StaticResource CommunityPreviewLoadingStyle}"/>
+                                    </Grid>
+                                    <StackPanel Margin="52,0,0,0" MaxWidth="760" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                            <!-- Why this pack: featured, new or pack of the day -->
+                                            <Border CornerRadius="12"
+                                                    Padding="12,4"
+                                                    Margin="0,0,8,0"
+                                                    BorderThickness="1.5"
+                                                    BorderBrush="{DynamicResource AnikiPillTextBrush}"
+                                                    Background="{DynamicResource AnikiPillBackgroundBrush}">
+                                                <TextBlock Text="{Binding DataContext.HeroReason, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                           FontSize="15"
+                                                           FontWeight="SemiBold"
+                                                           Foreground="{DynamicResource AnikiPillTextBrush}"
+                                                           Style="{DynamicResource TextBlockBaseStyle}"/>
+                                            </Border>
+                                            <Border CornerRadius="12"
+                                                    Padding="12,4"
+                                                    BorderThickness="1.5"
+                                                    BorderBrush="{DynamicResource AnikiPillTextBrush}"
+                                                    Background="{DynamicResource AnikiPillBackgroundBrush}">
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsInstalled}" Value="True">
+                                                                <Setter Property="Visibility" Value="Visible"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                                <TextBlock Foreground="{DynamicResource AnikiPillTextBrush}" Text="{Binding StatusLabel}" FontSize="15" FontWeight="SemiBold" Style="{DynamicResource TextBlockBaseStyle}"/>
+                                            </Border>
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding Name}"
+                                                   FontSize="48"
+                                                   FontWeight="Light"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   Style="{DynamicResource TextBlockBaseStyle}"/>
+                                        <TextBlock Text="{Binding AuthorLine}"
+                                                   FontSize="20"
+                                                   Margin="2,4,0,14"
+                                                   Foreground="{DynamicResource TextAltBrush}"
+                                                   Style="{DynamicResource TextBlockBaseStyle}"/>
+                                        <TextBlock Text="{Binding Description}"
+                                                   FontSize="18"
+                                                   LineHeight="26"
+                                                   MaxHeight="78"
+                                                   TextWrapping="Wrap"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   Style="{DynamicResource TextBlockBaseStyle}"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </pctrls:ButtonEx>
+                    </Border>
+                </Viewbox>
+
+                <!-- Home hero rotation dots -->
+                <ItemsControl ItemsSource="{Binding HomeHeroDots}" HorizontalAlignment="Center" Margin="0,-20,0,26" Focusable="False" IsHitTestVisible="False">
+                    <ItemsControl.Style>
+                        <Style TargetType="ItemsControl">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsHome}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ItemsControl.Style>
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Height="8" Margin="5,0" CornerRadius="4">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Width" Value="8"/>
+                                        <Setter Property="Opacity" Value="0.45"/>
+                                        <Setter Property="Background" Value="{DynamicResource TextBrush}"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                <Setter Property="Width" Value="26"/>
+                                                <Setter Property="Opacity" Value="1"/>
+                                                <Setter Property="Background" Value="{DynamicResource TextHighlightBrush}"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <!-- Store home: rows across every category -->
+                <StackPanel>
+                    <StackPanel.Style>
+                        <Style TargetType="StackPanel">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsHome}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </StackPanel.Style>
+                    <StackPanel>
+                        <StackPanel.Style>
+                            <Style TargetType="StackPanel">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding HasHomeNew}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
+                        <Grid Margin="17,0,17,14">
+                            <TextBlock Text="{Binding HomeNewTitle}" Style="{StaticResource CommunityHomeRowTitle}"/>
+                            <Border Height="2" VerticalAlignment="Bottom" Margin="0,0,0,-10" Background="{DynamicResource AnikiSettingsFlatRowLine}"/>
+                        </Grid>
+                        <ItemsControl ItemsSource="{Binding HomeNewPacks}"
+                                      ItemTemplate="{StaticResource CommunityPackCardTemplate}"
+                                      Margin="0,0,0,18"
+                                      Focusable="False">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid IsItemsHost="True" Rows="1" Columns="4"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                        </ItemsControl>
+                    </StackPanel>
+                    <StackPanel>
+                        <Grid Margin="17,0,17,14">
+                            <TextBlock Text="{Binding HomeCategoriesTitle}" Style="{StaticResource CommunityHomeRowTitle}"/>
+                            <Border Height="2" VerticalAlignment="Bottom" Margin="0,0,0,-10" Background="{DynamicResource AnikiSettingsFlatRowLine}"/>
+                        </Grid>
+                        <ItemsControl ItemsSource="{Binding HomeCategories}"
+                                      ItemTemplate="{StaticResource CommunityCategoryTileTemplate}"
+                                      Margin="5,0,5,18"
+                                      Focusable="False">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid IsItemsHost="True" Rows="1" Columns="5"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                        </ItemsControl>
+                    </StackPanel>
+                    <StackPanel>
+                        <StackPanel.Style>
+                            <Style TargetType="StackPanel">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding HasHomePopular}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
+                        <Grid Margin="17,0,17,14">
+                            <TextBlock Text="{Binding HomePopularTitle}" Style="{StaticResource CommunityHomeRowTitle}"/>
+                            <Border Height="2" VerticalAlignment="Bottom" Margin="0,0,0,-10" Background="{DynamicResource AnikiSettingsFlatRowLine}"/>
+                        </Grid>
+                        <ItemsControl ItemsSource="{Binding HomePopularPacks}"
+                                      ItemTemplate="{StaticResource CommunityPackCardTemplate}"
+                                      Margin="0,0,0,18"
+                                      Focusable="False">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid IsItemsHost="True" Rows="1" Columns="4"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                        </ItemsControl>
+                    </StackPanel>
+                    <StackPanel>
+                        <StackPanel.Style>
+                            <Style TargetType="StackPanel">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding HasHomeLoved}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
+                        <Grid Margin="17,0,17,14">
+                            <TextBlock Text="{Binding HomeLovedTitle}" Style="{StaticResource CommunityHomeRowTitle}"/>
+                            <Border Height="2" VerticalAlignment="Bottom" Margin="0,0,0,-10" Background="{DynamicResource AnikiSettingsFlatRowLine}"/>
+                        </Grid>
+                        <ItemsControl ItemsSource="{Binding HomeLovedPacks}"
+                                      ItemTemplate="{StaticResource CommunityPackCardTemplate}"
+                                      Margin="0,0,0,18"
+                                      Focusable="False">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid IsItemsHost="True" Rows="1" Columns="4"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                        </ItemsControl>
+                    </StackPanel>
+                    <StackPanel>
+                        <StackPanel.Style>
+                            <Style TargetType="StackPanel">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding HasHomeDiscover}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
+                        <Grid Margin="17,0,17,14">
+                            <TextBlock Text="{Binding HomeDiscoverTitle}" Style="{StaticResource CommunityHomeRowTitle}"/>
+                            <Border Height="2" VerticalAlignment="Bottom" Margin="0,0,0,-10" Background="{DynamicResource AnikiSettingsFlatRowLine}"/>
+                        </Grid>
+                        <ItemsControl ItemsSource="{Binding HomeDiscoverPacks}"
+                                      ItemTemplate="{StaticResource CommunityPackCardTemplate}"
+                                      Margin="0,0,0,18"
+                                      Focusable="False">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid IsItemsHost="True" Rows="1" Columns="4"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                        </ItemsControl>
+                    </StackPanel>
+                    <StackPanel>
+                        <StackPanel.Style>
+                            <Style TargetType="StackPanel">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding HasHomeUpdates}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
+                        <Grid Margin="17,0,17,14">
+                            <TextBlock Text="{Binding HomeUpdatesTitle}" Style="{StaticResource CommunityHomeRowTitle}"/>
+                            <Border Height="2" VerticalAlignment="Bottom" Margin="0,0,0,-10" Background="{DynamicResource AnikiSettingsFlatRowLine}"/>
+                        </Grid>
+                        <ItemsControl ItemsSource="{Binding HomeUpdatePacks}"
+                                      ItemTemplate="{StaticResource CommunityPackCardTemplate}"
+                                      Margin="0,0,0,18"
+                                      Focusable="False">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid IsItemsHost="True" Rows="1" Columns="4"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                        </ItemsControl>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- The section's packs, apart from the featured one -->
+                <StackPanel>
+                <StackPanel.Style>
+                    <Style TargetType="StackPanel">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsHome}" Value="True">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </StackPanel.Style>
+                <!-- Browse header: breadcrumb like Explore, count and sort on the right -->
+                <Grid Margin="17,26,17,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Width="4" Height="36" CornerRadius="2" Margin="0,0,18,0" Background="{DynamicResource TextHighlightBrush}"/>
+                        <TextBlock Text="{Binding WindowTitle}" FontSize="26" FontWeight="SemiBold" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource TextHighlightBrush}" FontFamily="{DynamicResource FontMain}"/>
+                        <Border Width="1" Height="31" Margin="30,0,30,0" Background="#75DDE7F2"/>
+                        <TextBlock Text="{Binding ActiveSectionTitle}" FontSize="30" FontWeight="SemiBold" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource TextBrush}" FontFamily="{DynamicResource FontMain}"/>
+                    </StackPanel>
+                    <TextBlock Grid.Column="1" Text="{Binding BrowseSummary}" FontSize="19" VerticalAlignment="Center"
+                               Foreground="{DynamicResource TextAltBrush}" Style="{DynamicResource TextBlockBaseStyle}"/>
+                </Grid>
+                <Grid Margin="17,22,17,18">
+                <pctrls:ButtonEx Tag="OpenSortMenu" Style="{StaticResource CommunitySortChipStyle}" HorizontalAlignment="Right"/>
+                <ItemsControl ItemsSource="{Binding Filters}" Focusable="False" HorizontalAlignment="Left">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <pctrls:ButtonEx Tag="SelectFilter" IsEnabled="{Binding IsAvailable}" Style="{StaticResource CommunityFilterChipStyle}"/>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                </Grid>
+                <ItemsControl ItemsSource="{Binding Packs}"
+                              ItemTemplate="{StaticResource CommunityBrowseCardTemplate}"
+                              KeyboardNavigation.DirectionalNavigation="Contained"
+                              KeyboardNavigation.TabNavigation="Continue"
+                              Focusable="False">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid IsItemsHost="True" Columns="4"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+
+                </ItemsControl>
+                </StackPanel>
+            </StackPanel>
+                </Grid>
+            </ScrollViewer>
+
+            <!-- Sort menu (sort chip or X); B closes it -->
+            <Grid Panel.ZIndex="30">
+                <Grid.Style>
+                    <Style TargetType="Grid">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsSortMenuOpen}" Value="True">
+                                <Setter Property="Visibility" Value="Visible"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Grid.Style>
+                <Border Background="#73000000" Margin="-63,0,-63,-8"/>
+                <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,132,17,0" Width="400"
+                        CornerRadius="16" BorderThickness="1.5" Padding="10,14,10,10"
+                        BorderBrush="{DynamicResource TextHighlightBrush}" Background="{DynamicResource BackgroundMenu}">
+                    <StackPanel>
+                        <TextBlock Text="{Binding SortMenuTitle}" FontSize="16" FontWeight="SemiBold" Margin="16,0,0,8"
+                                   Foreground="{DynamicResource TextAltBrush}" Style="{DynamicResource TextBlockBaseStyle}"/>
+                        <ItemsControl ItemsSource="{Binding Sorts}" Focusable="False"
+                                      KeyboardNavigation.DirectionalNavigation="Cycle"
+                                      KeyboardNavigation.TabNavigation="Cycle">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <pctrls:ButtonEx Tag="SelectSort" Style="{StaticResource CommunitySortItemStyle}"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Grid>
+
+        <!-- Community Packs loading -->
+        <Grid Grid.Row="0"
+              Grid.RowSpan="2"
+              Panel.ZIndex="30"
+              IsHitTestVisible="False">
+            <Grid.Style>
+                <Style TargetType="Grid">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsLoading}" Value="True">
+                            <Setter Property="Visibility" Value="Visible"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Grid.Style>
+
+            <StackPanel Margin="63,0,63,8" ClipToBounds="True">
+                <TextBlock Text="{DynamicResource LOCAnikiCommunityFeatured}"
+                           Margin="17,18,17,36"
+                           FontSize="44"
+                           FontWeight="Light"
+                           Style="{DynamicResource TextBlockBaseStyle}"/>
+                <Viewbox Margin="17,0,17,34">
+                    <ContentControl Width="1760"
+                                    Height="400"
+                                    Style="{StaticResource CommunitySkeletonStyle}"/>
+                </Viewbox>
+                <Grid Margin="17,0,17,14">
+                    <TextBlock Text="{Binding ActiveSectionTitle}"
+                               FontSize="28"
+                               FontWeight="SemiBold"
+                               Style="{DynamicResource TextBlockBaseStyle}"/>
+                    <Border Height="2"
+                            VerticalAlignment="Bottom"
+                            Margin="0,0,0,-10"
+                            Background="{DynamicResource AnikiSettingsFlatRowLine}"/>
+                </Grid>
+                <UniformGrid Columns="4">
+                    <Viewbox Style="{StaticResource CommunitySkeletonCardStyle}">
+                        <ContentControl Width="560"
+                                        Height="315"
+                                        Style="{StaticResource CommunitySkeletonStyle}"/>
+                    </Viewbox>
+                    <Viewbox Style="{StaticResource CommunitySkeletonCardStyle}">
+                        <ContentControl Width="560"
+                                        Height="315"
+                                        Style="{StaticResource CommunitySkeletonStyle}"/>
+                    </Viewbox>
+                    <Viewbox Style="{StaticResource CommunitySkeletonCardStyle}">
+                        <ContentControl Width="560"
+                                        Height="315"
+                                        Style="{StaticResource CommunitySkeletonStyle}"/>
+                    </Viewbox>
+                    <Viewbox Style="{StaticResource CommunitySkeletonCardStyle}">
+                        <ContentControl Width="560"
+                                        Height="315"
+                                        Style="{StaticResource CommunitySkeletonStyle}"/>
+                    </Viewbox>
+                    <Viewbox Style="{StaticResource CommunitySkeletonCardStyle}">
+                        <ContentControl Width="560"
+                                        Height="315"
+                                        Style="{StaticResource CommunitySkeletonStyle}"/>
+                    </Viewbox>
+                    <Viewbox Style="{StaticResource CommunitySkeletonCardStyle}">
+                        <ContentControl Width="560"
+                                        Height="315"
+                                        Style="{StaticResource CommunitySkeletonStyle}"/>
+                    </Viewbox>
+                    <Viewbox Style="{StaticResource CommunitySkeletonCardStyle}">
+                        <ContentControl Width="560"
+                                        Height="315"
+                                        Style="{StaticResource CommunitySkeletonStyle}"/>
+                    </Viewbox>
+                    <Viewbox Style="{StaticResource CommunitySkeletonCardStyle}">
+                        <ContentControl Width="560"
+                                        Height="315"
+                                        Style="{StaticResource CommunitySkeletonStyle}"/>
+                    </Viewbox>
+                </UniformGrid>
+            </StackPanel>
+        </Grid>
+        </Grid>
+
+        <Grid Grid.Row="3" Panel.ZIndex="20">
+            <Border Background="{DynamicResource BottomBar}" Opacity="0.18" IsHitTestVisible="False"/>
+            <Border Background="{DynamicResource GlassMainBrush}" IsHitTestVisible="False"/>
+            <Border Background="{DynamicResource GlassInnerLineBrush}" Height="1" VerticalAlignment="Top" Margin="0,1,0,0" Opacity="0.6" IsHitTestVisible="False"/>
+            <Border Background="{DynamicResource SeparatorBottomBarBrush}" Height="1" VerticalAlignment="Top" IsHitTestVisible="False"/>
+            <Grid Margin="16,0">
+                <StackPanel Orientation="Horizontal"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Center"
+                            Margin="0,0,44,0"
+                            Effect="{DynamicResource SoftTextShadow}">
+                    <pctrls:ButtonEx Style="{DynamicResource ButtonBottomMenuShouldersDark}"
+                                     Content="{DynamicResource LOCSwitchSection}"/>
+                    <!-- No sort or filter on the home page or in a pack's details -->
+                    <Border Background="Transparent">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsHome}" Value="True">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding IsDetailsOpen}" Value="True">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <StackPanel Orientation="Horizontal">
+                            <pctrls:ButtonEx Style="{DynamicResource ButtonBottomMenuDark}"
+                                             Tag="Y"
+                                             Command="{Binding FilterShortcutCommand}"
+                                             Content="{DynamicResource CommunityHub_FilterShortcut}"/>
+                            <pctrls:ButtonEx Style="{DynamicResource ButtonBottomMenuDark}"
+                                             Tag="X"
+                                             Command="{Binding SortShortcutCommand}"
+                                             Content="{DynamicResource LOCSortby}"/>
+                        </StackPanel>
+                    </Border>
+                    <pctrls:ButtonEx Style="{DynamicResource ButtonBottomMenuDark}"
+                                     Tag="A"
+                                     Content="{Binding FooterPrimaryActionText}"/>
+                    <pctrls:ButtonEx Style="{DynamicResource ButtonBottomMenuDark}"
+                                     Tag="B"
+                                     Command="{Binding BackCommand}"
+                                     Content="{DynamicResource LOCBackLabel}"/>
+                </StackPanel>
+            </Grid>
+        </Grid>
+
+
+        <!-- Pack details -->
+        <Grid Grid.Row="1"
+              Grid.RowSpan="2"
+              Panel.ZIndex="800"
+              KeyboardNavigation.DirectionalNavigation="Contained"
+              KeyboardNavigation.TabNavigation="Cycle">
+            <Grid.Style>
+                <Style TargetType="Grid">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsDetailsOpen}" Value="True">
+                            <Setter Property="Visibility" Value="Visible"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Grid.Style>
+
+            <Border Background="{DynamicResource SecondaryViewBackground}"/>
+            <Border Background="{DynamicResource FullscreenSettingsActiveVisualPackBackground}" IsHitTestVisible="False"/>
+
+            <Border Margin="80,0,80,40"
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Center"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    Padding="0">
+                <Viewbox Stretch="Uniform"
+                         StretchDirection="Both"
+                         HorizontalAlignment="Center"
+                         VerticalAlignment="Center">
+                    <Grid Width="1660" Height="499.5">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="58"/>
+                            <RowDefinition Height="441.5"/>
+                        </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding DetailsTitle}"
+                                   FontSize="40"
+                                   FontWeight="Light"
+                                   VerticalAlignment="Center"
+                                                   Style="{DynamicResource TextBlockBaseStyle}"/>
+                        <Border Grid.Column="1"
+                                CornerRadius="14"
+                                Padding="12,5"
+                                VerticalAlignment="Center"
+                                BorderThickness="1.5">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Background" Value="{DynamicResource AnikiPillBackgroundBrush}"/>
+                                    <Setter Property="BorderBrush" Value="{DynamicResource AnikiPillTextBrush}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding SelectedPack.IsInstalled}" Value="True">
+                                            <Setter Property="Background" Value="{DynamicResource AnikiPillBackgroundBrush}"/>
+                                            <Setter Property="BorderBrush" Value="{DynamicResource AnikiPillTextBrush}"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding SelectedPack.UpdateAvailable}" Value="True">
+                                            <Setter Property="Background" Value="{DynamicResource AnikiPillBackgroundBrush}"/>
+                                            <Setter Property="BorderBrush" Value="{DynamicResource AnikiPillTextBrush}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <TextBlock Text="{Binding SelectedPack.StatusLabel}" Foreground="{DynamicResource AnikiPillTextBrush}"
+                                       FontSize="16"
+                                       FontWeight="Bold"
+                                                   Style="{DynamicResource TextBlockBaseStyle}"/>
+                        </Border>
+                    </Grid>
+
+                    <!-- Right column matches preview height -->
+                    <Grid Grid.Row="1" Margin="0,14,0,0" Height="427.5">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="760"/>
+                            <ColumnDefinition Width="44"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="44"/>
+                            <ColumnDefinition Width="330"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- 16:9 preview -->
+                        <Border Grid.Column="0"
+                                Width="760"
+                                Height="427.5"
+                                HorizontalAlignment="Left"
+                                VerticalAlignment="Top"
+                                CornerRadius="18"
+                                Background="{DynamicResource AnikiCardBaseBrush}"
+                                BorderBrush="{DynamicResource TextHighlightBrush}"
+                                BorderThickness="2">
+                            <Grid>
+                                <Border x:Name="DetailsPreviewMask"
+                                        Margin="2"
+                                        CornerRadius="16"
+                                        Background="{DynamicResource BlackColorBrush}"/>
+
+                                <Grid Margin="2">
+                                    <Grid.OpacityMask>
+                                        <VisualBrush Visual="{Binding ElementName=DetailsPreviewMask}"
+                                                     Stretch="Fill"
+                                                     RenderOptions.BitmapScalingMode="Fant"/>
+                                    </Grid.OpacityMask>
+
+                                    <Image Source="{Binding SelectedPack.PreviewImage}"
+                                           Stretch="Uniform"
+                                           RenderOptions.BitmapScalingMode="Fant"/>
+
+                                    <TextBlock Text="{DynamicResource CommunityPack_NoPreview}"
+                                               Foreground="{DynamicResource TextHighlightBrush}"
+                                               FontSize="22"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="FontFamily" Value="{DynamicResource FontMain}"/>
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding SelectedPack.HasPreview}" Value="False">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </Grid>
+                            </Grid>
+                        </Border>
+
+                        <!-- Pack metadata + description + actions -->
+                        <Grid Grid.Column="2" Height="427.5" VerticalAlignment="Top">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0"
+                                       Text="{Binding SelectedPack.Name}"
+                                       FontSize="34"
+                                       FontWeight="SemiBold"
+                                       TextWrapping="Wrap"
+                                       TextTrimming="CharacterEllipsis"
+                                       MaxHeight="82"
+                                                   Style="{DynamicResource TextBlockBaseStyle}"/>
+
+                            <TextBlock Grid.Row="1"
+                                       Text="{Binding SelectedPack.AuthorLine}"
+                                       Foreground="{DynamicResource TextAltBrush}"
+                                       FontSize="18"
+                                       Margin="0,5,0,0"
+                                       TextTrimming="CharacterEllipsis"
+                                                   Style="{DynamicResource TextBlockBaseStyle}"/>
+
+                            <WrapPanel Grid.Row="2" Margin="0,13,0,0">
+                                <Border Background="{DynamicResource AnikiPillBackgroundBrush}"
+                                        BorderBrush="{DynamicResource AnikiPillTextBrush}"
+                                        BorderThickness="1.5"
+                                        CornerRadius="7"
+                                        Padding="9,4"
+                                        Margin="0,0,7,6">
+                                    <TextBlock Foreground="{DynamicResource AnikiPillTextBrush}" Text="{Binding SelectedPack.PackTypeDisplay}"
+                                               FontSize="16"
+                                               FontWeight="SemiBold"
+                                                   Style="{DynamicResource TextBlockBaseStyle}"/>
+                                </Border>
+                                <Border Background="{DynamicResource AnikiPillBackgroundBrush}"
+                                        BorderBrush="{DynamicResource AnikiPillTextBrush}"
+                                        BorderThickness="1.5"
+                                        CornerRadius="7"
+                                        Padding="9,4"
+                                        Margin="0,0,7,6">
+                                    <TextBlock Foreground="{DynamicResource AnikiPillTextBrush}" Text="{Binding SelectedPack.VersionDisplay}"
+                                               FontSize="16"
+                                               FontWeight="SemiBold"
+                                                   Style="{DynamicResource TextBlockBaseStyle}"/>
+                                </Border>
+                                <Border Background="{DynamicResource AnikiPillBackgroundBrush}"
+                                        BorderBrush="{DynamicResource AnikiPillTextBrush}"
+                                        BorderThickness="1.5"
+                                        CornerRadius="7"
+                                        Padding="9,4"
+                                        Margin="0,0,7,6">
+                                    <TextBlock Foreground="{DynamicResource AnikiPillTextBrush}" Text="{Binding SelectedPack.DownloadCountDisplay}"
+                                               FontSize="16"
+                                               FontWeight="SemiBold"
+                                                   Style="{DynamicResource TextBlockBaseStyle}"/>
+                                </Border>
+                                <Border Background="{DynamicResource AnikiPillBackgroundBrush}"
+                                        BorderBrush="{DynamicResource AnikiPillTextBrush}"
+                                        BorderThickness="1.5"
+                                        CornerRadius="7"
+                                        Padding="9,4"
+                                        Margin="0,0,7,6">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding SelectedPack.HasLikeData}" Value="True">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <TextBlock Foreground="{DynamicResource AnikiPillTextBrush}" Text="{Binding SelectedPack.LikeCountDisplay}"
+                                               FontSize="16"
+                                               FontWeight="SemiBold"
+                                                   Style="{DynamicResource TextBlockBaseStyle}"/>
+                                </Border>
+                                <Border Background="{DynamicResource AnikiPillBackgroundBrush}"
+                                        BorderBrush="{DynamicResource AnikiPillTextBrush}"
+                                        BorderThickness="1.5"
+                                        CornerRadius="7"
+                                        Padding="9,4"
+                                        Margin="0,0,7,6">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding SelectedPack.Featured}" Value="True">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <TextBlock Text="{DynamicResource CommunityPack_Featured}"
+                                               Foreground="{DynamicResource AnikiPillTextBrush}"
+                                               FontSize="16"
+                                               FontWeight="Bold"
+                                                   Style="{DynamicResource TextBlockBaseStyle}"/>
+                                </Border>
+                                <Border Background="{DynamicResource AnikiPillBackgroundBrush}"
+                                        BorderBrush="{DynamicResource AnikiPillTextBrush}"
+                                        BorderThickness="1.5"
+                                        CornerRadius="7"
+                                        Padding="9,4"
+                                        Margin="0,0,7,6">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding SelectedPack.IsPopular}" Value="True">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <TextBlock Text="{DynamicResource CommunityHub_PopularBadge}"
+                                               Foreground="{DynamicResource AnikiPillTextBrush}"
+                                               FontSize="16"
+                                               FontWeight="Bold"
+                                                   Style="{DynamicResource TextBlockBaseStyle}"/>
+                                </Border>
+                            </WrapPanel>
+
+                            <StackPanel Grid.Row="3" Margin="0,3,0,0">
+                                <TextBlock Text="{Binding SelectedPack.ReleaseDateDisplay}"
+                                           Foreground="{DynamicResource TextAltBrush}"
+                                           FontSize="15"
+                                                   Style="{DynamicResource TextBlockBaseStyle}"/>
+                                <TextBlock Text="{Binding SelectedPack.ParentCompletePackDisplayWithoutIcon}"
+                                           Foreground="{StaticResource CommunityPackInfoAccentBrush}"
+                                           FontSize="14"
+                                           FontWeight="SemiBold"
+                                           Margin="0,4,0,0"
+                                           TextWrapping="Wrap">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="FontFamily" Value="{DynamicResource FontMain}"/>
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding SelectedPack.HasParentCompletePack}" Value="True">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </StackPanel>
+
+                            <!-- Complete Pack contents -->
+                            <StackPanel Grid.Row="4" Margin="0,9,0,0">
+                                <StackPanel.Style>
+                                    <Style TargetType="StackPanel">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding SelectedPack.HasCompleteComponents}" Value="True">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </StackPanel.Style>
+                                <TextBlock Text="{DynamicResource CommunityPack_IncludesLabel}"
+                                           Foreground="{StaticResource CommunityPackInfoAccentBrush}"
+                                           FontSize="14"
+                                           FontWeight="SemiBold"
+                                           Margin="0,0,0,5"
+                                                   Style="{DynamicResource TextBlockBaseStyle}"/>
+                                <WrapPanel>
+                                    <Border Background="{DynamicResource ButtonBackgroundNoFocus}"
+                                            BorderBrush="{StaticResource CommunityPackInfoAccentBrush}"
+                                            BorderThickness="1"
+                                            CornerRadius="7"
+                                            Padding="9,4"
+                                            Margin="0,0,7,5">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding SelectedPack.HasVisualComponent}" Value="True">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <TextBlock Text="{DynamicResource CommunityHub_TabVisual}"
+                                                   Foreground="{StaticResource CommunityPackInfoAccentBrush}"
+                                                   FontSize="13"
+                                                   FontWeight="Bold"
+                                                   Style="{DynamicResource TextBlockBaseStyle}"/>
+                                    </Border>
+                                    <Border Background="{DynamicResource ButtonBackgroundNoFocus}"
+                                            BorderBrush="{StaticResource CommunityPackInfoAccentBrush}"
+                                            BorderThickness="1"
+                                            CornerRadius="7"
+                                            Padding="9,4"
+                                            Margin="0,0,7,5">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding SelectedPack.HasLoginComponent}" Value="True">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <TextBlock Text="{DynamicResource CommunityHub_TabLogin}"
+                                                   Foreground="{StaticResource CommunityPackInfoAccentBrush}"
+                                                   FontSize="13"
+                                                   FontWeight="Bold"
+                                                   Style="{DynamicResource TextBlockBaseStyle}"/>
+                                    </Border>
+                                    <Border Background="{DynamicResource ButtonBackgroundNoFocus}"
+                                            BorderBrush="{StaticResource CommunityPackInfoAccentBrush}"
+                                            BorderThickness="1"
+                                            CornerRadius="7"
+                                            Padding="9,4"
+                                            Margin="0,0,7,5">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding SelectedPack.HasColorComponent}" Value="True">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <TextBlock Text="{DynamicResource CommunityHub_TabColor}"
+                                                   Foreground="{StaticResource CommunityPackInfoAccentBrush}"
+                                                   FontSize="13"
+                                                   FontWeight="Bold"
+                                                   Style="{DynamicResource TextBlockBaseStyle}"/>
+                                    </Border>
+                                    <Border Background="{DynamicResource ButtonBackgroundNoFocus}"
+                                            BorderBrush="{StaticResource CommunityPackInfoAccentBrush}"
+                                            BorderThickness="1"
+                                            CornerRadius="7"
+                                            Padding="9,4"
+                                            Margin="0,0,7,5">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding SelectedPack.HasSoundComponent}" Value="True">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <TextBlock Text="{DynamicResource CommunityHub_TabSound}"
+                                                   Foreground="{StaticResource CommunityPackInfoAccentBrush}"
+                                                   FontSize="13"
+                                                   FontWeight="Bold"
+                                                   Style="{DynamicResource TextBlockBaseStyle}"/>
+                                    </Border>
+                                </WrapPanel>
+                            </StackPanel>
+
+                            <ScrollViewer Grid.Row="5"
+                                          Margin="0,10,0,8"
+                                          VerticalScrollBarVisibility="Auto"
+                                          HorizontalScrollBarVisibility="Disabled"
+                                          Focusable="False">
+                                <TextBlock Text="{Binding SelectedPack.Description}"
+                                           Foreground="{DynamicResource TextAltBrush}"
+                                           FontSize="17"
+                                           LineHeight="22"
+                                           TextWrapping="Wrap"
+                                                   Style="{DynamicResource TextBlockBaseStyle}"/>
+                            </ScrollViewer>
+
+
+                        </Grid>
+                            <!-- Actions: a menu beside the pack, as on the Social page -->
+                            <StackPanel Grid.Column="4" VerticalAlignment="Top">
+                                <!-- Installed but not in use: apply it now -->
+                                <pctrls:ButtonEx Tag="DetailsApply"
+                                                 Content="{DynamicResource CommunityPack_Apply}">
+                                    <pctrls:ButtonEx.Style>
+                                        <Style TargetType="{x:Type pctrls:ButtonEx}" BasedOn="{StaticResource CommunityDetailsButtonStyle}">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding SelectedPack.CanApply}" Value="True">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </pctrls:ButtonEx.Style>
+                                </pctrls:ButtonEx>
+
+                                <pctrls:ButtonEx Tag="DetailsInstallOrUpdate"
+                                                 Content="{Binding SelectedPack.ActionText}"
+                                                 IsEnabled="{Binding SelectedPack.CanAction}">
+                                    <pctrls:ButtonEx.Style>
+                                        <Style TargetType="{x:Type pctrls:ButtonEx}" BasedOn="{StaticResource CommunityDetailsButtonStyle}">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding SelectedPack.HasInstallOrUpdateAction}" Value="False">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </pctrls:ButtonEx.Style>
+                                </pctrls:ButtonEx>
+
+                                <pctrls:ButtonEx Tag="DetailsUninstall"
+                                                 Content="{DynamicResource CommunityPack_Uninstall}"
+                                                 IsEnabled="{Binding SelectedPack.CanUninstall}">
+                                    <pctrls:ButtonEx.Style>
+                                        <Style TargetType="{x:Type pctrls:ButtonEx}" BasedOn="{StaticResource CommunityDetailsButtonStyle}">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding SelectedPack.IsInstalled}" Value="True">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </pctrls:ButtonEx.Style>
+                                </pctrls:ButtonEx>
+
+                                <pctrls:ButtonEx Tag="DetailsLike"
+                                                 Content="{Binding SelectedPack.LikeButtonText}"
+                                                 IsEnabled="{Binding SelectedPack.CanLikeAction}">
+                                    <pctrls:ButtonEx.Style>
+                                        <Style TargetType="{x:Type pctrls:ButtonEx}" BasedOn="{StaticResource CommunityDetailsButtonStyle}">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding SelectedPack.HasLikeData}" Value="True">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </pctrls:ButtonEx.Style>
+                                </pctrls:ButtonEx>
+
+                                <pctrls:ButtonEx Tag="DetailsReport"
+                                                 Content="{Binding DetailsReportText}"
+                                                 Style="{StaticResource CommunityDetailsButtonStyle}"/>
+
+                                <pctrls:ButtonEx Tag="DetailsClose"
+                                                 Content="{Binding DetailsBackText}"
+                                                 Style="{StaticResource CommunityDetailsButtonStyle}"/>
+                            </StackPanel>
+                    </Grid>
+                </Grid>
+                </Viewbox>
+            </Border>
+        </Grid>
+
+        <!-- Report confirmation in window -->
+        <Grid Grid.RowSpan="4" Panel.ZIndex="950"
+              KeyboardNavigation.TabNavigation="Cycle"
+              KeyboardNavigation.DirectionalNavigation="Contained">
+            <Grid.Style>
+                <Style TargetType="Grid">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsReportConfirmOpen}" Value="True">
+                            <Setter Property="Visibility" Value="Visible"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Grid.Style>
+
+            <Border Background="#000000" Opacity="0.72"/>
+            <Border MaxWidth="900" Margin="44" Padding="34"
+                    HorizontalAlignment="Center" VerticalAlignment="Center"
+                    CornerRadius="20" BorderThickness="2"
+                    Background="{DynamicResource BackgroundMenu}"
+                    BorderBrush="{DynamicResource HubCardBorderBrush}">
+                <StackPanel>
+                    <TextBlock Text="{Binding ReportConfirmTitle}"
+                               Foreground="{DynamicResource TextBrush}"
+                               FontFamily="{DynamicResource FontMain}"
+                               FontSize="28" FontWeight="SemiBold"
+                               Margin="0,0,0,22"/>
+                    <TextBlock Text="{Binding ReportConfirmText}"
+                               Foreground="{DynamicResource TextBrush}"
+                               FontFamily="{DynamicResource FontMain}"
+                               FontSize="19" TextWrapping="Wrap"
+                               Margin="0,0,0,30"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <pctrls:ButtonEx Tag="ReportConfirmNo"
+                                             Content="{Binding ReportConfirmNoText}"
+                                             Style="{StaticResource CommunityDetailsButtonStyle}"
+                                             Margin="0,0,14,0" MinWidth="115"/>
+                        <pctrls:ButtonEx Tag="ReportConfirmYes"
+                                             Content="{Binding ReportConfirmYesText}"
+                                             Style="{StaticResource CommunityDetailsButtonStyle}"
+                                             MinWidth="115"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- Installation du pack -->
+        <Grid Grid.RowSpan="4"
+              Panel.ZIndex="960"
+              Tag="PackInstallSurface"
+              Focusable="True"
+              KeyboardNavigation.TabNavigation="Cycle"
+              KeyboardNavigation.DirectionalNavigation="Contained">
+            <Grid.Style>
+                <Style TargetType="Grid">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsPackInstallOpen}" Value="True">
+                            <Setter Property="Visibility" Value="Visible"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Grid.Style>
+            <Border Background="#000000" Opacity="0.72"/>
+            <Border Width="680"
+                    Padding="34"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    CornerRadius="20"
+                    BorderThickness="2"
+                    Background="{DynamicResource BackgroundMenu}"
+                    BorderBrush="{DynamicResource HubCardBorderBrush}">
+                <StackPanel>
+                    <TextBlock Text="{Binding PackInstallMessage}"
+                               Foreground="{DynamicResource TextBrush}"
+                               FontFamily="{DynamicResource FontMain}"
+                               FontSize="24"
+                               TextWrapping="Wrap"
+                               TextAlignment="Center"
+                               Margin="0,0,0,22"/>
+                    <ProgressBar Height="8" IsIndeterminate="True">
+                        <ProgressBar.Style>
+                            <Style TargetType="ProgressBar">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsPackInstallAwaitingChoice}" Value="True">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ProgressBar.Style>
+                    </ProgressBar>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                        <StackPanel.Style>
+                            <Style TargetType="StackPanel">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsPackInstallAwaitingChoice}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
+                        <!-- Yes on the left, focused first -->
+                        <pctrls:ButtonEx Tag="PackInstallYes"
+                                         Content="{Binding ReportConfirmYesText}"
+                                         Style="{StaticResource CommunityDetailsButtonStyle}"
+                                         Margin="0,0,14,0"
+                                         Width="144"
+                                         HorizontalContentAlignment="Center"/>
+                        <pctrls:ButtonEx Tag="PackInstallNo"
+                                         Content="{Binding ReportConfirmNoText}"
+                                         Style="{StaticResource CommunityDetailsButtonStyle}"
+                                         Margin="0"
+                                         Width="144"
+                                         HorizontalContentAlignment="Center"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- Dim behind the dialog -->
+        <Border Grid.RowSpan="4"
+                Panel.ZIndex="900"
+                Background="#000000"
+                Opacity="0.72"
+                IsHitTestVisible="False">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsDialogOpen}" Value="True">
+                            <Setter Property="Visibility" Value="Visible"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+        </Border>
+    </Grid>
+    </Viewbox>
+    </Grid>
+</UserControl>

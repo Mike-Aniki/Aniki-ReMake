@@ -1,11 +1,11 @@
 ﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <!-- ========= CADRE PRINCIPAL ========= -->
+    <!-- Main frame -->
     <Style x:Key="MessageBoxBorder" TargetType="Border">
         <Setter Property="Tag" Value="{DynamicResource BackgroundImageIndex}" />
-        <Setter Property="Background" Value="{DynamicResource OverlayMenu}" />
-        <Setter Property="CornerRadius" Value="16"/>
+        <Setter Property="Background" Value="{DynamicResource BackgroundMenu}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource AnikiCornerRow}"/>
         <Setter Property="Padding" Value="30,25,30,25"/>
         <Setter Property="BorderThickness" Value="1.5"/>
         <Setter Property="BorderBrush" Value="{DynamicResource MenuBorderBrush}"/>
@@ -239,7 +239,7 @@
                 <Setter Property="Opacity" Value="1" />
             </DataTrigger>
 
-            <!-- Rare / Lucky Mode background override -->
+            <!-- Lucky Mode background -->
             <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=IsLuckyDay}" Value="True">
                 <Setter Property="Background" Value="{DynamicResource BoxMessageActiveVisualPackBackground}"/>
                 <Setter Property="Opacity" Value="1"/>
@@ -248,7 +248,7 @@
     </Style>
 
 
-    <!-- ========= TITRE ========= -->
+    <!-- Title -->
     <Style x:Key="MessageBoxCaptionText" TargetType="TextBlock" BasedOn="{StaticResource TextBlockBaseStyle}">
         <Setter Property="FontSize" Value="28"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
@@ -259,7 +259,7 @@
     </Style>
 
 
-    <!-- ========= MESSAGE ========= -->
+    <!-- Message -->
     <Style x:Key="MessageBoxMessageText" TargetType="TextBlock" BasedOn="{StaticResource TextBlockBaseStyle}">
         <Setter Property="FontSize" Value="22"/>
         <Setter Property="TextAlignment" Value="Left"/>
@@ -270,7 +270,7 @@
     </Style>
 
 
-    <!-- ========= BOUTON ========= -->
+    <!-- Button -->
     <Style x:Key="MessageBoxButton" TargetType="Button">
         <Setter Property="MinWidth" Value="150"/>
         <Setter Property="Height" Value="54"/>
@@ -280,7 +280,7 @@
         <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderBrush" Value="Transparent" />
-        <Setter Property="BorderThickness" Value="3"/>
+        <Setter Property="BorderThickness" Value="2"/>
         <Setter Property="SnapsToDevicePixels" Value="True"/>
         <Setter Property="UseLayoutRounding" Value="True"/>
         <Setter Property="HorizontalAlignment" Value="Center"/>
@@ -293,7 +293,7 @@
                                 Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="{DynamicResource Corner}"/>
+                                CornerRadius="{DynamicResource AnikiCornerRow}"/>
 
                         <ContentPresenter HorizontalAlignment="Center"
                                           VerticalAlignment="Center"
@@ -301,17 +301,17 @@
                     </Grid>
 
                     <ControlTemplate.Triggers>
-                        <Trigger Property="IsFocused" Value="True">
-                            <Setter TargetName="Card" Property="Background" Value="{DynamicResource ButtonBackgroundFocus}"/>
+                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                            <Setter Property="Foreground" Value="{DynamicResource GameImageSourceTabActiveForeground}"/>
+                            <Setter TargetName="Card" Property="Background" Value="{DynamicResource ActiveButtonBackgroundBrush}"/>
                             <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource FocusGameBorderBrush}"/>
                         </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Card" Property="Background" Value="{DynamicResource ButtonBackgroundFocus}"/>
                             <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource FocusGameBorderBrush}"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="Card" Property="Background" Value="#55FFFFFF"/>
-                            <Setter TargetName="Card" Property="BorderBrush" Value="#FFFFFFFF"/>
+                            <Setter TargetName="Card" Property="Opacity" Value="0.85"/>
+                            <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource FocusGameBorderBrush}"/>
                             <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
                             <Setter Property="RenderTransform">
                                 <Setter.Value>

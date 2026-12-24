@@ -1,0 +1,524 @@
+<ResourceDictionary xmlns:anikiPerf="clr-namespace:System.Diagnostics;assembly=System"
+                    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib"
+                    xmlns:pc="clr-namespace:Playnite.Controls;assembly=Playnite"
+                    xmlns:pbeh="clr-namespace:Playnite.Behaviors;assembly=Playnite"
+                    mc:Ignorable="d">
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary>
+            <ObjectDataProvider x:Key="AnikiEarlyRead_Views_AdditionalViews_AudioSwitcherView_xaml_Start" ObjectType="{x:Type anikiPerf:Stopwatch}" MethodName="GetTimestamp"/>
+        </ResourceDictionary>
+    </ResourceDictionary.MergedDictionaries>
+
+    <!-- Audio card -->
+    <Style x:Key="AudioSwitcherWindowStyle" TargetType="ContentControl">
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <Grid Background="Transparent" Focusable="False">
+                        <Grid.Resources>
+                            <Style x:Key="AudioVolumeRowStyle" TargetType="SliderEx" BasedOn="{StaticResource AnikiVolumeRowStyle}"/>
+
+                            <Style x:Key="PlayniteVolumeRowStyle" TargetType="SliderEx" BasedOn="{StaticResource AudioVolumeRowStyle}">
+                                <Setter Property="Maximum" Value="1"/>
+                                <Setter Property="SmallChange" Value="0.05"/>
+                                <Setter Property="LargeChange" Value="0.05"/>
+                                <Setter Property="TickFrequency" Value="0.01"/>
+                            </Style>
+
+                            <!-- Navigation, toggle and choice rows -->
+                            <Style x:Key="AudioRowButtonStyle" TargetType="ButtonEx" BasedOn="{StaticResource AnikiRowButtonStyle}">
+                                <Setter Property="Height" Value="76"/>
+                                <Setter Property="MinHeight" Value="76"/>
+                                <Setter Property="Padding" Value="12,0,18,0"/>
+                                <Setter Property="Margin" Value="0,0,0,8"/>
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                            </Style>
+
+                            <Style x:Key="AudioRowIconStyle" TargetType="TextBlock">
+                                <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+                                <Setter Property="FontSize" Value="22"/>
+                                <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+                                <Setter Property="Width" Value="48"/>
+                                <Setter Property="TextAlignment" Value="Center"/>
+                                <Setter Property="VerticalAlignment" Value="Center"/>
+                            </Style>
+
+                            <Style x:Key="AudioRowTitleStyle" TargetType="TextBlock">
+                                <Setter Property="FontFamily" Value="{DynamicResource FontMain}"/>
+                                <Setter Property="FontSize" Value="22"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                                <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+                                <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                            </Style>
+
+                            <Style x:Key="AudioRowDetailStyle" TargetType="TextBlock">
+                                <Setter Property="FontFamily" Value="{DynamicResource FontMain}"/>
+                                <Setter Property="FontSize" Value="15"/>
+                                <Setter Property="FontWeight" Value="Normal"/>
+                                <Setter Property="Foreground" Value="{DynamicResource TextDetailBrush}"/>
+                                <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                <Setter Property="Margin" Value="0,2,0,0"/>
+                            </Style>
+
+                            <Style x:Key="AudioChevronStyle" TargetType="TextBlock">
+                                <Setter Property="Text" Value="&#xE76C;"/>
+                                <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+                                <Setter Property="FontSize" Value="16"/>
+                                <Setter Property="Foreground" Value="{DynamicResource TextDetailBrush}"/>
+                                <Setter Property="VerticalAlignment" Value="Center"/>
+                            </Style>
+
+                            <!-- On/off switch, same look as the settings toggles -->
+                            <Style x:Key="AudioSwitchStyle" TargetType="Border">
+                                <Setter Property="Width" Value="48"/>
+                                <Setter Property="Height" Value="26"/>
+                                <Setter Property="CornerRadius" Value="13"/>
+                                <Setter Property="BorderThickness" Value="2"/>
+                                <Setter Property="BorderBrush" Value="{DynamicResource TextBrush}"/>
+                                <Setter Property="VerticalAlignment" Value="Center"/>
+                            </Style>
+
+                            <Style x:Key="AudioPageTitleStyle" TargetType="TextBlock">
+                                <Setter Property="FontFamily" Value="{DynamicResource FontMain}"/>
+                                <Setter Property="FontSize" Value="28"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                                <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+                                <Setter Property="VerticalAlignment" Value="Center"/>
+                                <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                            </Style>
+                        </Grid.Resources>
+
+                        <Border x:Name="AudioPanelCard" Width="660" Margin="0,86,24,0" HorizontalAlignment="Right" VerticalAlignment="Top" Padding="24,22,24,16" Opacity="0"
+                                CornerRadius="22" Background="{DynamicResource BackgroundMenu}" BorderBrush="{DynamicResource MenuBorderBrush}" BorderThickness="2"
+                                Effect="{DynamicResource SoftTextShadow}"
+                                TextElement.FontFamily="{DynamicResource FontMain}" TextElement.Foreground="{DynamicResource TextBrush}">
+                            <Border.RenderTransform>
+                                <TranslateTransform/>
+                            </Border.RenderTransform>
+                            <Border.Triggers>
+                                <EventTrigger RoutedEvent="FrameworkElement.Loaded">
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="AudioPanelCard" Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.22"/>
+                                            <DoubleAnimation Storyboard.TargetName="AudioPanelCard"
+                                                             Storyboard.TargetProperty="RenderTransform.(TranslateTransform.X)"
+                                                             From="72" To="0" Duration="0:0:0.28">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <CubicEase EasingMode="EaseOut"/>
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </EventTrigger>
+                            </Border.Triggers>
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <!-- Main page -->
+                                <StackPanel x:Name="AudioPageMain">
+                                    <StackPanel.Style>
+                                        <Style TargetType="StackPanel">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=Audio.PanelPage}" Value="Main">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </StackPanel.Style>
+
+                                    <!-- Title and headset battery -->
+                                    <Grid Margin="2,0,2,16">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="{DynamicResource LOCAudioSwitcher}" Style="{StaticResource AudioPageTitleStyle}"/>
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <StackPanel.Style>
+                                                <Style TargetType="StackPanel">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=Audio.HasOutputBattery}" Value="True">
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </StackPanel.Style>
+                                            <TextBlock Text="{PluginSettings Plugin=AnikiHelper, Path=Audio.OutputBatteryGlyph}"
+                                                       FontFamily="Segoe MDL2 Assets"
+                                                       FontSize="20"
+                                                       VerticalAlignment="Center"
+                                                       Margin="0,0,8,0">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=Audio.IsOutputBatteryLow}" Value="True">
+                                                                <Setter Property="Foreground" Value="{DynamicResource TextHighlightBrush}"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                            <TextBlock Text="{PluginSettings Plugin=AnikiHelper, Path=Audio.OutputBatteryLabel}"
+                                                       FontSize="20"
+                                                       FontWeight="SemiBold"
+                                                       VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <SliderEx Style="{StaticResource PlayniteVolumeRowStyle}"
+                                              AutomationProperties.ItemType="&#xE995;"
+                                              AutomationProperties.Name="{DynamicResource LOCConsoleSectionNavigation}"
+                                              Value="{Settings Fullscreen.InterfaceVolume, Mode=TwoWay}"/>
+                                    <SliderEx Style="{StaticResource PlayniteVolumeRowStyle}"
+                                              AutomationProperties.ItemType="&#xE8D6;"
+                                              AutomationProperties.Name="{DynamicResource LOCAudioPanelBackgroundMusic}"
+                                              Value="{Settings Fullscreen.BackgroundVolume, Mode=TwoWay}"/>
+
+                                    <!-- Windows volume -->
+                                    <SliderEx Style="{StaticResource AudioVolumeRowStyle}"
+                                              AutomationProperties.ItemType="&#xE995;"
+                                              AutomationProperties.Name="{DynamicResource LOCSystemVolume}"
+                                              AutomationProperties.HelpText="{PluginSettings Plugin=AnikiHelper, Path=Audio.CurrentOutput.Name, FallbackValue='', TargetNullValue=''}"
+                                              Value="{PluginSettings Plugin=AnikiHelper, Path=Audio.OutputVolume, Mode=TwoWay}"/>
+
+                                    <!-- Mute output -->
+                                    <ButtonEx Style="{StaticResource AudioRowButtonStyle}" Command="{PluginSettings Plugin=AnikiHelper, Path=Audio.ToggleOutputMuteCommand}">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="&#xE74F;" Style="{StaticResource AudioRowIconStyle}"/>
+                                            <TextBlock Grid.Column="1"
+                                                       Text="{DynamicResource LOCAnikiAudioOutputMute}"
+                                                       Style="{StaticResource AudioRowTitleStyle}"
+                                                       Margin="14,0,12,0"
+                                                       VerticalAlignment="Center"/>
+                                            <Border Grid.Column="2" Style="{StaticResource AudioSwitchStyle}">
+                                                <Ellipse Width="14" Height="14" Margin="4,0">
+                                                    <Ellipse.Style>
+                                                        <Style TargetType="Ellipse">
+                                                            <Setter Property="HorizontalAlignment" Value="Left"/>
+                                                            <Setter Property="Fill" Value="{DynamicResource TextBrush}"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=Audio.OutputMuted}" Value="True">
+                                                                    <Setter Property="HorizontalAlignment" Value="Right"/>
+                                                                    <Setter Property="Fill" Value="{DynamicResource TextHighlightBrush}"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Ellipse.Style>
+                                                </Ellipse>
+                                            </Border>
+                                        </Grid>
+                                    </ButtonEx>
+
+                                    <!-- Current game volume -->
+                                    <SliderEx AutomationProperties.ItemType="&#xE7FC;" AutomationProperties.Name="{DynamicResource LOCAudioPanelGameVolume}"
+                                              AutomationProperties.HelpText="{PluginSettings Plugin=AnikiHelper, Path=Audio.GameApp.Name, FallbackValue='', TargetNullValue=''}"
+                                              Value="{PluginSettings Plugin=AnikiHelper, Path=Audio.GameApp.VolumePercent, Mode=TwoWay}">
+                                        <SliderEx.Style>
+                                            <Style TargetType="SliderEx" BasedOn="{StaticResource AudioVolumeRowStyle}">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=Audio.HasGameApp}" Value="False">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </SliderEx.Style>
+                                    </SliderEx>
+
+                                    <!-- Mute microphone -->
+                                    <ButtonEx Command="{PluginSettings Plugin=AnikiHelper, Path=Audio.ToggleInputMuteCommand}">
+                                        <ButtonEx.Style>
+                                            <Style TargetType="ButtonEx" BasedOn="{StaticResource AudioRowButtonStyle}">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=Audio.HasInputDevice}" Value="False">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </ButtonEx.Style>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="&#xE720;" Style="{StaticResource AudioRowIconStyle}"/>
+                                            <StackPanel Grid.Column="1" Margin="14,0,12,0" VerticalAlignment="Center">
+                                                <TextBlock Text="{DynamicResource LOCAnikiAudioInputMute}" Style="{StaticResource AudioRowTitleStyle}"/>
+                                                <TextBlock Text="{PluginSettings Plugin=AnikiHelper, Path=Audio.CurrentInput.Name}" Style="{StaticResource AudioRowDetailStyle}"/>
+                                            </StackPanel>
+                                            <Border Grid.Column="2" Style="{StaticResource AudioSwitchStyle}">
+                                                <Ellipse Width="14" Height="14" Margin="4,0">
+                                                    <Ellipse.Style>
+                                                        <Style TargetType="Ellipse">
+                                                            <Setter Property="HorizontalAlignment" Value="Left"/>
+                                                            <Setter Property="Fill" Value="{DynamicResource TextBrush}"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=Audio.InputMuted}" Value="True">
+                                                                    <Setter Property="HorizontalAlignment" Value="Right"/>
+                                                                    <Setter Property="Fill" Value="{DynamicResource TextHighlightBrush}"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Ellipse.Style>
+                                                </Ellipse>
+                                            </Border>
+                                        </Grid>
+                                    </ButtonEx>
+
+                                    <!-- Opens the output devices page -->
+                                    <ButtonEx x:Name="AudioOpenOutputs"
+                                              Style="{StaticResource AudioRowButtonStyle}"
+                                              Command="{PluginSettings Plugin=AnikiHelper, Path=Audio.ShowOutputsPageCommand}">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{PluginSettings Plugin=AnikiHelper, Path=Audio.CurrentOutput.IconGlyph}" Style="{StaticResource AudioRowIconStyle}"/>
+                                            <StackPanel Grid.Column="1" Margin="14,0,12,0" VerticalAlignment="Center">
+                                                <TextBlock Text="{DynamicResource LOCAnikiAudioOutputDevice}" Style="{StaticResource AudioRowTitleStyle}"/>
+                                                <TextBlock Text="{PluginSettings Plugin=AnikiHelper, Path=Audio.CurrentOutput.Name}" Style="{StaticResource AudioRowDetailStyle}"/>
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="2" Style="{StaticResource AudioChevronStyle}"/>
+                                        </Grid>
+                                    </ButtonEx>
+
+                                    <!-- Opens the apps page -->
+                                    <ButtonEx x:Name="AudioOpenApps"
+                                              Style="{StaticResource AudioRowButtonStyle}"
+                                              Command="{PluginSettings Plugin=AnikiHelper, Path=Audio.ShowAppsPageCommand}">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="&#xE9E9;" Style="{StaticResource AudioRowIconStyle}"/>
+                                            <TextBlock Grid.Column="1"
+                                                       Text="{DynamicResource LOCAudioPanelAppVolumes}"
+                                                       Style="{StaticResource AudioRowTitleStyle}"
+                                                       Margin="14,0,12,0"
+                                                       VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="2" Style="{StaticResource AudioChevronStyle}"/>
+                                        </Grid>
+                                    </ButtonEx>
+                                </StackPanel>
+
+                                <!-- Output devices page -->
+                                <StackPanel x:Name="AudioPageOutputs">
+                                    <StackPanel.Style>
+                                        <Style TargetType="StackPanel">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=Audio.PanelPage}" Value="Outputs">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </StackPanel.Style>
+                                    <TextBlock Text="{DynamicResource LOCAnikiAudioOutputDevice}" Style="{StaticResource AudioPageTitleStyle}" Margin="2,0,2,16"/>
+                                    <ScrollViewerEx MaxHeight="680"
+                                                    VerticalScrollBarVisibility="Hidden"
+                                                    HorizontalScrollBarVisibility="Disabled"
+                                                    ScrollViewer.CanContentScroll="False"
+                                                    CustomScrollAmount="150"
+                                                    Focusable="False"
+                                                    PanningMode="VerticalOnly"
+                                                    Background="Transparent">
+                                        <ItemsControl ItemsSource="{PluginSettings Plugin=AnikiHelper, Path=Audio.OutputDevices}" Focusable="False" IsTabStop="False">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <ButtonEx Style="{StaticResource AudioRowButtonStyle}" Command="{Binding SelectCommand}">
+                                                        <Grid>
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="Auto"/>
+                                                                <ColumnDefinition Width="*"/>
+                                                                <ColumnDefinition Width="Auto"/>
+                                                                <ColumnDefinition Width="34"/>
+                                                            </Grid.ColumnDefinitions>
+                                                            <TextBlock Text="{Binding IconGlyph}" Style="{StaticResource AudioRowIconStyle}"/>
+                                                            <StackPanel Grid.Column="1" Margin="14,0,12,0" VerticalAlignment="Center">
+                                                                <TextBlock x:Name="DeviceName" Text="{Binding Name}" Style="{StaticResource AudioRowTitleStyle}"/>
+                                                                <TextBlock Text="{Binding Detail}" Style="{StaticResource AudioRowDetailStyle}"/>
+                                                            </StackPanel>
+                                                            <StackPanel x:Name="DeviceBattery"
+                                                                        Grid.Column="2"
+                                                                        Orientation="Horizontal"
+                                                                        VerticalAlignment="Center"
+                                                                        Margin="0,0,10,0"
+                                                                        Visibility="Collapsed">
+                                                                <TextBlock Text="{Binding BatteryGlyph}"
+                                                                           FontFamily="Segoe MDL2 Assets"
+                                                                           FontSize="16"
+                                                                           Foreground="{DynamicResource TextDetailBrush}"
+                                                                           VerticalAlignment="Center"
+                                                                           Margin="0,0,6,0"/>
+                                                                <TextBlock Text="{Binding BatteryLabel}"
+                                                                           FontSize="16"
+                                                                           FontWeight="Normal"
+                                                                           Foreground="{DynamicResource TextDetailBrush}"
+                                                                           VerticalAlignment="Center"/>
+                                                            </StackPanel>
+                                                            <TextBlock x:Name="DeviceCheck"
+                                                                       Grid.Column="3"
+                                                                       Text="&#xE73E;"
+                                                                       FontFamily="Segoe MDL2 Assets"
+                                                                       FontSize="20"
+                                                                       Foreground="{DynamicResource TextHighlightBrush}"
+                                                                       HorizontalAlignment="Right"
+                                                                       VerticalAlignment="Center"
+                                                                       Visibility="Collapsed"/>
+                                                        </Grid>
+                                                    </ButtonEx>
+                                                    <DataTemplate.Triggers>
+                                                        <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                                                            <Setter TargetName="DeviceCheck" Property="Visibility" Value="Visible"/>
+                                                            <Setter TargetName="DeviceName" Property="Foreground" Value="{DynamicResource TextHighlightBrush}"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding HasBattery}" Value="True">
+                                                            <Setter TargetName="DeviceBattery" Property="Visibility" Value="Visible"/>
+                                                        </DataTrigger>
+                                                    </DataTemplate.Triggers>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </ScrollViewerEx>
+                                </StackPanel>
+
+                                <!-- Apps page: A mutes the focused app -->
+                                <StackPanel x:Name="AudioPageApps">
+                                    <StackPanel.Style>
+                                        <Style TargetType="StackPanel">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=Audio.PanelPage}" Value="Apps">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </StackPanel.Style>
+                                    <TextBlock Text="{DynamicResource LOCAudioPanelAppVolumes}" Style="{StaticResource AudioPageTitleStyle}" Margin="2,0,2,16"/>
+                                    <Border Height="76"
+                                            Margin="0,0,0,8"
+                                            CornerRadius="{DynamicResource AnikiCornerRow}"
+                                            Background="{DynamicResource AnikiSettingsFlatRowBackground}"
+                                            BorderBrush="{DynamicResource AnikiSettingsFlatRowLine}"
+                                            BorderThickness="2">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=Audio.HasApps}" Value="False">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <TextBlock Text="{DynamicResource LOCAudioSwitcherNoMediaApp}"
+                                                   FontSize="18"
+                                                   Foreground="{DynamicResource TextDetailBrush}"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center"/>
+                                    </Border>
+                                    <ScrollViewerEx MaxHeight="680"
+                                                    VerticalScrollBarVisibility="Hidden"
+                                                    HorizontalScrollBarVisibility="Disabled"
+                                                    ScrollViewer.CanContentScroll="False"
+                                                    CustomScrollAmount="150"
+                                                    Focusable="False"
+                                                    PanningMode="VerticalOnly"
+                                                    Background="Transparent">
+                                        <ItemsControl ItemsSource="{PluginSettings Plugin=AnikiHelper, Path=Audio.Apps}" Focusable="False" IsTabStop="False">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Grid>
+                                                        <SliderEx x:Name="AppSlider"
+                                                                  Style="{StaticResource AudioVolumeRowStyle}"
+                                                                  AutomationProperties.Name="{Binding Name, FallbackValue='', TargetNullValue=''}"
+                                                                  Value="{Binding VolumePercent, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                                  Tag="{Binding ToggleMuteCommand}"/>
+                                                        <!-- App icon over the slider's icon slot -->
+                                                        <Grid Width="48" Height="76" Margin="14,0,0,8" HorizontalAlignment="Left" VerticalAlignment="Top" IsHitTestVisible="False">
+                                                            <Image x:Name="AppIcon" Source="{Binding Icon}" Width="28" Height="28" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                            <TextBlock x:Name="AppGlyph"
+                                                                       Text="&#xE7F5;"
+                                                                       FontFamily="Segoe MDL2 Assets"
+                                                                       FontSize="22"
+                                                                       Foreground="{DynamicResource TextBrush}"
+                                                                       HorizontalAlignment="Center"
+                                                                       VerticalAlignment="Center"
+                                                                       Visibility="Collapsed"/>
+                                                            <TextBlock x:Name="AppMuted"
+                                                                       Text="&#xE74F;"
+                                                                       FontFamily="Segoe MDL2 Assets"
+                                                                       FontSize="22"
+                                                                       Foreground="{DynamicResource TextHighlightBrush}"
+                                                                       HorizontalAlignment="Center"
+                                                                       VerticalAlignment="Center"
+                                                                       Visibility="Collapsed"/>
+                                                        </Grid>
+                                                    </Grid>
+                                                    <DataTemplate.Triggers>
+                                                        <DataTrigger Binding="{Binding Icon}" Value="{x:Null}">
+                                                            <Setter TargetName="AppIcon" Property="Visibility" Value="Collapsed"/>
+                                                            <Setter TargetName="AppGlyph" Property="Visibility" Value="Visible"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding IsMuted}" Value="True">
+                                                            <Setter TargetName="AppIcon" Property="Visibility" Value="Collapsed"/>
+                                                            <Setter TargetName="AppGlyph" Property="Visibility" Value="Collapsed"/>
+                                                            <Setter TargetName="AppMuted" Property="Visibility" Value="Visible"/>
+                                                            <Setter TargetName="AppSlider" Property="Opacity" Value="0.5"/>
+                                                        </DataTrigger>
+                                                    </DataTemplate.Triggers>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </ScrollViewerEx>
+                                </StackPanel>
+
+                                <!-- Prompts -->
+                                <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
+                                    <ButtonEx Style="{DynamicResource ButtonBottomMenuDark}"
+                                              Tag="Dpad"
+                                              Content="{DynamicResource LOCAudioPanelVolumeHint}"
+                                              Focusable="False"
+                                              IsTabStop="False"/>
+                                    <ButtonEx Style="{DynamicResource ButtonBottomMenuDark}"
+                                              Tag="A"
+                                              Content="{DynamicResource LOCButtonPrompt_Select}"
+                                              Focusable="False"
+                                              IsTabStop="False"/>
+                                    <ButtonEx Style="{DynamicResource ButtonBottomMenuDark}"
+                                              Tag="B"
+                                              Content="{DynamicResource LOCBackLabel}"
+                                              Command="{PluginSettings Plugin=AnikiHelper, Path=ThemeBackCommand}"
+                                              Focusable="False"
+                                              IsTabStop="False"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <ObjectDataProvider x:Key="AnikiEarlyRead_Views_AdditionalViews_AudioSwitcherView_xaml_End" ObjectType="{x:Type anikiPerf:Stopwatch}" MethodName="GetTimestamp"/>
+</ResourceDictionary>

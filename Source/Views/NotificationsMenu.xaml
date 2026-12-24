@@ -1,7 +1,7 @@
-﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <!-- Style pour la bordure du menu de notifications -->
+    <!-- Notifications border -->
     <Style x:Key="NotificationsMenuBorder" TargetType="Border">
         <Setter Property="Tag" Value="{DynamicResource BackgroundImageIndex}" />
         <Setter Property="Height" Value="1080" />
@@ -9,7 +9,7 @@
         <Setter Property="CornerRadius" Value="0"/>
         <Setter Property="Margin" Value="0,0,0,0" />
         <Setter Property="HorizontalAlignment" Value="Left" />
-        <Setter Property="Background" Value="{DynamicResource OverlayMenu}"/>
+        <Setter Property="Background" Value="{DynamicResource BackgroundMenu}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource MenuBorderBrush}"/>
         <Setter Property="BorderThickness" Value="0,0,2,0"/>
         <Setter Property="Opacity" Value="1"/>
@@ -24,11 +24,11 @@
         <Style.Triggers>
 
 
-            <!-- ✅ anim entrée GAUCHE -->
+            <!-- Enter from the left -->
             <EventTrigger RoutedEvent="FrameworkElement.Loaded">
                 <BeginStoryboard>
                     <Storyboard>
-                        <!-- colonne gauche -->
+                        <!-- Left column -->
                         <Int32Animation Storyboard.TargetProperty="(Grid.Column)"
                                         Duration="0:0:0" To="0"/>
 
@@ -56,127 +56,46 @@
         </Style.Triggers>
     </Style>
 
-    <!-- Style pour le bouton d'élément de menu de notifications -->
+    <!-- Notification row: shared rectangle template -->
     <Style x:Key="NotificationsMenuItemButton" TargetType="Button">
         <Setter Property="MinWidth" Value="150"/>
         <Setter Property="MinHeight" Value="82"/>
         <Setter Property="Margin" Value="6"/>
-        <Setter Property="Padding" Value="12,10,12,10"/>
+        <Setter Property="Padding" Value="14,10"/>
+        <Setter Property="FontFamily" Value="{DynamicResource FontMain}"/>
         <Setter Property="FontSize" Value="22"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
-        <Setter Property="Background" Value="Transparent"/>
-        <Setter Property="BorderBrush" Value="#66FFFFFF"/>
+        <Setter Property="Background" Value="{DynamicResource AnikiSettingsFlatRowBackground}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource AnikiSettingsFlatRowLine}"/>
         <Setter Property="BorderThickness" Value="2"/>
-        <Setter Property="SnapsToDevicePixels" Value="True"/>
-        <Setter Property="UseLayoutRounding" Value="True"/>
         <Setter Property="HorizontalAlignment" Value="Stretch"/>
         <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="Button">
-                    <Grid>
-                        <Border x:Name="Card"
-                                Background="{TemplateBinding Background}"
-                                BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="{DynamicResource Corner}"/>
-
-                        <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
-                                          Margin="{TemplateBinding Padding}"/>
-                    </Grid>
-
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="IsFocused" Value="True">
-                            <Setter TargetName="Card" Property="Background" Value="{DynamicResource ButtonBackgroundFocus}"/>
-                            <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource FocusGameBorderBrush}"/>
-                        </Trigger>
-
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Card" Property="Background" Value="{DynamicResource ButtonBackgroundFocus}"/>
-                            <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource FocusGameBorderBrush}"/>
-                        </Trigger>
-
-                        <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="Card" Property="Background" Value="#55FFFFFF"/>
-                            <Setter TargetName="Card" Property="BorderBrush" Value="#FFFFFFFF"/>
-                            <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
-                            <Setter Property="RenderTransform">
-                                <Setter.Value>
-                                    <ScaleTransform ScaleX="0.96" ScaleY="0.96"/>
-                                </Setter.Value>
-                            </Setter>
-                        </Trigger>
-
-                        <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="Card" Property="Opacity" Value="0.5"/>
-                        </Trigger>
-                    </ControlTemplate.Triggers>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
+        <Setter Property="Template" Value="{DynamicResource AnikiRowButtonTemplate}"/>
     </Style>
 
-    <!-- Style pour le bouton de rejet du menu de notifications -->
-    <Style x:Key="NotificationsMenuDismissButton"
-           TargetType="ButtonEx"
-           BasedOn="{StaticResource {x:Type ButtonEx}}">
-        <Setter Property="MinWidth" Value="150"/>
-        <Setter Property="Height" Value="54"/>
+    <!-- Dismiss all: shared oval template -->
+    <Style x:Key="NotificationsMenuDismissButton" TargetType="ButtonEx" BasedOn="{StaticResource {x:Type ButtonEx}}">
+        <Setter Property="MinWidth" Value="130"/>
+        <Setter Property="Height" Value="38"/>
         <Setter Property="Margin" Value="6"/>
-        <Setter Property="FontSize" Value="22"/>
-        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Padding" Value="14,0"/>
+        <Setter Property="FontFamily" Value="{DynamicResource FontMain}"/>
+        <Setter Property="FontSize" Value="14"/>
         <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="BorderBrush" Value="Transparent" />
-        <Setter Property="BorderThickness" Value="3"/>
-        <Setter Property="SnapsToDevicePixels" Value="True"/>
-        <Setter Property="UseLayoutRounding" Value="True"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource AnikiSettingsFlatRowLine}"/>
+        <Setter Property="BorderThickness" Value="2"/>
         <Setter Property="HorizontalAlignment" Value="Center"/>
+        <Setter Property="HorizontalContentAlignment" Value="Center"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="Button">
-                    <Grid>
-                        <Border x:Name="Card"
-                                Background="{TemplateBinding Background}"
-                                BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="{DynamicResource Corner}"/>
-                        <!-- Tu forces ici ton propre TextBlock -->
-                        <TextBlock Text="{TemplateBinding Content}"
-                                   FontSize="24" FontWeight="SemiBold"
-                                   Foreground="{DynamicResource TextBrush}"
-                                   TextWrapping="Wrap"
-                                   HorizontalAlignment="Center"
-                                   VerticalAlignment="Center"/>
-                    </Grid>
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Card" Property="Background" Value="{DynamicResource ButtonBackgroundFocus}"/>
-                            <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource FocusGameBorderBrush}"/>
-                        </Trigger>
-                        <Trigger Property="IsFocused" Value="True">
-                            <Setter TargetName="Card" Property="Background" Value="{DynamicResource ButtonBackgroundFocus}"/>
-                            <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource FocusGameBorderBrush}"/>
-                        </Trigger>
-                        <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="Card" Property="Background" Value="#55FFFFFF"/>
-                            <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource FocusGameBorderBrush}"/>
-                        </Trigger>
-                        <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="Card" Property="Opacity" Value="0.5"/>
-                        </Trigger>
-                    </ControlTemplate.Triggers>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
+        <Setter Property="Template" Value="{DynamicResource AnikiActionPillTemplate}"/>
     </Style>
 
-    <!-- Style pour le texte d'en-tête du menu de notifications -->
+    <!-- Notifications header text -->
     <Style x:Key="NotificationsMenuHeaderText"
            BasedOn="{StaticResource TextBlockBaseStyle}"
            TargetType="TextBlock">
@@ -188,7 +107,7 @@
         <Setter Property="Width" Value="{Binding RelativeSource={RelativeSource AncestorType=Border}, Path=ActualWidth}"/>
         <Setter Property="HorizontalAlignment" Value="Center"/>
         <Setter Property="TextAlignment" Value="Center"/>
-        <!-- span jusqu’au bout -->
+        <!-- Span to the end -->
     </Style>
 
 

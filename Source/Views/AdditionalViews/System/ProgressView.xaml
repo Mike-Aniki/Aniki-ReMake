@@ -1,0 +1,227 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Playnite progress (downloads, updates): centered console screen, icon, task, bar, count and percent.
+         Drawn over Playnite's window; DataContext = its progress view model, numbers from AnikiHelper -->
+    <Style x:Key="AnikiProgressViewStyle" TargetType="ContentControl">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <Grid TextElement.FontFamily="{DynamicResource FontMain}">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="72"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- Backdrop: the view colour, the visual pack's full page image, a soft accent glow behind the center -->
+                        <Border Grid.RowSpan="2" Background="{DynamicResource SecondaryViewBackground}"/>
+                        <Border Grid.RowSpan="2" Background="{DynamicResource FullscreenSettingsActiveVisualPackBackground}" IsHitTestVisible="False"/>
+                        <!-- Pack's own download image when it has one (given by AnikiHelper) -->
+                        <Border Grid.RowSpan="2" Background="{DynamicResource DownloadViewImage}" Opacity="0.3" IsHitTestVisible="False">
+                            <Border.OpacityMask>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                    <GradientStop Color="#00000000" Offset="0"/>
+                                    <GradientStop Color="#FF000000" Offset="0.1"/>
+                                    <GradientStop Color="#FF000000" Offset="0.9"/>
+                                    <GradientStop Color="#00000000" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.OpacityMask>
+                        </Border>
+                        <Border Grid.RowSpan="2" Background="{DynamicResource TextHighlightBrush}" Opacity="0.08" IsHitTestVisible="False">
+                            <Border.OpacityMask>
+                                <RadialGradientBrush Center="0.5,0.45" GradientOrigin="0.5,0.45" RadiusX="0.45" RadiusY="0.6">
+                                    <GradientStop Color="#FF000000" Offset="0"/>
+                                    <GradientStop Color="#00000000" Offset="1"/>
+                                </RadialGradientBrush>
+                            </Border.OpacityMask>
+                        </Border>
+
+                        <!-- Center block -->
+                        <StackPanel Width="980" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,40">
+
+                            <!-- Icon in a ring: filled with the progress, breathing when the length is unknown -->
+                            <Grid Width="150" Height="150" HorizontalAlignment="Center">
+                                <Ellipse Margin="2" Stroke="{DynamicResource AnikiSettingsChoiceBackground}" StrokeThickness="4"/>
+                                <Ellipse Margin="2" Stroke="{DynamicResource TextHighlightBrush}" StrokeThickness="4">
+                                    <Ellipse.Style>
+                                        <Style TargetType="Ellipse">
+                                            <Setter Property="Opacity" Value="0.25"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=ProgressHasValue}" Value="True">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                </DataTrigger>
+                                                <Trigger Property="IsVisible" Value="True">
+                                                    <Trigger.EnterActions>
+                                                        <BeginStoryboard x:Name="Breath">
+                                                            <Storyboard RepeatBehavior="Forever" AutoReverse="True">
+                                                                <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0.15" To="0.8" Duration="0:0:1.2">
+                                                                    <DoubleAnimation.EasingFunction>
+                                                                        <SineEase EasingMode="EaseInOut"/>
+                                                                    </DoubleAnimation.EasingFunction>
+                                                                </DoubleAnimation>
+                                                            </Storyboard>
+                                                        </BeginStoryboard>
+                                                    </Trigger.EnterActions>
+                                                    <Trigger.ExitActions>
+                                                        <StopStoryboard BeginStoryboardName="Breath"/>
+                                                    </Trigger.ExitActions>
+                                                </Trigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Ellipse.Style>
+                                </Ellipse>
+                                <Path Data="{PluginSettings Plugin=AnikiHelper, Path=ProgressRingGeometry}" Stroke="{DynamicResource TextHighlightBrush}"
+                                      StrokeThickness="4" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                <Ellipse Margin="16" Fill="{DynamicResource AnikiSettingsChoiceBackground}" Opacity="0.55"/>
+                                <TextBlock Text="&#xE896;" FontFamily="{DynamicResource FontIcons}" FontSize="54"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextHighlightBrush}"/>
+                            </Grid>
+
+                            <!-- Current task (Playnite's text) -->
+                            <TextBlock Text="{Binding ProgressArgs.Text}" Style="{DynamicResource TextBlockBaseStyle}"
+                                       FontSize="36" FontWeight="SemiBold" Margin="0,40,0,0" HorizontalAlignment="Center"
+                                       TextAlignment="Center" TextWrapping="Wrap" MaxHeight="96" TextTrimming="CharacterEllipsis"/>
+
+                            <!-- Bar: fill when the length is known, a sweeping light when it is not -->
+                            <Grid Height="10" Margin="0,40,0,0" ClipToBounds="True">
+                                <Border CornerRadius="5" Background="{DynamicResource AnikiSettingsChoiceBackground}"/>
+                                <ProgressBar Maximum="100" Value="{PluginSettings Plugin=AnikiHelper, Path=ProgressPercent}">
+                                    <ProgressBar.Template>
+                                        <ControlTemplate TargetType="ProgressBar">
+                                            <Grid>
+                                                <Border x:Name="PART_Track" Background="Transparent"/>
+                                                <Border x:Name="PART_Indicator" CornerRadius="5" HorizontalAlignment="Left" Background="{DynamicResource TextHighlightBrush}"/>
+                                            </Grid>
+                                        </ControlTemplate>
+                                    </ProgressBar.Template>
+                                </ProgressBar>
+                                <Canvas>
+                                    <Border Width="260" Height="10" Canvas.Left="-260" CornerRadius="5" Background="{DynamicResource TextHighlightBrush}" Opacity="0.85">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=ProgressHasValue}" Value="True">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                    </DataTrigger>
+                                                    <Trigger Property="IsVisible" Value="True">
+                                                        <Trigger.EnterActions>
+                                                            <BeginStoryboard x:Name="Sweep">
+                                                                <Storyboard RepeatBehavior="Forever">
+                                                                    <DoubleAnimation Storyboard.TargetProperty="(Canvas.Left)" From="-260" To="980" Duration="0:0:1.4">
+                                                                        <DoubleAnimation.EasingFunction>
+                                                                            <SineEase EasingMode="EaseInOut"/>
+                                                                        </DoubleAnimation.EasingFunction>
+                                                                    </DoubleAnimation>
+                                                                </Storyboard>
+                                                            </BeginStoryboard>
+                                                        </Trigger.EnterActions>
+                                                        <Trigger.ExitActions>
+                                                            <StopStoryboard BeginStoryboardName="Sweep"/>
+                                                        </Trigger.ExitActions>
+                                                    </Trigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                    </Border>
+                                </Canvas>
+                            </Grid>
+
+                            <!-- Under the bar: done / total on the left, percent on the right -->
+                            <Grid Margin="0,16,0,0" MinHeight="34">
+                                <TextBlock Text="{PluginSettings Plugin=AnikiHelper, Path=ProgressCountText}" Style="{DynamicResource TextBlockBaseStyle}"
+                                           FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" Opacity="0.85"
+                                           HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                                <TextBlock Text="{PluginSettings Plugin=AnikiHelper, Path=ProgressPercentText}" Style="{DynamicResource TextBlockBaseStyle}"
+                                           FontSize="30" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                           Foreground="{DynamicResource TextHighlightBrush}"/>
+                            </Grid>
+
+                            <!-- Add-ons of the update: one flat row each, number, name, state -->
+                            <ItemsControl Margin="0,30,0,0" Focusable="False"
+                                          ItemsSource="{PluginSettings Plugin=AnikiHelper, Path=ProgressItems}">
+                                <ItemsControl.Style>
+                                    <Style TargetType="ItemsControl">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=ProgressHasItems}" Value="True">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </ItemsControl.Style>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Height="52">
+                                            <Border x:Name="Row" Background="Transparent"/>
+                                            <Border x:Name="Mark" Width="3" HorizontalAlignment="Left" Background="{DynamicResource TextHighlightBrush}" Visibility="Collapsed"/>
+                                            <Border Height="1" VerticalAlignment="Bottom" Background="{DynamicResource AnikiSettingsFlatRowLine}"/>
+                                            <Grid Margin="20,0,20,0">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="44"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock x:Name="Number" Text="{Binding Number}" Style="{DynamicResource TextBlockBaseStyle}" FontSize="18"
+                                                           VerticalAlignment="Center" Foreground="{DynamicResource TextDetailBrush}"/>
+                                                <TextBlock x:Name="Label" Grid.Column="1" Text="{Binding Name}" Style="{DynamicResource TextBlockBaseStyle}"
+                                                           FontSize="20" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                                           Foreground="{DynamicResource TextDetailBrush}"/>
+                                                <Grid Grid.Column="2" Width="24" VerticalAlignment="Center">
+                                                    <TextBlock x:Name="Tick" Text="&#xE73E;" FontFamily="{DynamicResource FontIcons}" FontSize="18" Visibility="Collapsed"
+                                                               HorizontalAlignment="Center" Foreground="{DynamicResource TextHighlightBrush}"/>
+                                                    <Ellipse x:Name="Dot" Width="10" Height="10" Visibility="Collapsed"
+                                                             HorizontalAlignment="Center" Fill="{DynamicResource TextHighlightBrush}"/>
+                                                </Grid>
+                                            </Grid>
+                                        </Grid>
+                                        <DataTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding State}" Value="Current">
+                                                <Setter TargetName="Row" Property="Background" Value="{DynamicResource AnikiSettingsFlatRowBackground}"/>
+                                                <Setter TargetName="Mark" Property="Visibility" Value="Visible"/>
+                                                <Setter TargetName="Dot" Property="Visibility" Value="Visible"/>
+                                                <Setter TargetName="Number" Property="Foreground" Value="{DynamicResource TextHighlightBrush}"/>
+                                                <Setter TargetName="Label" Property="Foreground" Value="{DynamicResource TextBrush}"/>
+                                                <Setter TargetName="Label" Property="FontWeight" Value="SemiBold"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding State}" Value="Done">
+                                                <Setter TargetName="Tick" Property="Visibility" Value="Visible"/>
+                                                <Setter TargetName="Label" Property="Foreground" Value="{DynamicResource TextBrush}"/>
+                                                <Setter TargetName="Label" Property="Opacity" Value="0.7"/>
+                                            </DataTrigger>
+                                        </DataTemplate.Triggers>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+
+                        <!-- Theme bottom bar: B cancels when Playnite allows it -->
+                        <Border Grid.Row="1" Background="Transparent" BorderBrush="{DynamicResource SeparatorBottomBarBrush}" BorderThickness="0,1,0,0">
+                            <Grid IsHitTestVisible="False">
+                                <Border Background="{DynamicResource BottomBar}" Opacity="0.18"/>
+                                <Border Background="{DynamicResource GlassMainBrush}"/>
+                                <Border Background="{DynamicResource GlassInnerLineBrush}" Height="1" VerticalAlignment="Top" Opacity="0.6"/>
+                            </Grid>
+                        </Border>
+                        <StackPanel Grid.Row="1" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,30,0"
+                                    Effect="{DynamicResource SoftTextShadow}">
+                            <ButtonEx Tag="B" Content="{DynamicResource LOCCancelLabel}"
+                                      Command="{Binding CancelCommand}" Focusable="False" IsTabStop="False">
+                                <ButtonEx.Style>
+                                    <Style TargetType="ButtonEx" BasedOn="{StaticResource ButtonBottomMenuDark}">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Cancelable}" Value="True">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </ButtonEx.Style>
+                            </ButtonEx>
+                        </StackPanel>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+</ResourceDictionary>

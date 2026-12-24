@@ -1,0 +1,351 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <!-- Help and support -->
+    <Style x:Key="HelpWindowStyle" TargetType="ContentControl">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <Grid Background="{DynamicResource SecondaryViewBackground}"
+                          FocusManager.FocusedElement="{Binding ElementName=HelpGuideButton}"
+                          KeyboardNavigation.DirectionalNavigation="Contained"
+                          KeyboardNavigation.TabNavigation="Contained"
+                          KeyboardNavigation.ControlTabNavigation="Contained">
+
+                        <Grid.Resources>
+                            <!-- Card: flat tile, accent border and small zoom on focus -->
+                            <Style x:Key="HelpCardStyle" TargetType="ButtonEx">
+                                <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                                <Setter Property="Margin" Value="10"/>
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ButtonEx">
+                                            <Border x:Name="CardFrame" CornerRadius="{DynamicResource AnikiCornerRow}" BorderThickness="2"
+                                                    Background="{DynamicResource AnikiSettingsFlatRowBackground}" BorderBrush="{DynamicResource AnikiSettingsFlatRowLine}"
+                                                    RenderTransformOrigin="0.5,0.5">
+                                                <Border.RenderTransform>
+                                                    <ScaleTransform/>
+                                                </Border.RenderTransform>
+                                                <Grid>
+                                                    <Border CornerRadius="{DynamicResource AnikiCornerRow}"
+                                                            Background="{TemplateBinding Background}"
+                                                            RenderOptions.BitmapScalingMode="Fant"
+                                                            IsHitTestVisible="False"/>
+                                                    <!-- Voile sous le texte -->
+                                                    <Border CornerRadius="{DynamicResource AnikiCornerRow}" IsHitTestVisible="False">
+                                                        <Border.Background>
+                                                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                                                <GradientStop Color="#00000000" Offset="0"/>
+                                                                <GradientStop Color="#00000000" Offset="0.53"/>
+                                                                <GradientStop Color="#A8000000" Offset="0.8"/>
+                                                                <GradientStop Color="#E6000000" Offset="1"/>
+                                                            </LinearGradientBrush>
+                                                        </Border.Background>
+                                                    </Border>
+                                                    <Grid Margin="30,28">
+                                                        <Grid.RowDefinitions>
+                                                            <RowDefinition Height="*"/>
+                                                            <RowDefinition Height="Auto"/>
+                                                        </Grid.RowDefinitions>
+                                                        <TextBlock x:Name="CardIcon" Text="{TemplateBinding Tag}" FontFamily="{DynamicResource FontIcons}" FontSize="40"
+                                                                   Foreground="{DynamicResource OnArtworkBrush}" VerticalAlignment="Top" HorizontalAlignment="Left"/>
+                                                        <ContentPresenter Grid.Row="1"/>
+                                                    </Grid>
+                                                </Grid>
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="CardFrame" Property="BorderBrush" Value="{DynamicResource FocusGameBorderBrush}"/>
+                                                </Trigger>
+                                                <Trigger Property="IsKeyboardFocused" Value="True">
+                                                    <Setter TargetName="CardFrame" Property="BorderBrush" Value="{DynamicResource FocusGameBorderBrush}"/>
+                                                    <Setter TargetName="CardFrame" Property="Background" Value="{DynamicResource AnikiSettingsFlatRowFocus}"/>
+                                                    <Setter TargetName="CardIcon" Property="Foreground" Value="{DynamicResource OnArtworkHighlightBrush}"/>
+                                                    <Setter TargetName="CardFrame" Property="RenderTransform">
+                                                        <Setter.Value>
+                                                            <ScaleTransform ScaleX="1.03" ScaleY="1.03"/>
+                                                        </Setter.Value>
+                                                    </Setter>
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+
+                            <!-- Row button of the author panel -->
+                            <Style x:Key="HelpRowStyle" TargetType="ButtonEx" BasedOn="{StaticResource AnikiRowButtonStyle}">
+                                <Setter Property="Height" Value="64"/>
+                                <Setter Property="Margin" Value="0,8,0,0"/>
+                                <Setter Property="Padding" Value="18,0"/>
+                                <Setter Property="FontSize" Value="21"/>
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                <Setter Property="ContentTemplate">
+                                    <Setter.Value>
+                                        <DataTemplate>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="40"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="{Binding Tag, RelativeSource={RelativeSource AncestorType=ButtonEx}}"
+                                                           FontFamily="{DynamicResource FontIcons}"
+                                                           FontSize="23"
+                                                           HorizontalAlignment="Center"
+                                                           VerticalAlignment="Center"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding}" Margin="14,0,0,0" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+
+                            <Style x:Key="HelpVersionLabel" TargetType="TextBlock">
+                                <Setter Property="FontSize" Value="18"/>
+                                <Setter Property="Foreground" Value="{DynamicResource TextDetailBrush}"/>
+                                <Setter Property="Margin" Value="0,10,0,0"/>
+                            </Style>
+                            <Style x:Key="HelpVersionValue" TargetType="TextBlock">
+                                <Setter Property="FontSize" Value="18"/>
+                                <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+                                <Setter Property="HorizontalAlignment" Value="Right"/>
+                                <Setter Property="Margin" Value="0,10,0,0"/>
+                            </Style>
+                        </Grid.Resources>
+
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="140"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="72"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- Header -->
+                        <StackPanel Margin="70,34,70,0" VerticalAlignment="Center">
+                            <TextBlock Text="A N I K I" FontSize="15" Foreground="{DynamicResource TextBrush}" Opacity="0.75"/>
+                            <TextBlock FontFamily="{DynamicResource FontMain}" FontSize="38" FontWeight="Bold" Foreground="{DynamicResource TextBrush}">
+                                <Run Text="HELP &amp;"/>
+                                <Run Text="SUPPORT" Foreground="{DynamicResource TextHighlightBrush}"/>
+                            </TextBlock>
+                            <TextBlock Text="{DynamicResource LOCGuidesupport}" FontSize="18" Margin="0,4,0,0" Foreground="{DynamicResource TextDetailBrush}"/>
+                        </StackPanel>
+
+                        <Grid x:Name="HelpPageBody" Grid.Row="1" Margin="60,10,70,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="40"/>
+                                <ColumnDefinition Width="520"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Link cards -->
+                            <UniformGrid Rows="2" Columns="3">
+                                <ButtonEx x:Name="HelpGuideButton" Style="{StaticResource HelpCardStyle}" Tag="&#xE82D;"
+                                          Command="{PluginSettings Plugin=AnikiHelper, Path=OpenHelpLink[Guide]}">
+                                    <ButtonEx.Background>
+                                        <ImageBrush ImageSource="{ThemeFile 'Images/Apps/Features/Help &amp; Support/UI Cards/Guide.png'}" Stretch="UniformToFill"/>
+                                    </ButtonEx.Background>
+                                    <StackPanel>
+                                        <TextBlock Text="{DynamicResource LOCUserGuide}"
+                                                   Style="{DynamicResource TextBlockBaseStyle}" Foreground="{DynamicResource OnArtworkBrush}"
+                                                   FontSize="26"
+                                                   FontWeight="SemiBold"
+                                                   TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="{DynamicResource Help_GuideText}"
+                                                   FontSize="18"
+                                                   Margin="0,6,0,0"
+                                                   Foreground="{DynamicResource OnArtworkSecondaryBrush}"
+                                                   TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </ButtonEx>
+                                <ButtonEx x:Name="HelpIssuesButton" Style="{StaticResource HelpCardStyle}" Tag="&#xEBE8;"
+                                          Command="{PluginSettings Plugin=AnikiHelper, Path=OpenHelpLink[Issues]}">
+                                    <ButtonEx.Background>
+                                        <ImageBrush ImageSource="{ThemeFile 'Images/Apps/Features/Help &amp; Support/UI Cards/Issue.png'}" Stretch="UniformToFill"/>
+                                    </ButtonEx.Background>
+                                    <StackPanel>
+                                        <TextBlock Text="{DynamicResource LOCReportanIssue}"
+                                                   Style="{DynamicResource TextBlockBaseStyle}" Foreground="{DynamicResource OnArtworkBrush}"
+                                                   FontSize="26"
+                                                   FontWeight="SemiBold"
+                                                   TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="{DynamicResource Help_IssuesText}"
+                                                   FontSize="18"
+                                                   Margin="0,6,0,0"
+                                                   Foreground="{DynamicResource OnArtworkSecondaryBrush}"
+                                                   TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </ButtonEx>
+                                <ButtonEx x:Name="HelpDiscordButton" Style="{StaticResource HelpCardStyle}" Tag="&#xE902;"
+                                          Command="{PluginSettings Plugin=AnikiHelper, Path=OpenHelpLink[Discord]}">
+                                    <ButtonEx.Background>
+                                        <ImageBrush ImageSource="{ThemeFile 'Images/Apps/Features/Help &amp; Support/UI Cards/PlayniteDiscord.png'}" Stretch="UniformToFill"/>
+                                    </ButtonEx.Background>
+                                    <StackPanel>
+                                        <TextBlock Text="{DynamicResource LOCPlayniteDiscord}"
+                                                   Style="{DynamicResource TextBlockBaseStyle}" Foreground="{DynamicResource OnArtworkBrush}"
+                                                   FontSize="26"
+                                                   FontWeight="SemiBold"
+                                                   TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="{DynamicResource Help_DiscordText}"
+                                                   FontSize="18"
+                                                   Margin="0,6,0,0"
+                                                   Foreground="{DynamicResource OnArtworkSecondaryBrush}"
+                                                   TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </ButtonEx>
+                                <ButtonEx x:Name="HelpGitHubButton" Style="{StaticResource HelpCardStyle}" Tag="&#xE943;"
+                                          Command="{PluginSettings Plugin=AnikiHelper, Path=OpenHelpLink[GitHub]}">
+                                    <ButtonEx.Background>
+                                        <ImageBrush ImageSource="{ThemeFile 'Images/Apps/Features/Help &amp; Support/UI Cards/GitHub.png'}" Stretch="UniformToFill"/>
+                                    </ButtonEx.Background>
+                                    <StackPanel>
+                                        <TextBlock Text="{DynamicResource LOCGitHubRepository}"
+                                                   Style="{DynamicResource TextBlockBaseStyle}" Foreground="{DynamicResource OnArtworkBrush}"
+                                                   FontSize="26"
+                                                   FontWeight="SemiBold"
+                                                   TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="{DynamicResource Help_GitHubText}"
+                                                   FontSize="18"
+                                                   Margin="0,6,0,0"
+                                                   Foreground="{DynamicResource OnArtworkSecondaryBrush}"
+                                                   TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </ButtonEx>
+                                <ButtonEx x:Name="YoutubeButton" Style="{StaticResource HelpCardStyle}" Tag="&#xE714;"
+                                          Command="{PluginSettings Plugin=AnikiHelper, Path=OpenHelpLink[Youtube]}">
+                                    <ButtonEx.Background>
+                                        <ImageBrush ImageSource="{ThemeFile 'Images/Apps/Features/Help &amp; Support/UI Cards/Youtube.png'}" Stretch="UniformToFill"/>
+                                    </ButtonEx.Background>
+                                    <StackPanel>
+                                        <TextBlock Text="{DynamicResource LOCYouTubeChannel}"
+                                                   Style="{DynamicResource TextBlockBaseStyle}" Foreground="{DynamicResource OnArtworkBrush}"
+                                                   FontSize="26"
+                                                   FontWeight="SemiBold"
+                                                   TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="{DynamicResource Help_YoutubeText}"
+                                                   FontSize="18"
+                                                   Margin="0,6,0,0"
+                                                   Foreground="{DynamicResource OnArtworkSecondaryBrush}"
+                                                   TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </ButtonEx>
+                                <ButtonEx x:Name="ExternalClientsButton" Style="{StaticResource HelpCardStyle}" Tag="&#xE8CC;"
+                                          Command="{PluginSettings Plugin=AnikiHelper, Path=OpenExternalClientsCommand}">
+                                    <ButtonEx.Background>
+                                        <ImageBrush ImageSource="{ThemeFile 'Images/Apps/Features/Help &amp; Support/UI Cards/Clients.png'}" Stretch="UniformToFill"/>
+                                    </ButtonEx.Background>
+                                    <StackPanel>
+                                        <TextBlock Text="{DynamicResource LOCExternalClients}"
+                                                   Style="{DynamicResource TextBlockBaseStyle}" Foreground="{DynamicResource OnArtworkBrush}"
+                                                   FontSize="26"
+                                                   FontWeight="SemiBold"
+                                                   TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="{DynamicResource Help_ClientsText}"
+                                                   FontSize="18"
+                                                   Margin="0,6,0,0"
+                                                   Foreground="{DynamicResource OnArtworkSecondaryBrush}"
+                                                   TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </ButtonEx>
+                            </UniformGrid>
+
+                            <!-- Author and versions -->
+                            <Grid Grid.Column="2" Margin="0,10">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="20"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <Border CornerRadius="{DynamicResource AnikiCornerRow}" BorderThickness="2"
+                                        Background="{DynamicResource AnikiSettingsFlatRowBackground}" BorderBrush="{DynamicResource AnikiSettingsFlatRowLine}">
+                                    <Grid>
+                                    <Border CornerRadius="{DynamicResource AnikiCornerRow}"
+                                            RenderOptions.BitmapScalingMode="Fant"
+                                            IsHitTestVisible="False">
+                                        <Border.Background>
+                                            <ImageBrush ImageSource="{ThemeFile 'Images/Apps/Features/Help &amp; Support/UI Cards/MikeAniki.png'}" Stretch="UniformToFill"/>
+                                        </Border.Background>
+                                    </Border>
+                                    <Border CornerRadius="{DynamicResource AnikiCornerRow}" IsHitTestVisible="False">
+                                                        <Border.Background>
+                                                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                                                <GradientStop Color="#00000000" Offset="0"/>
+                                                                <GradientStop Color="#00000000" Offset="0.4"/>
+                                                                <GradientStop Color="#A0000000" Offset="0.67"/>
+                                                                <GradientStop Color="#E6000000" Offset="1"/>
+                                                            </LinearGradientBrush>
+                                                        </Border.Background>
+                                                    </Border>
+                                    <StackPanel VerticalAlignment="Bottom" Margin="28,26">
+                                        <StackPanel Orientation="Horizontal">
+                                            <!-- Author avatar -->
+                                            <Ellipse Width="72" Height="72" Stroke="{DynamicResource TextHighlightBrush}" StrokeThickness="2">
+                                                <Ellipse.Fill>
+                                                    <ImageBrush ImageSource="{ThemeFile 'Images/Apps/Features/Help &amp; Support/UI Cards/MikeAnikiAvatar.jpg'}"
+                                                                Stretch="UniformToFill"/>
+                                                </Ellipse.Fill>
+                                            </Ellipse>
+                                            <StackPanel Margin="18,0,0,0" VerticalAlignment="Center">
+                                                <TextBlock Text="{DynamicResource Help_MadeBy}" Style="{DynamicResource TextBlockBaseStyle}" Foreground="{DynamicResource OnArtworkBrush}" FontSize="24" FontWeight="SemiBold"/>
+                                                <TextBlock Text="{DynamicResource Help_MadeByText}" FontSize="17" Margin="0,4,0,0" Foreground="{DynamicResource OnArtworkSecondaryBrush}"/>
+                                            </StackPanel>
+                                        </StackPanel>
+                                        <ButtonEx x:Name="AboutMeButton" Style="{StaticResource HelpRowStyle}" Margin="0,24,0,0" Tag="&#xE77B;"
+                                                  Content="{DynamicResource LOCAboutMe}" Command="{PluginSettings Plugin=AnikiHelper, Path=OpenHelpLink[AboutMe]}"/>
+                                        <ButtonEx x:Name="HelpKofiButton" Style="{StaticResource HelpRowStyle}" Tag="&#xEB51;"
+                                                  Content="{DynamicResource LOCSupportMyWork}" Command="{PluginSettings Plugin=AnikiHelper, Path=OpenHelpLink[Kofi]}"/>
+                                    </StackPanel>
+                                    </Grid>
+                                </Border>
+
+                                <!-- Versions, handy when asking for help -->
+                                <Border Grid.Row="2" CornerRadius="{DynamicResource AnikiCornerRow}" BorderThickness="2" Padding="28,20,28,24"
+                                        Background="{DynamicResource AnikiSettingsFlatRowBackground}" BorderBrush="{DynamicResource AnikiSettingsFlatRowLine}">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+                                        <TextBlock Text="{DynamicResource Help_System}" Style="{DynamicResource TextBlockBaseStyle}" FontSize="20" FontWeight="SemiBold"/>
+                                        <TextBlock Grid.Row="1" Text="{DynamicResource Help_Theme}" Style="{StaticResource HelpVersionLabel}"/>
+                                        <TextBlock Grid.Row="1" Text="{PluginSettings Plugin=AnikiHelper, Path=HelpThemeVersion}" Style="{StaticResource HelpVersionValue}"/>
+                                        <TextBlock Grid.Row="2" Text="Aniki Helper" Style="{StaticResource HelpVersionLabel}"/>
+                                        <TextBlock Grid.Row="2" Text="{PluginSettings Plugin=AnikiHelper, Path=Version}" Style="{StaticResource HelpVersionValue}"/>
+                                        <TextBlock Grid.Row="3" Text="Playnite" Style="{StaticResource HelpVersionLabel}"/>
+                                        <TextBlock Grid.Row="3" Text="{PluginSettings Plugin=AnikiHelper, Path=HelpPlayniteVersion}" Style="{StaticResource HelpVersionValue}"/>
+                                    </Grid>
+                                </Border>
+                            </Grid>
+                        </Grid>
+
+                        <!-- Bottom bar -->
+                        <Grid Grid.Row="2" Margin="70,0,60,0">
+                            <TextBlock Text="{DynamicResource LOCThanks}"
+                                       FontSize="16"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextDetailBrush}"
+                                       VerticalAlignment="Center"/>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <ButtonEx Style="{DynamicResource ButtonBottomMenuDark}"
+                                          Tag="A"
+                                          Content="{DynamicResource LOCButtonPrompt_Select}"
+                                          Focusable="False"
+                                          IsTabStop="False"
+                                          IsHitTestVisible="False"/>
+                                <ButtonEx Style="{DynamicResource ButtonBottomMenuDark}"
+                                          Tag="B"
+                                          Content="{DynamicResource LOCBackLabel}"
+                                          Command="{PluginSettings Plugin=AnikiHelper, Path=ThemeBackCommand}"
+                                          Focusable="False"
+                                          IsTabStop="False"/>
+                            </StackPanel>
+                        </Grid>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+</ResourceDictionary>

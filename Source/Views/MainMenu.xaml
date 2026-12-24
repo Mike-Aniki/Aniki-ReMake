@@ -2,18 +2,18 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:pmrk="clr-namespace:Playnite.FullscreenApp.Markup;assembly=Playnite.FullscreenApp">
 
-    <!-- Style pour le cadre du menu principal -->
+    <!-- Main menu frame -->
     <Style x:Key="MainMenuBorder" TargetType="Border">
         <Setter Property="Tag" Value="{DynamicResource BackgroundImageIndex}" />
         <Setter Property="MinHeight" Value="1000" />
         <Setter Property="Width" Value="520" />
-        <Setter Property="CornerRadius" Value="8"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource AnikiCornerRow}"/>
         <Setter Property="Margin" Value="42,20,0,0" />
         <Setter Property="HorizontalAlignment" Value="Left" />
         <Setter Property="VerticalAlignment" Value="Top" />
-        <Setter Property="Background" Value="{DynamicResource OverlayMenu}"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource MenuBorderBrush}"/>
-        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Background" Value="{DynamicResource BackgroundMenu}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource AnikiSettingsFlatRowLine}"/>
+        <Setter Property="BorderThickness" Value="2"/>
         <Setter Property="Opacity" Value="1"/>
         <Setter Property="RenderTransform">
             <Setter.Value>
@@ -27,7 +27,7 @@
             <EventTrigger RoutedEvent="FrameworkElement.Loaded">
                 <BeginStoryboard x:Name="SB_MenuIn_Left">
                     <Storyboard FillBehavior="HoldEnd">
-                        <!-- colonne gauche -->
+                        <!-- Left column -->
                         <Int32Animation Storyboard.TargetProperty="(Grid.Column)"
                                         Duration="0:0:0" To="0"/>
 
@@ -284,100 +284,48 @@
         </Style.Triggers>
     </Style>
 
-    <!-- Style pour les boutons du menu principal -->
+    <!-- Main menu buttons -->
     <Style x:Key="MainMenuButton" BasedOn="{StaticResource {x:Type ButtonEx}}" TargetType="ButtonEx">
         <Setter Property="Height" Value="68"/>
         <Setter Property="Margin" Value="18,0,18,2"/>
-        <Setter Property="Padding" Value="0"/>
+        <Setter Property="Padding" Value="24,0,26,0"/>
         <Setter Property="Focusable" Value="True"/>
         <Setter Property="IsTabStop" Value="True"/>
         <Setter Property="KeyboardNavigation.IsTabStop" Value="True"/>
         <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-        <Setter Property="Background" Value="Transparent"/>
-        <Setter Property="BorderBrush" Value="Transparent"/>
-        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Background" Value="{DynamicResource AnikiSettingsFlatRowBackground}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource AnikiSettingsFlatRowLine}"/>
+        <Setter Property="BorderThickness" Value="2"/>
         <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
-        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        <Setter Property="FontFamily" Value="{DynamicResource FontMain}"/>
+        <Setter Property="FontSize" Value="22"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="HorizontalContentAlignment" Value="Left"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
-
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="ButtonEx">
-                    <Grid Background="{TemplateBinding Background}"
-                          ClipToBounds="True"
-                          SnapsToDevicePixels="True">
-
-                        <Border x:Name="MainBackground"
-                                Margin="0"
-                                CornerRadius="4"
-                                Background="{DynamicResource ButtonBackgroundFocus}"
-                                Visibility="Collapsed"/>
-
-                        <Border x:Name="MainBorder"
-                                Margin="0"
-                                BorderThickness="2"
-                                CornerRadius="4"
-                                BorderBrush="{DynamicResource FocusGameBorderBrush}"
-                                Visibility="Collapsed"/>
-
-                        <Border x:Name="FlashMenuBorder"
-                                Margin="0"
-                                CornerRadius="4"
-                                Style="{DynamicResource AnimatedFlashMenu}"
-                                Tag="False"
-                                Visibility="Collapsed"/>
-
-                        <ContentPresenter Margin="24,0,26,0"
-                                          VerticalAlignment="Center"
-                                          HorizontalAlignment="Left"
-                                          RecognizesAccessKey="True"
-                                          TextElement.FontFamily="{DynamicResource FontMain}"
-                                          TextElement.FontSize="22"
-                                          TextElement.FontWeight="SemiBold"
-                                          TextElement.Foreground="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=Foreground}"/>
-                    </Grid>
-
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="Name" Value="PART_ButtonKofi">
-                            <Setter Property="Visibility" Value="Collapsed" />
-                        </Trigger>
-                        <Trigger Property="Name" Value="PART_ButtonPatreon">
-                            <Setter Property="Visibility" Value="Collapsed" />
-                        </Trigger>
-                        <Trigger Property="Name" Value="PART_ButtonFeedback">
-                            <Setter Property="Visibility" Value="Collapsed" />
-                        </Trigger>
-
-                        <Trigger Property="IsEnabled" Value="False">
-                            <Setter Property="Opacity" Value="0.35"/>
-                        </Trigger>
-
-                        <Trigger Property="IsFocused" Value="True">
-                            <Setter TargetName="MainBackground" Property="Visibility" Value="Visible"/>
-                            <Setter TargetName="MainBorder" Property="Visibility" Value="Visible"/>
-                            <Setter TargetName="FlashMenuBorder" Property="Visibility" Value="Visible"/>
-                            <Setter TargetName="FlashMenuBorder" Property="Tag" Value="True"/>
-                            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
-                        </Trigger>
-
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="MainBackground" Property="Visibility" Value="Visible"/>
-                            <Setter TargetName="MainBorder" Property="Visibility" Value="Visible"/>
-                            <Setter TargetName="FlashMenuBorder" Property="Visibility" Value="Visible"/>
-                            <Setter TargetName="FlashMenuBorder" Property="Tag" Value="True"/>
-                        </Trigger>
-
-                        <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Opacity" Value="0.85"/>
-                        </Trigger>
-                    </ControlTemplate.Triggers>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
+        <Setter Property="Template" Value="{DynamicResource AnikiRowButtonTemplate}"/>
+        <Style.Triggers>
+            <Trigger Property="Name" Value="PART_ButtonKofi">
+                <Setter Property="Visibility" Value="Collapsed"/>
+            </Trigger>
+            <Trigger Property="Name" Value="PART_ButtonPatreon">
+                <Setter Property="Visibility" Value="Collapsed"/>
+            </Trigger>
+            <Trigger Property="Name" Value="PART_ButtonFeedback">
+                <Setter Property="Visibility" Value="Collapsed"/>
+            </Trigger>
+            <!-- Child profile: no way back to Desktop mode -->
+            <MultiDataTrigger>
+                <MultiDataTrigger.Conditions>
+                    <Condition Binding="{Binding Name, RelativeSource={RelativeSource Self}}" Value="PART_ButtonSwitchToDesktop"/>
+                    <Condition Binding="{PluginSettings Plugin=AnikiHelper, Path=IsChildAnikiProfile, FallbackValue=False}" Value="True"/>
+                </MultiDataTrigger.Conditions>
+                <Setter Property="Visibility" Value="Collapsed"/>
+            </MultiDataTrigger>
+        </Style.Triggers>
     </Style>
 
 
-    <!-- Modèle de l'en-tête du menu principal -->
+    <!-- Main menu header -->
     <DataTemplate x:Key="MainMenuHeaderTemplate">
         <Grid Height="82"
               Margin="0,0,0,14">
@@ -399,150 +347,258 @@
                     <Border Height="1"
                             VerticalAlignment="Center"
                             Opacity="0.90"
-                            Background="{DynamicResource SeparatorBrush}" />
+                            Background="{DynamicResource AnikiSettingsFlatRowLine}" />
                 </Grid>
 
             </StackPanel>
         </Grid>
     </DataTemplate>
 
-    <!-- Modèle de bouton pour accéder aux paramètres -->
+    <!-- Settings button -->
     <DataTemplate x:Key="MainMenuSettingsButtonTemplate">
         <StackPanel Orientation="Horizontal">
-            <TextBlock Text="&#xE713;" FontFamily="Segoe Fluent Icons" FontSize="24" Width="58" TextAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextBrush}"/>
+            <TextBlock Text="&#xE713;"
+                       FontFamily="Segoe Fluent Icons"
+                       FontSize="24"
+                       Width="58"
+                       TextAlignment="Center"
+                       VerticalAlignment="Center"
+                       Foreground="{DynamicResource TextBrush}"/>
             <TextBlock Text="{DynamicResource LOCSettingsLabel}" Style="{DynamicResource ButtonTextBlockBaseStyle}" VerticalAlignment="Center" />
         </StackPanel>
     </DataTemplate>
 
-    <!-- Modèle de bouton pour mettre à jour la bibliothèque -->
+    <!-- Update library button -->
     <DataTemplate x:Key="MainMenuLibUpdateButtonTemplate">
         <StackPanel Orientation="Horizontal">
-            <TextBlock Text="&#xE72C;" FontFamily="Segoe Fluent Icons" FontSize="24" Width="58" TextAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextBrush}"/>
+            <TextBlock Text="&#xE72C;"
+                       FontFamily="Segoe Fluent Icons"
+                       FontSize="24"
+                       Width="58"
+                       TextAlignment="Center"
+                       VerticalAlignment="Center"
+                       Foreground="{DynamicResource TextBrush}"/>
             <TextBlock Text="{DynamicResource LOCMenuReloadLibrary}" Style="{DynamicResource ButtonTextBlockBaseStyle}" VerticalAlignment="Center" />
         </StackPanel>
     </DataTemplate>
 
-    <!-- Modèle de bouton pour annuler la mise à jour de la bibliothèque -->
+    <!-- Cancel library update button -->
     <DataTemplate x:Key="MainMenuCancelLibUpdateButtonTemplate">
         <StackPanel Orientation="Horizontal">
-            <TextBlock Text="&#xE711;" FontFamily="Segoe Fluent Icons" FontSize="24" Width="58" TextAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextBrush}"/>
+            <TextBlock Text="&#xE711;"
+                       FontFamily="Segoe Fluent Icons"
+                       FontSize="24"
+                       Width="58"
+                       TextAlignment="Center"
+                       VerticalAlignment="Center"
+                       Foreground="{DynamicResource TextBrush}"/>
             <TextBlock Text="{DynamicResource LOCMenuCancelLibraryUpdate}" Style="{DynamicResource ButtonTextBlockBaseStyle}" VerticalAlignment="Center" />
         </StackPanel>
     </DataTemplate>
 
-    <!-- Modèle de bouton pour quitter Playnite -->
+    <!-- Exit button -->
     <DataTemplate x:Key="MainMenuExitPlayniteButtonTemplate">
         <StackPanel Orientation="Horizontal">
-            <TextBlock Text="&#xE8BB;" FontFamily="Segoe Fluent Icons" FontSize="24" Width="58" TextAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextBrush}"/>
+            <TextBlock Text="&#xE8BB;"
+                       FontFamily="Segoe Fluent Icons"
+                       FontSize="24"
+                       Width="58"
+                       TextAlignment="Center"
+                       VerticalAlignment="Center"
+                       Foreground="{DynamicResource TextBrush}"/>
             <TextBlock Text="{DynamicResource LOCExitPlaynite}" Style="{DynamicResource ButtonTextBlockBaseStyle}" VerticalAlignment="Center" />
         </StackPanel>
     </DataTemplate>
 
-    <!-- Modèle de bouton pour basculer vers le bureau -->
+    <!-- Desktop mode button -->
     <DataTemplate x:Key="MainMenuSwithDesktopButtonTemplate">
         <StackPanel Orientation="Horizontal">
-            <TextBlock Text="&#xE977;" FontFamily="Segoe Fluent Icons" FontSize="24" Width="58" TextAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextBrush}"/>
+            <TextBlock Text="&#xE977;"
+                       FontFamily="Segoe Fluent Icons"
+                       FontSize="24"
+                       Width="58"
+                       TextAlignment="Center"
+                       VerticalAlignment="Center"
+                       Foreground="{DynamicResource TextBrush}"/>
             <TextBlock Text="{DynamicResource LOCBackToDesktopMode}" Style="{DynamicResource ButtonTextBlockBaseStyle}" VerticalAlignment="Center" />
         </StackPanel>
     </DataTemplate>
 
-    <!-- Modèle de bouton pour sélectionner un jeu aléatoire -->
+    <!-- Random game button -->
     <DataTemplate x:Key="MainMenuRandomGameButtonTemplate">
         <StackPanel Orientation="Horizontal">
-            <TextBlock Text="&#xE8B1;" FontFamily="Segoe Fluent Icons" FontSize="24" Width="58" TextAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextBrush}"/>
+            <TextBlock Text="&#xE8B1;"
+                       FontFamily="Segoe Fluent Icons"
+                       FontSize="24"
+                       Width="58"
+                       TextAlignment="Center"
+                       VerticalAlignment="Center"
+                       Foreground="{DynamicResource TextBrush}"/>
             <TextBlock Text="{DynamicResource LOCMenuSelectRandomGame}" Style="{DynamicResource ButtonTextBlockBaseStyle}" VerticalAlignment="Center" />
         </StackPanel>
     </DataTemplate>
 
-    <!-- Modèle de bouton pour arrêter le système -->
+    <!-- Shutdown button -->
     <DataTemplate x:Key="MainMenuShutdowButtonTemplate">
-        <StackPanel Orientation="Horizontal" Visibility="Collapsed">
-            <TextBlock Text="&#xE7E8;" FontFamily="Segoe Fluent Icons" FontSize="24" Width="58" TextAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextBrush}"/>
+        <StackPanel Orientation="Horizontal">
+            <TextBlock Text="&#xE7E8;"
+                       FontFamily="Segoe Fluent Icons"
+                       FontSize="24"
+                       Width="58"
+                       TextAlignment="Center"
+                       VerticalAlignment="Center"
+                       Foreground="{DynamicResource TextBrush}"/>
             <TextBlock Text="{DynamicResource LOCMenuShutdownSystem}" Style="{DynamicResource ButtonTextBlockBaseStyle}" VerticalAlignment="Center" />
         </StackPanel>
     </DataTemplate>
 
-    <!-- Modèle de bouton pour suspendre le système -->
+    <!-- Sleep button -->
     <DataTemplate x:Key="MainMenuSuspendButtonTemplate">
         <StackPanel Orientation="Horizontal">
-            <TextBlock Text="&#xE708;" FontFamily="Segoe Fluent Icons" FontSize="24" Width="58" TextAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextBrush}"/>
+            <TextBlock Text="&#xE708;"
+                       FontFamily="Segoe Fluent Icons"
+                       FontSize="24"
+                       Width="58"
+                       TextAlignment="Center"
+                       VerticalAlignment="Center"
+                       Foreground="{DynamicResource TextBrush}"/>
             <TextBlock Text="{DynamicResource LOCMenuSuspendSystem}" Style="{DynamicResource ButtonTextBlockBaseStyle}" VerticalAlignment="Center" />
         </StackPanel>
     </DataTemplate>
 
-    <!-- Modèle de bouton pour hiberner le système -->
+    <!-- Hibernate button -->
     <DataTemplate x:Key="MainMenuHibernateButtonTemplate">
         <StackPanel Orientation="Horizontal">
-            <TextBlock Text="&#xE823;" FontFamily="Segoe Fluent Icons" FontSize="24" Width="58" TextAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextBrush}"/>
+            <TextBlock Text="&#xE823;"
+                       FontFamily="Segoe Fluent Icons"
+                       FontSize="24"
+                       Width="58"
+                       TextAlignment="Center"
+                       VerticalAlignment="Center"
+                       Foreground="{DynamicResource TextBrush}"/>
             <TextBlock Text="{DynamicResource LOCMenuHibernateSystem}" Style="{DynamicResource ButtonTextBlockBaseStyle}" VerticalAlignment="Center" />
         </StackPanel>
     </DataTemplate>
 
-    <!-- Modèle de bouton pour redémarrer le système -->
+    <!-- Restart button -->
     <DataTemplate x:Key="MainMenuRestartButtonTemplate">
         <StackPanel Orientation="Horizontal">
-            <TextBlock Text="&#xE72C;" FontFamily="Segoe Fluent Icons" FontSize="24" Width="58" TextAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextBrush}"/>
+            <TextBlock Text="&#xE72C;"
+                       FontFamily="Segoe Fluent Icons"
+                       FontSize="24"
+                       Width="58"
+                       TextAlignment="Center"
+                       VerticalAlignment="Center"
+                       Foreground="{DynamicResource TextBrush}"/>
             <TextBlock Text="{DynamicResource LOCMenuRestartSystem}" Style="{DynamicResource ButtonTextBlockBaseStyle}" VerticalAlignment="Center" />
         </StackPanel>
     </DataTemplate>
 
     <DataTemplate x:Key="MainMenuMinimizeButtonTemplate">
         <StackPanel Orientation="Horizontal">
-            <TextBlock Text="&#xE921;" FontFamily="Segoe Fluent Icons" FontSize="24" Width="58" TextAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextBrush}"/>
+            <TextBlock Text="&#xE921;"
+                       FontFamily="Segoe Fluent Icons"
+                       FontSize="24"
+                       Width="58"
+                       TextAlignment="Center"
+                       VerticalAlignment="Center"
+                       Foreground="{DynamicResource TextBrush}"/>
             <TextBlock Text="{DynamicResource LOCMinimize}" Style="{DynamicResource ButtonTextBlockBaseStyle}" VerticalAlignment="Center" />
         </StackPanel>
     </DataTemplate>
 
-    <!-- Modèle de bouton pour accéder à l'aide -->
+    <!-- Help button -->
     <DataTemplate x:Key="MainMenuHelpButtonTemplate">
         <StackPanel Orientation="Horizontal">
-            <TextBlock Text="&#xE897;" FontFamily="Segoe Fluent Icons" FontSize="24" Width="58" TextAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextBrush}"/>
+            <TextBlock Text="&#xE897;"
+                       FontFamily="Segoe Fluent Icons"
+                       FontSize="24"
+                       Width="58"
+                       TextAlignment="Center"
+                       VerticalAlignment="Center"
+                       Foreground="{DynamicResource TextBrush}"/>
             <TextBlock Text="{DynamicResource LOCMenuHelpTitle}" Style="{DynamicResource ButtonTextBlockBaseStyle}" VerticalAlignment="Center" />
         </StackPanel>
     </DataTemplate>
 
-    <!-- Modèle de bouton pour supporter sur Patreon -->
+    <!-- Patreon button -->
     <DataTemplate x:Key="MainMenuPatreonButtonTemplate">
         <StackPanel Orientation="Horizontal" Focusable="False">
-            <TextBlock Text="&#xEB52;" FontFamily="Segoe Fluent Icons" FontSize="24" Width="58" TextAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextBrush}"/>
+            <TextBlock Text="&#xEB52;"
+                       FontFamily="Segoe Fluent Icons"
+                       FontSize="24"
+                       Width="58"
+                       TextAlignment="Center"
+                       VerticalAlignment="Center"
+                       Foreground="{DynamicResource TextBrush}"/>
             <TextBlock Text="{DynamicResource LOCMenuPatreonSupport}" Style="{DynamicResource ButtonTextBlockBaseStyle}" VerticalAlignment="Center" />
         </StackPanel>
     </DataTemplate>
 
-    <!-- Modèle de bouton pour les Clients Externe -->
+    <!-- External clients button -->
     <DataTemplate x:Key="MainMenuClientsButtonTemplate">
         <StackPanel Orientation="Horizontal">
-            <TextBlock Text="&#xE8CC;" FontFamily="Segoe Fluent Icons" FontSize="24" Width="58" TextAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextBrush}"/>
+            <TextBlock Text="&#xE8CC;"
+                       FontFamily="Segoe Fluent Icons"
+                       FontSize="24"
+                       Width="58"
+                       TextAlignment="Center"
+                       VerticalAlignment="Center"
+                       Foreground="{DynamicResource TextBrush}"/>
             <TextBlock Text="{DynamicResource LOCMenuOpenClient}" Style="{DynamicResource ButtonTextBlockBaseStyle}" VerticalAlignment="Center" />
         </StackPanel>
     </DataTemplate>
 
-    <!-- Modèle de bouton pour les Outils -->
+    <!-- Tools button -->
     <DataTemplate x:Key="MainMenuToolsButtonTemplate">
         <StackPanel Orientation="Horizontal">
-            <TextBlock Text="&#xE90F;" FontFamily="Segoe Fluent Icons" FontSize="24" Width="58" TextAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextBrush}"/>
+            <TextBlock Text="&#xE90F;"
+                       FontFamily="Segoe Fluent Icons"
+                       FontSize="24"
+                       Width="58"
+                       TextAlignment="Center"
+                       VerticalAlignment="Center"
+                       Foreground="{DynamicResource TextBrush}"/>
             <TextBlock Text="{DynamicResource LOCMenuTools}" Style="{DynamicResource ButtonTextBlockBaseStyle}" VerticalAlignment="Center" />
         </StackPanel>
     </DataTemplate>
 
-    <!-- Modèle de bouton pour les extensions -->
+    <!-- Extensions button -->
     <DataTemplate x:Key="MainMenuExtensionsButtonTemplate">
         <StackPanel Orientation="Horizontal">
-            <TextBlock Text="&#xECAA;" FontFamily="Segoe Fluent Icons" FontSize="24" Width="58" TextAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextBrush}"/>
+            <TextBlock Text="&#xECAA;"
+                       FontFamily="Segoe Fluent Icons"
+                       FontSize="24"
+                       Width="58"
+                       TextAlignment="Center"
+                       VerticalAlignment="Center"
+                       Foreground="{DynamicResource TextBrush}"/>
             <TextBlock Text="{DynamicResource LOCExtensions}" Style="{DynamicResource ButtonTextBlockBaseStyle}" VerticalAlignment="Center" />
         </StackPanel>
     </DataTemplate>
 
     <DataTemplate x:Key="MainMenuLockSystemButtonTemplate">
         <StackPanel Orientation="Horizontal">
-            <TextBlock Text="&#xE72E;" FontFamily="Segoe Fluent Icons" FontSize="24" Width="58" TextAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextBrush}"/>
+            <TextBlock Text="&#xE72E;"
+                       FontFamily="Segoe Fluent Icons"
+                       FontSize="24"
+                       Width="58"
+                       TextAlignment="Center"
+                       VerticalAlignment="Center"
+                       Foreground="{DynamicResource TextBrush}"/>
             <TextBlock Text="{DynamicResource LOCMenuLockSystem}" Style="{DynamicResource ButtonTextBlockBaseStyle}" VerticalAlignment="Center" />
         </StackPanel>
     </DataTemplate>
 
     <DataTemplate x:Key="MainMenuLogoutUserButtonTemplate">
         <StackPanel Orientation="Horizontal">
-            <TextBlock Text="&#xE7E8;" FontFamily="Segoe Fluent Icons" FontSize="24" Width="58" TextAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextBrush}"/>
+            <TextBlock Text="&#xE7E8;"
+                       FontFamily="Segoe Fluent Icons"
+                       FontSize="24"
+                       Width="58"
+                       TextAlignment="Center"
+                       VerticalAlignment="Center"
+                       Foreground="{DynamicResource TextBrush}"/>
             <TextBlock Text="{DynamicResource LOCMenuLogoutUser}" Style="{DynamicResource ButtonTextBlockBaseStyle}" VerticalAlignment="Center" />
         </StackPanel>
     </DataTemplate>

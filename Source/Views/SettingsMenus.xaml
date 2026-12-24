@@ -2,7 +2,7 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
 
-    <!-- Style pour du menu de réglages -->
+    <!-- Settings menu -->
     <Style x:Key="SettingsMenuBorder" TargetType="Border">
         <Setter Property="Tag" Value="{DynamicResource BackgroundImageIndex}" />
         <Setter Property="Height" Value="1000" />
@@ -27,7 +27,7 @@
             <EventTrigger RoutedEvent="FrameworkElement.Loaded">
                 <BeginStoryboard x:Name="SB_MenuIn_Left">
                     <Storyboard FillBehavior="HoldEnd">
-                        <!-- colonne gauche -->
+                        <!-- Left column -->
                         <Int32Animation Storyboard.TargetProperty="(Grid.Column)"
                                         Duration="0:0:0" To="0"/>
 
@@ -285,7 +285,7 @@
                 <Setter Property="Opacity" Value="1" />
             </DataTrigger>
 
-            <!-- Rare / Lucky Mode background override -->
+            <!-- Lucky Mode background -->
             <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=IsLuckyDay}" Value="True">
                 <Setter Property="Background" Value="{DynamicResource SettingActiveVisualPackBackground}"/>
                 <Setter Property="Opacity" Value="1"/>
@@ -526,7 +526,7 @@
                 <Setter Property="Opacity" Value="1" />
             </DataTrigger>
 
-            <!-- Rare / Lucky Mode background override -->
+            <!-- Lucky Mode background -->
             <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=IsLuckyDay}" Value="True">
                 <Setter Property="Background" Value="{DynamicResource FrameSettingActiveVisualPackBackground}"/>
                 <Setter Property="Opacity" Value="1"/>
@@ -546,9 +546,9 @@
         </Style.Triggers>
     </Style>
 
-    <!-- Style pour les boutons du menu de Gauche -->
+    <!-- Left menu buttons -->
     <Style x:Key="SettingsMenuButton" BasedOn="{StaticResource {x:Type Button}}" TargetType="Button">
-        <!-- Propriétés de base -->
+        <!-- Base properties -->
         <Setter Property="Height" Value="72"/>
         <Setter Property="Margin" Value="18,0,18,2"/>
         <Setter Property="Padding" Value="0"/>
@@ -572,7 +572,7 @@
                         <Border x:Name="MainBackground"
                                 Margin="0"
                                 CornerRadius="4"
-                                Background="{DynamicResource ButtonBackgroundFocus}"
+                                Background="{DynamicResource AnikiSettingsFlatRowFocus}"
                                 Visibility="Collapsed"/>
 
                         <Border x:Name="MainBorder"
@@ -628,7 +628,7 @@
         </Style.Triggers>
     </Style>
 
-    <!-- Modèle de données pour l'en-tête du menu de réglages -->
+    <!-- Settings menu header -->
     <DataTemplate x:Key="SettingsMenuHeaderTemplate">
         <Grid Height="82"
               Margin="0,0,0,14">
@@ -657,7 +657,7 @@
         </Grid>
     </DataTemplate>
 
-    <!-- Header du sous-menu Aniki Theme Settings -->
+    <!-- Theme Settings header -->
     <DataTemplate x:Key="AnikiThemeSettingsCategoryMenuHeaderTemplate">
         <Grid Height="82"
               Margin="0,0,0,14">
@@ -665,7 +665,7 @@
             <StackPanel VerticalAlignment="Bottom"
                         HorizontalAlignment="Stretch">
 
-                <!-- Titre -->
+                <!-- Title -->
                 <TextBlock Text="{DynamicResource LOCThemeCustomization}"
                            HorizontalAlignment="Center"
                            VerticalAlignment="Center"
@@ -700,24 +700,24 @@
         <Setter Property="FontSize" Value="24"/>
     </Style>
 
-    <!-- Bouton Back du sous-menu Aniki Theme Settings -->
+    <!-- Theme Settings back button -->
     <Style x:Key="AnikiThemeSettingsCategoryMenuBackButtonStyle"
            TargetType="Button"
            BasedOn="{StaticResource SettingsMenuButton}">
         <Setter Property="Margin" Value="5,10,0,35"/>
     </Style>
 
-    <!-- Épaisseur pour l'espacement des éléments de section -->
+    <!-- Section spacing -->
     <Thickness x:Key="SettingsSectionItemSpacing">10,20,10,20</Thickness>
 
-    <!-- Style pour le curseur de section -->
+    <!-- Section slider -->
     <Style x:Key="SettingsSectionSlider" TargetType="SliderEx" BasedOn="{StaticResource {x:Type SliderEx}}">
         <Setter Property="Width" Value="420" />
         <Setter Property="Margin" Value="0,6,0,6"/>
         <Setter Property="HorizontalAlignment" Value="Left"/>
     </Style>
 
-    <!-- Style pour la case à cocher de section -->
+    <!-- Section check box -->
     <Style x:Key="SettingsSectionCheckbox" TargetType="CheckBoxEx">
         <Setter Property="Margin" Value="{DynamicResource SettingsSectionItemSpacing}" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
@@ -732,9 +732,25 @@
             <Setter.Value>
                 <ControlTemplate TargetType="CheckBox">
                     <Grid Background="{TemplateBinding Background}">
-                        <Border x:Name="MainBackground" Margin="0" CornerRadius="{DynamicResource Corner}" Background="{DynamicResource ButtonBackgroundFocus}" Tag="False" Visibility="Collapsed" />
-                        <Border x:Name="MainBorder" Margin="0" BorderThickness="3" CornerRadius="{DynamicResource Corner}" BorderBrush="{DynamicResource FocusGameBorderBrush}" Tag="False" Visibility="Collapsed" />
-                        <Border x:Name="FlashMenuBorder" Margin="0" CornerRadius="{DynamicResource Corner}" Style="{DynamicResource AnimatedFlashMenu}" Tag="False" Visibility="Collapsed">
+                        <Border x:Name="MainBackground"
+                                Margin="0"
+                                CornerRadius="{DynamicResource Corner}"
+                                Background="{DynamicResource AnikiSettingsFlatRowFocus}"
+                                Tag="False"
+                                Visibility="Collapsed"/>
+                        <Border x:Name="MainBorder"
+                                Margin="0"
+                                BorderThickness="3"
+                                CornerRadius="{DynamicResource Corner}"
+                                BorderBrush="{DynamicResource FocusGameBorderBrush}"
+                                Tag="False"
+                                Visibility="Collapsed"/>
+                        <Border x:Name="FlashMenuBorder"
+                                Margin="0"
+                                CornerRadius="{DynamicResource Corner}"
+                                Style="{DynamicResource AnimatedFlashMenu}"
+                                Tag="False"
+                                Visibility="Collapsed">
                         </Border>
                         <Grid Margin="10,0">
                             <Grid.ColumnDefinitions>
@@ -802,7 +818,7 @@
         <Setter Property="FontSize" Value="22" />
     </Style>
 
-    <!-- Style pour la liste déroulante de section -->
+    <!-- Section combo box -->
     <Style x:Key="SettingsSectionCombobox" TargetType="ComboBoxEx" BasedOn="{StaticResource {x:Type ComboBoxEx}}">
         <Setter Property="MinWidth" Value="400"/>
         <Setter Property="FontSize" Value="22"/>
@@ -810,7 +826,7 @@
         <Setter Property="HorizontalAlignment" Value="Left"/>
     </Style>
 
-    <!-- Style pour le texte de section -->
+    <!-- Section text -->
     <Style x:Key="SettingsSectionText" TargetType="TextBlock" BasedOn="{StaticResource TextBlockBaseStyle}">
         <Setter Property="VerticalAlignment" Value="Center"/>
         <Setter Property="HorizontalAlignment" Value="Left"/>
@@ -855,118 +871,320 @@
         </StackPanel>
     </DataTemplate>
 
-    <!-- Modèle de données pour le bouton "General" -->
+    <!-- General button -->
     <DataTemplate x:Key="SettingsMenuGeneralButtonTemplate">
         <StackPanel Orientation="Horizontal">
-            <TextBlock Text="&#xE713;" FontFamily="{DynamicResource FontIcons}" FontSize="24" Width="58" TextAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextBrush}"/>
-            <TextBlock Text="{DynamicResource LOCSettingsFSSectionGeneral}" Style="{DynamicResource ButtonTextBlockBaseStyle}" VerticalAlignment="Center" FontSize="22" Margin="5,0,0,0"/>
+            <TextBlock Text="&#xE713;"
+                       FontFamily="{DynamicResource FontIcons}"
+                       FontSize="24"
+                       Width="58"
+                       TextAlignment="Center"
+                       VerticalAlignment="Center"
+                       Foreground="{DynamicResource TextBrush}"/>
+            <TextBlock Text="{DynamicResource LOCSettingsFSSectionGeneral}"
+                       Style="{DynamicResource ButtonTextBlockBaseStyle}"
+                       VerticalAlignment="Center"
+                       FontSize="22"
+                       Margin="5,0,0,0"/>
         </StackPanel>
     </DataTemplate>
 
-    <!-- Texte du bouton "Visuals" -->
+    <!-- "Visuals" button text -->
     <DataTemplate x:Key="SettingsMenuVisualsButtonTemplate">
         <StackPanel Orientation="Horizontal">
-            <TextBlock Text="&#xEB9F;" FontFamily="{DynamicResource FontIcons}" FontSize="24" Width="58" TextAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextBrush}"/>
-            <TextBlock Text="{DynamicResource LOCSettingsFSSectionVisuals}" Style="{DynamicResource ButtonTextBlockBaseStyle}" FontSize="22" VerticalAlignment="Center" Margin="5,0,0,0"/>
+            <TextBlock Text="&#xEB9F;"
+                       FontFamily="{DynamicResource FontIcons}"
+                       FontSize="24"
+                       Width="58"
+                       TextAlignment="Center"
+                       VerticalAlignment="Center"
+                       Foreground="{DynamicResource TextBrush}"/>
+            <TextBlock Text="{DynamicResource LOCSettingsFSSectionVisuals}"
+                       Style="{DynamicResource ButtonTextBlockBaseStyle}"
+                       FontSize="22"
+                       VerticalAlignment="Center"
+                       Margin="5,0,0,0"/>
         </StackPanel>
     </DataTemplate>
 
-    <!-- Texte du bouton "Audio" -->
+    <!-- "Audio" button text -->
     <DataTemplate x:Key="SettingsMenuAudioButtonTemplate">
         <StackPanel Orientation="Horizontal">
-            <TextBlock Text="&#xE8D6;" FontFamily="{DynamicResource FontIcons}" FontSize="24" Width="58" TextAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextBrush}"/>
-            <TextBlock Text="{DynamicResource LOCSettingsFSSectionAudio}" Style="{DynamicResource ButtonTextBlockBaseStyle}" FontSize="22" VerticalAlignment="Center" Margin="5,0,0,0"/>
+            <TextBlock Text="&#xE8D6;"
+                       FontFamily="{DynamicResource FontIcons}"
+                       FontSize="24"
+                       Width="58"
+                       TextAlignment="Center"
+                       VerticalAlignment="Center"
+                       Foreground="{DynamicResource TextBrush}"/>
+            <TextBlock Text="{DynamicResource LOCSettingsFSSectionAudio}"
+                       Style="{DynamicResource ButtonTextBlockBaseStyle}"
+                       FontSize="22"
+                       VerticalAlignment="Center"
+                       Margin="5,0,0,0"/>
         </StackPanel>
     </DataTemplate>
 
-    <!-- Texte du bouton "Theme Settings" -->
+    <!-- "Theme Settings" button text -->
     <DataTemplate x:Key="SettingsMenuAnikiThemeSettingsButtonTemplate">
         <StackPanel Orientation="Horizontal">
-            <TextBlock Text="&#xE771;" FontFamily="{DynamicResource FontIcons}" FontSize="24" Width="58" TextAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextBrush}"/>
+            <TextBlock Text="&#xE771;"
+                       FontFamily="{DynamicResource FontIcons}"
+                       FontSize="24"
+                       Width="58"
+                       TextAlignment="Center"
+                       VerticalAlignment="Center"
+                       Foreground="{DynamicResource TextBrush}"/>
             <TextBlock Text="{DynamicResource LOCCustomization}" Style="{DynamicResource ButtonTextBlockBaseStyle}" FontSize="22" VerticalAlignment="Center" Margin="5,0,0,0"/>
         </StackPanel>
     </DataTemplate>
 
-    <!-- Texte du bouton "Aniki Helper" -->
+    <!-- "Aniki Helper" button text -->
     <DataTemplate x:Key="SettingsMenuAnikiHelperButtonTemplate">
         <StackPanel Orientation="Horizontal">
-            <TextBlock Text="&#xE897;" FontFamily="{DynamicResource FontIcons}" FontSize="24" Width="58" TextAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextBrush}"/>
+            <TextBlock Text="&#xE897;"
+                       FontFamily="{DynamicResource FontIcons}"
+                       FontSize="24"
+                       Width="58"
+                       TextAlignment="Center"
+                       VerticalAlignment="Center"
+                       Foreground="{DynamicResource TextBrush}"/>
             <TextBlock Text="Aniki Helper" Style="{DynamicResource ButtonTextBlockBaseStyle}" FontSize="22" VerticalAlignment="Center" Margin="5,0,0,0"/>
         </StackPanel>
     </DataTemplate>
 
-    <!-- Texte du bouton "Layout" -->
+    <!-- "Layout" button text -->
     <DataTemplate x:Key="SettingsMenuLayoutButtonTemplate">
         <StackPanel Orientation="Horizontal">
-            <TextBlock Text="&#xE8A9;" FontFamily="{DynamicResource FontIcons}" FontSize="24" Width="58" TextAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextBrush}"/>
-            <TextBlock Text="{DynamicResource LOCSettingsFSSectionLayout}" Style="{DynamicResource ButtonTextBlockBaseStyle}" FontSize="22" VerticalAlignment="Center" Margin="5,0,0,0"/>
+            <TextBlock Text="&#xE8A9;"
+                       FontFamily="{DynamicResource FontIcons}"
+                       FontSize="24"
+                       Width="58"
+                       TextAlignment="Center"
+                       VerticalAlignment="Center"
+                       Foreground="{DynamicResource TextBrush}"/>
+            <TextBlock Text="{DynamicResource LOCSettingsFSSectionLayout}"
+                       Style="{DynamicResource ButtonTextBlockBaseStyle}"
+                       FontSize="22"
+                       VerticalAlignment="Center"
+                       Margin="5,0,0,0"/>
         </StackPanel>
     </DataTemplate>
 
-    <!-- Texte du bouton "Menus" -->
+    <!-- "Menus" button text -->
     <DataTemplate x:Key="SettingsMenuMenusButtonTemplate">
         <StackPanel Orientation="Horizontal">
-            <TextBlock Text="&#xE700;" FontFamily="{DynamicResource FontIcons}" FontSize="24" Width="58" TextAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextBrush}"/>
-            <TextBlock Text="{DynamicResource LOCSettingsFSSectionMenus}" Style="{DynamicResource ButtonTextBlockBaseStyle}" FontSize="22" VerticalAlignment="Center" Margin="5,0,0,0"/>
+            <TextBlock Text="&#xE700;"
+                       FontFamily="{DynamicResource FontIcons}"
+                       FontSize="24"
+                       Width="58"
+                       TextAlignment="Center"
+                       VerticalAlignment="Center"
+                       Foreground="{DynamicResource TextBrush}"/>
+            <TextBlock Text="{DynamicResource LOCSettingsFSSectionMenus}"
+                       Style="{DynamicResource ButtonTextBlockBaseStyle}"
+                       FontSize="22"
+                       VerticalAlignment="Center"
+                       Margin="5,0,0,0"/>
         </StackPanel>
     </DataTemplate>
 
-    <!-- Texte du bouton "Input" -->
+    <!-- "Input" button text -->
     <DataTemplate x:Key="SettingsMenuInputButtonTemplate">
         <StackPanel Orientation="Horizontal">
-            <TextBlock Text="&#xE765;" FontFamily="{DynamicResource FontIcons}" FontSize="24" Width="58" TextAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextBrush}"/>
+            <TextBlock Text="&#xE765;"
+                       FontFamily="{DynamicResource FontIcons}"
+                       FontSize="24"
+                       Width="58"
+                       TextAlignment="Center"
+                       VerticalAlignment="Center"
+                       Foreground="{DynamicResource TextBrush}"/>
             <TextBlock Text="{DynamicResource LOCSettingsFSSection}" Style="{DynamicResource ButtonTextBlockBaseStyle}" FontSize="22" VerticalAlignment="Center" Margin="5,0,0,0"/>
         </StackPanel>
     </DataTemplate>
 
-    <!-- Texte du bouton "Categorie" -->
+    <!-- "Category" button text -->
 
     <DataTemplate x:Key="ThemeSettingCategoryAppearanceTemplate">
         <StackPanel Orientation="Horizontal">
-            <TextBlock Text="&#xE790;" FontFamily="{DynamicResource FontIcons}" FontSize="24" Width="58" TextAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextBrush}"/>
-            <TextBlock Text="{DynamicResource LOCAnikiThemeSettingsCategoryAppearance}" Style="{DynamicResource ButtonTextBlockBaseStyle}" FontSize="22" VerticalAlignment="Center" Margin="5,0,0,0"/>
+            <TextBlock Text="&#xE790;"
+                       FontFamily="{DynamicResource FontIcons}"
+                       FontSize="24"
+                       Width="58"
+                       TextAlignment="Center"
+                       VerticalAlignment="Center"
+                       Foreground="{DynamicResource TextBrush}"/>
+            <TextBlock Text="{DynamicResource LOCAnikiThemeSettingsCategoryAppearance}"
+                       Style="{DynamicResource ButtonTextBlockBaseStyle}"
+                       FontSize="22"
+                       VerticalAlignment="Center"
+                       Margin="5,0,0,0"/>
         </StackPanel>
     </DataTemplate>
 
     <DataTemplate x:Key="ThemeSettingCategoryInterfaceTemplate">
         <StackPanel Orientation="Horizontal">
-            <TextBlock Text="&#xE74C;" FontFamily="{DynamicResource FontIcons}" FontSize="24" Width="58" TextAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextBrush}"/>
-            <TextBlock Text="{DynamicResource LOCAnikiThemeSettingsInterface}" Style="{DynamicResource ButtonTextBlockBaseStyle}" FontSize="22" VerticalAlignment="Center" Margin="5,0,0,0"/>
+            <TextBlock Text="&#xE74C;"
+                       FontFamily="{DynamicResource FontIcons}"
+                       FontSize="24"
+                       Width="58"
+                       TextAlignment="Center"
+                       VerticalAlignment="Center"
+                       Foreground="{DynamicResource TextBrush}"/>
+            <TextBlock Text="{DynamicResource LOCAnikiThemeSettingsInterface}"
+                       Style="{DynamicResource ButtonTextBlockBaseStyle}"
+                       FontSize="22"
+                       VerticalAlignment="Center"
+                       Margin="5,0,0,0"/>
         </StackPanel>
     </DataTemplate>
 
     <DataTemplate x:Key="ThemeSettingCategoryMainViewTemplate">
         <StackPanel Orientation="Horizontal">
-            <TextBlock Text="&#xE80F;" FontFamily="{DynamicResource FontIcons}" FontSize="24" Width="58" TextAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextBrush}"/>
-            <TextBlock Text="{DynamicResource LOCAnikiThemeSettingsCategoryMainView}" Style="{DynamicResource ButtonTextBlockBaseStyle}" FontSize="22" VerticalAlignment="Center" Margin="5,0,0,0"/>
+            <TextBlock Text="&#xE80F;"
+                       FontFamily="{DynamicResource FontIcons}"
+                       FontSize="24"
+                       Width="58"
+                       TextAlignment="Center"
+                       VerticalAlignment="Center"
+                       Foreground="{DynamicResource TextBrush}"/>
+            <TextBlock Text="{DynamicResource LOCAnikiThemeSettingsCategoryMainView}"
+                       Style="{DynamicResource ButtonTextBlockBaseStyle}"
+                       FontSize="22"
+                       VerticalAlignment="Center"
+                       Margin="5,0,0,0"/>
         </StackPanel>
     </DataTemplate>
 
     <DataTemplate x:Key="ThemeSettingCategoryGameDetailsTemplate">
         <StackPanel Orientation="Horizontal">
-            <TextBlock Text="&#xE946;" FontFamily="{DynamicResource FontIcons}" FontSize="24" Width="58" TextAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextBrush}"/>
-            <TextBlock Text="{DynamicResource LOCAnikiThemeSettingsCategoryDetailsView}" Style="{DynamicResource ButtonTextBlockBaseStyle}" FontSize="22" VerticalAlignment="Center" Margin="5,0,0,0"/>
+            <TextBlock Text="&#xE946;"
+                       FontFamily="{DynamicResource FontIcons}"
+                       FontSize="24"
+                       Width="58"
+                       TextAlignment="Center"
+                       VerticalAlignment="Center"
+                       Foreground="{DynamicResource TextBrush}"/>
+            <TextBlock Text="{DynamicResource LOCAnikiThemeSettingsCategoryDetailsView}"
+                       Style="{DynamicResource ButtonTextBlockBaseStyle}"
+                       FontSize="22"
+                       VerticalAlignment="Center"
+                       Margin="5,0,0,0"/>
         </StackPanel>
     </DataTemplate>
 
     <DataTemplate x:Key="ThemeSettingCategoryCoversTemplate">
         <StackPanel Orientation="Horizontal">
-            <TextBlock Text="&#xE75A;" FontFamily="{DynamicResource FontIcons}" FontSize="24" Width="58" TextAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextBrush}"/>
-            <TextBlock Text="{DynamicResource LOCAnikiThemeSettingsCovers}" Style="{DynamicResource ButtonTextBlockBaseStyle}" FontSize="22" VerticalAlignment="Center" Margin="5,0,0,0"/>
+            <TextBlock Text="&#xE75A;"
+                       FontFamily="{DynamicResource FontIcons}"
+                       FontSize="24"
+                       Width="58"
+                       TextAlignment="Center"
+                       VerticalAlignment="Center"
+                       Foreground="{DynamicResource TextBrush}"/>
+            <TextBlock Text="{DynamicResource LOCAnikiThemeSettingsCovers}"
+                       Style="{DynamicResource ButtonTextBlockBaseStyle}"
+                       FontSize="22"
+                       VerticalAlignment="Center"
+                       Margin="5,0,0,0"/>
         </StackPanel>
     </DataTemplate>
 
     <DataTemplate x:Key="ThemeSettingCategoryBackgroundsVideosTemplate">
         <StackPanel Orientation="Horizontal">
-            <TextBlock Text="&#xEB9F;" FontFamily="{DynamicResource FontIcons}" FontSize="24" Width="58" TextAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextBrush}"/>
-            <TextBlock Text="{DynamicResource LOCAnikiThemeSettingsCategoryBackgroundsVideos}" Style="{DynamicResource ButtonTextBlockBaseStyle}" FontSize="22" VerticalAlignment="Center" Margin="5,0,0,0"/>
+            <TextBlock Text="&#xEB9F;"
+                       FontFamily="{DynamicResource FontIcons}"
+                       FontSize="24"
+                       Width="58"
+                       TextAlignment="Center"
+                       VerticalAlignment="Center"
+                       Foreground="{DynamicResource TextBrush}"/>
+            <TextBlock Text="{DynamicResource LOCAnikiThemeSettingsCategoryBackgroundsVideos}"
+                       Style="{DynamicResource ButtonTextBlockBaseStyle}"
+                       FontSize="22"
+                       VerticalAlignment="Center"
+                       Margin="5,0,0,0"/>
         </StackPanel>
     </DataTemplate>
 
     <DataTemplate x:Key="ThemeSettingCategoryAchievementsTemplate">
         <StackPanel Orientation="Horizontal">
-            <TextBlock Text="&#xe903;" FontFamily="{DynamicResource FontIcomoon}" FontSize="24" Width="58" TextAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextBrush}"/>
-            <TextBlock Text="{DynamicResource LOCAnikiThemeSettingsCategoryAchievements}" Style="{DynamicResource ButtonTextBlockBaseStyle}" FontSize="22" VerticalAlignment="Center" Margin="5,0,0,0"/>
+            <TextBlock Text="&#xe903;"
+                       FontFamily="{DynamicResource FontIcomoon}"
+                       FontSize="24"
+                       Width="58"
+                       TextAlignment="Center"
+                       VerticalAlignment="Center"
+                       Foreground="{DynamicResource TextBrush}"/>
+            <TextBlock Text="{DynamicResource LOCAnikiThemeSettingsCategoryAchievements}"
+                       Style="{DynamicResource ButtonTextBlockBaseStyle}"
+                       FontSize="22"
+                       VerticalAlignment="Center"
+                       Margin="5,0,0,0"/>
         </StackPanel>
     </DataTemplate>
+    <!-- Aniki "A", in the text colour so it follows light themes -->
+    <ControlTemplate x:Key="AnikiSettingsMarkTemplate" TargetType="ContentControl">
+        <Rectangle Width="88" Height="80" Opacity="0.15" Fill="{DynamicResource TextBrush}">
+            <Rectangle.OpacityMask>
+                <ImageBrush ImageSource="{ThemeFile 'Images/AnikiMark.png'}" Stretch="Uniform"/>
+            </Rectangle.OpacityMask>
+        </Rectangle>
+    </ControlTemplate>
+    <ControlTemplate x:Key="AnikiSettingsConsoleFooterTemplate" TargetType="ContentControl">
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+            <ButtonEx Style="{DynamicResource ButtonBottomMenuDark}"
+                      Tag="Y"
+                      Command="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"
+                      Cursor="Hand"
+                      Content="{DynamicResource LOCConsoleFinderShortcut}"
+                      Focusable="False"
+                      IsTabStop="False"/>
+            <ButtonEx Style="{DynamicResource ButtonBottomMenuTriggers}" Content="{DynamicResource LOCSwitchSection}" Focusable="False" IsTabStop="False" IsHitTestVisible="False"/>
+            <ButtonEx Style="{DynamicResource ButtonBottomMenuDark}"
+                      Tag="A"
+                      Content="{DynamicResource LOCButtonPrompt_Select}"
+                      Focusable="False"
+                      IsTabStop="False"
+                      IsHitTestVisible="False"/>
+            <ButtonEx Style="{DynamicResource ButtonBottomMenuDark}" Tag="B" Content="{DynamicResource LOCBackLabel}" Focusable="False" IsTabStop="False" IsHitTestVisible="False"/>
+        </StackPanel>
+    </ControlTemplate>
+    <ControlTemplate x:Key="AnikiSettingsFinderFooterTemplate" TargetType="ContentControl">
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" IsHitTestVisible="False">
+            <ButtonEx Style="{DynamicResource ButtonBottomMenuDark}" Tag="A" Content="{DynamicResource LOCButtonPrompt_Select}" Focusable="False" IsTabStop="False"/>
+            <ButtonEx Style="{DynamicResource ButtonBottomMenuDark}" Tag="B" Content="{DynamicResource LOCBackLabel}" Focusable="False" IsTabStop="False"/>
+        </StackPanel>
+    </ControlTemplate>
+    <ControlTemplate x:Key="AnikiSettingsRandomPoolFooterTemplate" TargetType="ContentControl">
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+            <ButtonEx Style="{DynamicResource ButtonBottomMenuDark}"
+                      Tag="X"
+                      Content="{DynamicResource LoginRandomPool_SelectAll}"
+                      Command="{Binding SelectAll}"
+                      Focusable="False"
+                      IsTabStop="False"
+                      Cursor="Hand"/>
+            <ButtonEx Style="{DynamicResource ButtonBottomMenuDark}"
+                      Tag="Y"
+                      Content="{DynamicResource LoginRandomPool_ClearAll}"
+                      Command="{Binding ClearAll}"
+                      Focusable="False"
+                      IsTabStop="False"
+                      Cursor="Hand"/>
+            <ButtonEx Style="{DynamicResource ButtonBottomMenuDark}"
+                      Tag="A"
+                      Content="{DynamicResource LoginRandomPool_Toggle}"
+                      Focusable="False"
+                      IsTabStop="False"
+                      IsHitTestVisible="False"/>
+            <ButtonEx Style="{DynamicResource ButtonBottomMenuDark}"
+                      Tag="B"
+                      Content="{DynamicResource LOCBackLabel}"
+                      Command="{Binding Close}"
+                      Focusable="False"
+                      IsTabStop="False"
+                      Cursor="Hand"/>
+        </StackPanel>
+    </ControlTemplate>
 </ResourceDictionary>

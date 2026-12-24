@@ -1,0 +1,210 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:pin="clr-namespace:Playnite.Input;assembly=Playnite">
+
+    <!-- Random game: replaces Playnite's own picker -->
+    <Style x:Key="AnikiRandomGameWindowStyle" TargetType="ContentControl">
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <ControlTemplate.Resources>
+                        <!-- Outlined when idle, inverted on focus (like the game details buttons) -->
+                        <Style x:Key="RandomGameButtonStyle" TargetType="ButtonEx">
+                            <Setter Property="Height" Value="68"/>
+                            <Setter Property="Margin" Value="0,0,14,0"/>
+                            <Setter Property="FontSize" Value="22"/>
+                            <Setter Property="FontWeight" Value="SemiBold"/>
+                            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+                            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ButtonEx">
+                                        <Border x:Name="Back" CornerRadius="{DynamicResource AnikiCornerRow}" BorderThickness="2"
+                                                BorderBrush="{DynamicResource AnikiSettingsFlatRowLine}" Background="Transparent">
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                <TextBlock x:Name="Icon" Text="{TemplateBinding Tag}" FontFamily="{DynamicResource FontIcons}" FontSize="22"
+                                                           Foreground="{TemplateBinding Foreground}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                                                <TextBlock x:Name="Label" Text="{TemplateBinding Content}" Style="{DynamicResource TextBlockBaseStyle}"
+                                                           FontSize="{TemplateBinding FontSize}" FontWeight="{TemplateBinding FontWeight}"
+                                                           Foreground="{TemplateBinding Foreground}" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <MultiTrigger>
+                                                <MultiTrigger.Conditions>
+                                                    <Condition Property="IsMouseOver" Value="True"/>
+                                                </MultiTrigger.Conditions>
+                                                <Setter TargetName="Back" Property="Background" Value="{DynamicResource ActiveButtonBackgroundBrush}"/>
+                                                <Setter TargetName="Back" Property="BorderBrush" Value="{DynamicResource ActiveButtonBackgroundBrush}"/>
+                                                <Setter TargetName="Icon" Property="Foreground" Value="{DynamicResource GameImageSourceTabActiveForeground}"/>
+                                                <Setter TargetName="Label" Property="Foreground" Value="{DynamicResource GameImageSourceTabActiveForeground}"/>
+                                            </MultiTrigger>
+                                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                                <Setter TargetName="Back" Property="Background" Value="{DynamicResource ActiveButtonBackgroundBrush}"/>
+                                                <Setter TargetName="Back" Property="BorderBrush" Value="{DynamicResource ActiveButtonBackgroundBrush}"/>
+                                                <Setter TargetName="Icon" Property="Foreground" Value="{DynamicResource GameImageSourceTabActiveForeground}"/>
+                                                <Setter TargetName="Label" Property="Foreground" Value="{DynamicResource GameImageSourceTabActiveForeground}"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+
+                        <!-- Row with an on/off switch -->
+                        <Style x:Key="RandomGameSwitchRow" TargetType="ToggleButton">
+                            <Setter Property="Height" Value="68"/>
+                            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ToggleButton">
+                                        <Border x:Name="Row" CornerRadius="{DynamicResource AnikiCornerRow}" BorderThickness="2" Padding="24,0"
+                                                BorderBrush="{DynamicResource AnikiSettingsFlatRowLine}"
+                                                Background="{DynamicResource AnikiSettingsFlatRowBackground}">
+                                            <DockPanel VerticalAlignment="Center">
+                                                <Border x:Name="Track" DockPanel.Dock="Right" Width="56" Height="30" CornerRadius="15" BorderThickness="2"
+                                                        BorderBrush="{DynamicResource TextDetailBrush}" Background="Transparent">
+                                                    <Ellipse x:Name="Knob" Width="18" Height="18" Margin="5,0" HorizontalAlignment="Left"
+                                                             Fill="{DynamicResource TextDetailBrush}"/>
+                                                </Border>
+                                                <TextBlock Text="{TemplateBinding Content}" Style="{DynamicResource TextBlockBaseStyle}"
+                                                           FontSize="21" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,16,0"/>
+                                            </DockPanel>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsChecked" Value="True">
+                                                <Setter TargetName="Track" Property="Background" Value="{DynamicResource ActiveButtonBackgroundBrush}"/>
+                                                <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource ActiveButtonBackgroundBrush}"/>
+                                                <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right"/>
+                                                <Setter TargetName="Knob" Property="Fill" Value="{DynamicResource GameImageSourceTabActiveForeground}"/>
+                                            </Trigger>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="Row" Property="BorderBrush" Value="{DynamicResource FocusGameBorderBrush}"/>
+                                            </Trigger>
+                                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                                <Setter TargetName="Row" Property="BorderBrush" Value="{DynamicResource FocusGameBorderBrush}"/>
+                                                <Setter TargetName="Row" Property="Background" Value="{DynamicResource AnikiSettingsFlatRowFocus}"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ControlTemplate.Resources>
+
+                    <Grid KeyboardNavigation.DirectionalNavigation="Contained"
+                          KeyboardNavigation.TabNavigation="Cycle"
+                          FocusManager.FocusedElement="{Binding ElementName=RandomGamePlayButton}"
+                          Background="#B3000000">
+
+                        <!-- Controller: X another game, Y game details -->
+                        <Grid.InputBindings>
+                            <pin:GameControllerInputBinding Button="X" Command="{Binding Command, ElementName=RandomGameAnotherPrompt}"/>
+                            <pin:GameControllerInputBinding Button="Y" Command="{Binding Command, ElementName=RandomGameDetailsPrompt}"/>
+                        </Grid.InputBindings>
+
+                        <Border Width="1080"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Padding="44"
+                                CornerRadius="{DynamicResource AnikiCornerRow}"
+                                Background="{DynamicResource BackgroundMenu}"
+                                BorderBrush="{DynamicResource AnikiSettingsFlatRowLine}"
+                                BorderThickness="2">
+                            <Border.Effect>
+                                <DropShadowEffect BlurRadius="60" ShadowDepth="0" Opacity="0.65" Color="#FF000000"/>
+                            </Border.Effect>
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <!-- Cover, Playnite cover ratio -->
+                                <Border Width="{PluginSettings Plugin=AnikiHelper, Path=CoverFit[420:420].Width}"
+                                        Height="{PluginSettings Plugin=AnikiHelper, Path=CoverFit[420:420].Height}"
+                                        VerticalAlignment="Top"
+                                        CornerRadius="{DynamicResource AnikiCornerRow}"
+                                        ClipToBounds="True"
+                                        Background="{DynamicResource AnikiSettingsFlatRowBackground}">
+                                    <Grid>
+                                        <TextBlock Text="&#xE7FC;" FontFamily="{DynamicResource FontIcons}" FontSize="54"
+                                                   Foreground="{DynamicResource TextDetailBrush}"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        <Image Source="{PluginSettings Plugin=AnikiHelper, Path=RandomGameCover}"
+                                               Stretch="UniformToFill" RenderOptions.BitmapScalingMode="Fant"/>
+                                    </Grid>
+                                </Border>
+
+                                <DockPanel Grid.Column="1" Margin="40,0,0,0" LastChildFill="False">
+                                    <!-- Title -->
+                                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal">
+                                        <TextBlock Text="&#xE8B1;" FontFamily="{DynamicResource FontIcons}" FontSize="20"
+                                                   Foreground="{DynamicResource TextHighlightBrush}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                                        <TextBlock Text="{DynamicResource LOCAnikiRandomGameTitle}" Style="{DynamicResource TextBlockBaseStyle}"
+                                                   FontSize="20" Foreground="{DynamicResource TextHighlightBrush}" VerticalAlignment="Center"/>
+                                    </StackPanel>
+
+                                    <!-- Game -->
+                                    <TextBlock DockPanel.Dock="Top" Text="{PluginSettings Plugin=AnikiHelper, Path=RandomGameName}"
+                                               Style="{DynamicResource TextBlockBaseStyle}" FontSize="40" FontWeight="Bold"
+                                               TextWrapping="Wrap" MaxHeight="150" TextTrimming="CharacterEllipsis" Margin="0,18,0,0"/>
+                                    <TextBlock DockPanel.Dock="Top" Text="{PluginSettings Plugin=AnikiHelper, Path=RandomGameInfo}"
+                                               Style="{DynamicResource TextBlockBaseStyle}" FontSize="21"
+                                               Foreground="{DynamicResource TextDetailBrush}" Margin="0,10,0,0"/>
+
+                                    <!-- Actions -->
+                                    <Grid DockPanel.Dock="Bottom" Margin="0,16,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <ButtonEx x:Name="RandomGamePlayButton"
+                                                  Style="{StaticResource RandomGameButtonStyle}"
+                                                  Tag="&#xE768;"
+                                                  Content="{PluginSettings Plugin=AnikiHelper, Path=RandomGamePlayText}"
+                                                  Command="{PluginSettings Plugin=AnikiHelper, Path=RandomGamePlayCommand}"/>
+                                        <ButtonEx Grid.Column="1"
+                                                  Style="{StaticResource RandomGameButtonStyle}"
+                                                  Tag="&#xE72C;"
+                                                  Content="{DynamicResource LOCAnikiRandomGameAnother}"
+                                                  Command="{PluginSettings Plugin=AnikiHelper, Path=RandomGameAnotherCommand}"/>
+                                        <ButtonEx Grid.Column="2"
+                                                  Style="{StaticResource RandomGameButtonStyle}"
+                                                  Margin="0"
+                                                  Tag="&#xE946;"
+                                                  Content="{DynamicResource LOCAnikiRandomGameDetails}"
+                                                  Command="{PluginSettings Plugin=AnikiHelper, Path=RandomGameDetailsCommand}"/>
+                                    </Grid>
+                                    <ToggleButton DockPanel.Dock="Bottom"
+                                                  Style="{StaticResource RandomGameSwitchRow}"
+                                                  Content="{DynamicResource LOCAnikiRandomGameLimitToFilter}"
+                                                  IsChecked="{PluginSettings Plugin=AnikiHelper, Path=RandomGameLimitToFilter, Mode=TwoWay}"/>
+                                </DockPanel>
+                            </Grid>
+                        </Border>
+
+                        <!-- Prompts -->
+                        <StackPanel HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,42,30" Orientation="Horizontal">
+                            <ButtonEx x:Name="RandomGameAnotherPrompt" Style="{DynamicResource ButtonBottomMenuDark}" Tag="X"
+                                      Content="{DynamicResource LOCAnikiRandomGameAnother}"
+                                      Command="{PluginSettings Plugin=AnikiHelper, Path=RandomGameAnotherCommand}"
+                                      Focusable="False" IsTabStop="False"/>
+                            <ButtonEx x:Name="RandomGameDetailsPrompt" Style="{DynamicResource ButtonBottomMenuDark}" Tag="Y"
+                                      Content="{DynamicResource LOCAnikiRandomGameDetails}"
+                                      Command="{PluginSettings Plugin=AnikiHelper, Path=RandomGameDetailsCommand}"
+                                      Focusable="False" IsTabStop="False"/>
+                            <ButtonEx Style="{DynamicResource ButtonBottomMenuDark}" Tag="B"
+                                      Content="{DynamicResource LOCBackLabel}"
+                                      Command="{PluginSettings Plugin=AnikiHelper, Path=ThemeBackCommand}"
+                                      Focusable="False" IsTabStop="False"/>
+                        </StackPanel>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

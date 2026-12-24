@@ -1,6 +1,12 @@
-<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+﻿<ResourceDictionary xmlns:anikiPerf="clr-namespace:System.Diagnostics;assembly=System" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary>
+            <ObjectDataProvider x:Key="AnikiEarlyRead_PlayniteAchievements_AchievementToast_xaml_Start" ObjectType="{x:Type anikiPerf:Stopwatch}" MethodName="GetTimestamp"/>
+        </ResourceDictionary>
+    </ResourceDictionary.MergedDictionaries>
+
 
 
 
@@ -132,7 +138,7 @@
                             <TextBlock.Style>
                                 <Style TargetType="TextBlock"
                                        BasedOn="{StaticResource AnikiToastTextBlockStyle}">
-                                    <!-- Preserve the existing friend header by default. -->
+                                    <!-- Friend header -->
                                     <Setter Property="Text" Value="{DynamicResource LOCFriendUnlockedAchievement}"/>
                                     <Setter Property="Visibility" Value="Visible"/>
 
@@ -145,10 +151,9 @@
                                             <Setter Property="Visibility" Value="Collapsed"/>
                                         </DataTrigger>
 
-                                        <!-- Progress notifications need their own header. -->
+                                        <!-- Hide header for progress notifications to save vertical space -->
                                         <DataTrigger Binding="{Binding IsProgressUpdate}" Value="True">
-                                            <Setter Property="Visibility" Value="Visible"/>
-                                            <Setter Property="Text" Value="{Binding HeaderText}"/>
+                                            <Setter Property="Visibility" Value="Collapsed"/>
                                         </DataTrigger>
                                     </Style.Triggers>
                                 </Style>
@@ -223,7 +228,7 @@
                                                 <Setter Property="Text" Value="{DynamicResource LOCAnikiAllAchievementsUnlocked}"/>
                                             </DataTrigger>
 
-                                            <!-- JDD keeps progress descriptions to one line. -->
+                                            <!-- One-line progress -->
                                             <DataTrigger Binding="{Binding IsProgressUpdate}" Value="True">
                                                 <Setter Property="TextWrapping" Value="NoWrap"/>
                                                 <Setter Property="MaxHeight" Value="20"/>
@@ -236,7 +241,7 @@
 
                         <!-- Progress notification: bar + current progress -->
                         <Grid Grid.Row="3"
-                              Margin="0,5,8,0">
+                              Margin="0,2,8,0">
                             <Grid.Style>
                                 <Style TargetType="Grid">
                                     <Setter Property="Visibility" Value="Collapsed"/>
@@ -303,7 +308,7 @@
                                             <Setter Property="Visibility" Value="Collapsed"/>
                                         </DataTrigger>
 
-                                        <!-- Progress notifications intentionally hide rarity visuals. -->
+                                        <!-- No rarity on progress -->
                                         <DataTrigger Binding="{Binding IsProgressUpdate}" Value="True">
                                             <Setter Property="Visibility" Value="Collapsed"/>
                                         </DataTrigger>
@@ -324,7 +329,7 @@
                                   VerticalAlignment="Center">
 
                                 <!-- Bronze / Common -->
-                                <Image Source="{ThemeFile 'Images/Bronze.png'}"
+                                <Image Source="{ThemeFile 'Images/Trophies/Bronze.png'}"
                                        Width="52"
                                        Height="52"
                                        Stretch="Uniform"
@@ -344,7 +349,7 @@
                                 </Image>
 
                                 <!-- Silver / Uncommon -->
-                                <Image Source="{ThemeFile 'Images/Argent.png'}"
+                                <Image Source="{ThemeFile 'Images/Trophies/Argent.png'}"
                                        Width="52"
                                        Height="52"
                                        Stretch="Uniform"
@@ -364,7 +369,7 @@
                                 </Image>
 
                                 <!-- Gold / Rare and UltraRare -->
-                                <Image Source="{ThemeFile 'Images/Or.png'}"
+                                <Image Source="{ThemeFile 'Images/Trophies/Or.png'}"
                                        Width="52"
                                        Height="52"
                                        Stretch="Uniform"
@@ -425,7 +430,7 @@
                         </Grid>
 
                         <!-- Full-size Platinum icon -->
-                        <Image Source="{ThemeFile 'Images/Plat.png'}"
+                        <Image Source="{ThemeFile 'Images/Trophies/Plat.png'}"
                                Width="66"
                                Height="76"
                                Stretch="Uniform"
@@ -457,4 +462,5 @@
             </Border>
         </Grid>
     </DataTemplate>
+    <ObjectDataProvider x:Key="AnikiEarlyRead_PlayniteAchievements_AchievementToast_xaml_End" ObjectType="{x:Type anikiPerf:Stopwatch}" MethodName="GetTimestamp"/>
 </ResourceDictionary>
