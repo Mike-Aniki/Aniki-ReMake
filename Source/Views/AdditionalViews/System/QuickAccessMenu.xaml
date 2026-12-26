@@ -2013,8 +2013,18 @@
                                         <ContentControl Focusable="False" Content="{PluginSettings Plugin=AnikiHelper, Path=Friends[3], FallbackValue={x:Null}}" ContentTemplate="{StaticResource QuickHubFriendCard}" Style="{StaticResource QuickHubSlot}"/>
                                     </UniformGrid>
                                     <!-- Player Hub call to action: icon and label centred together -->
-                                    <ButtonEx Style="{StaticResource QuickAudioRowStyle}" FontSize="17" HorizontalContentAlignment="Center" Padding="10,6" Margin="0,0,0,8"
-                                              Command="{PluginSettings Plugin=AnikiHelper, Path=OpenQuickAccessFeatureCommand}" CommandParameter="builtin:social-page" Visibility="{PluginSettings Plugin=AnikiHelper, Path=SocialButtonVisibility, FallbackValue=Visible}">
+                                    <ButtonEx FontSize="17" HorizontalContentAlignment="Center" Padding="10,6" Margin="0,0,0,8"
+                                              Command="{PluginSettings Plugin=AnikiHelper, Path=OpenQuickAccessFeatureCommand}" CommandParameter="builtin:social-page">
+                                        <!-- Trigger, never a direct Visibility: Playnite expects True/False there and crashes on a Visibility value -->
+                                        <ButtonEx.Style>
+                                            <Style TargetType="ButtonEx" BasedOn="{StaticResource QuickAudioRowStyle}">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=SocialButtonVisibility, FallbackValue=Visible}" Value="Collapsed">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </ButtonEx.Style>
                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                             <TextBlock Text="&#xE716;" FontFamily="{DynamicResource FontIcons}" FontSize="20" VerticalAlignment="Center" Margin="0,0,10,0"/>
                                             <TextBlock Text="{DynamicResource LOCQuickHubViewSocialPage}" VerticalAlignment="Center"/>
