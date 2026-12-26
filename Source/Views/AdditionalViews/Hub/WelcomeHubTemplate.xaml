@@ -66,11 +66,51 @@
                 <Setter Property="BorderThickness" Value="1" />
                 <Setter Property="Margin" Value="4,0,0,0" />
             </Style>
+            <!-- Other colours: picture of the profile page, tinted by the palette (hidden under the artwork of a pack) -->
+            <Style x:Key="AnikiHubProfileCardPageImageStyle" TargetType="Border">
+                <Setter Property="Background" Value="{DynamicResource StatImageDefault}" />
+                <Setter Property="Opacity" Value="0.3" />
+                <Setter Property="IsHitTestVisible" Value="False" />
+                <Setter Property="Tag" Value="{DynamicResource BackgroundImageIndex}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource ArtworkCardBaseBrush}" />
+                <Setter Property="TextElement.Foreground" Value="{DynamicResource TextHighlightBrush}" />
+                <Style.Triggers>
+                    <MultiDataTrigger>
+                        <MultiDataTrigger.Conditions>
+                            <Condition Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="1" />
+                            <Condition Binding="{Binding RelativeSource={RelativeSource Self}, Path=BorderBrush.Color}" Value="#FF22201E" />
+                            <Condition Binding="{Binding RelativeSource={RelativeSource Self}, Path=(TextElement.Foreground).Color}" Value="#FFD9BE8A" />
+                        </MultiDataTrigger.Conditions>
+                        <Setter Property="Visibility" Value="Collapsed" />
+                    </MultiDataTrigger>
+                    <!-- Lucky Day and other special days have their own picture -->
+                    <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="150">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=IsLuckyDay}" Value="True">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=HubProfileCardUseVisualPackBackground}" Value="False">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
             <Style x:Key="AnikiHubProfileCardBackgroundStyle" TargetType="Border">
                 <!-- Neutral fallback when no Visual Pack is active. -->
                 <Setter Property="Background" Value="{DynamicResource BackgroundItem}" />
                 <Setter Property="Tag" Value="{DynamicResource BackgroundImageIndex}" />
+                <!-- Never drawn (no thickness, no text): they only tell the default colours from a palette -->
+                <Setter Property="BorderBrush" Value="{DynamicResource ArtworkCardBaseBrush}" />
+                <Setter Property="TextElement.Foreground" Value="{DynamicResource TextHighlightBrush}" />
                 <Style.Triggers>
+                    <MultiDataTrigger>
+                        <MultiDataTrigger.Conditions>
+                            <Condition Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="1" />
+                            <Condition Binding="{Binding RelativeSource={RelativeSource Self}, Path=BorderBrush.Color}" Value="#FF22201E" />
+                            <Condition Binding="{Binding RelativeSource={RelativeSource Self}, Path=(TextElement.Foreground).Color}" Value="#FFD9BE8A" />
+                        </MultiDataTrigger.Conditions>
+                        <Setter Property="Background" Value="{DynamicResource HubProfileCardDefaultImage}" />
+                    </MultiDataTrigger>
                     <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="100">
                         <Setter Property="Background" Value="{DynamicResource StatViewImage100}" />
                     </DataTrigger>
@@ -2683,6 +2723,7 @@
                                                                             <StaticResource ResourceKey="AnikiHubProfileCardBackgroundStyle"/>
                                                                         </Border.Style>
                                                                     </Border>
+                                                                    <Border CornerRadius="19" Style="{StaticResource AnikiHubProfileCardPageImageStyle}" />
                                                                     <!-- Profile card artwork (StatView fallback) -->
                                                                     <Border CornerRadius="19" Background="{DynamicResource HomeProfileCardImage}" IsHitTestVisible="False">
                                                                         <Border.Style>
@@ -3101,6 +3142,7 @@
                                                                             <StaticResource ResourceKey="AnikiHubProfileCardBackgroundStyle"/>
                                                                         </Border.Style>
                                                                     </Border>
+                                                                    <Border CornerRadius="19" Style="{StaticResource AnikiHubProfileCardPageImageStyle}" />
                                                                     <!-- Profile card artwork (StatView fallback) -->
                                                                     <Border CornerRadius="19" Background="{DynamicResource HomeProfileCardImage}" IsHitTestVisible="False">
                                                                         <Border.Style>
@@ -3345,6 +3387,7 @@
                                                                             <StaticResource ResourceKey="AnikiHubProfileCardBackgroundStyle"/>
                                                                         </Border.Style>
                                                                     </Border>
+                                                                    <Border CornerRadius="19" Style="{StaticResource AnikiHubProfileCardPageImageStyle}" />
                                                                     <!-- Profile card artwork (StatView fallback) -->
                                                                     <Border CornerRadius="19" Background="{DynamicResource HomeProfileCardImage}" IsHitTestVisible="False">
                                                                         <Border.Style>
@@ -3835,6 +3878,7 @@
                                                                             <StaticResource ResourceKey="AnikiHubProfileCardBackgroundStyle"/>
                                                                         </Border.Style>
                                                                     </Border>
+                                                                    <Border CornerRadius="19" Style="{StaticResource AnikiHubProfileCardPageImageStyle}" />
                                                                     <!-- Profile card artwork (StatView fallback) -->
                                                                     <Border CornerRadius="19" Background="{DynamicResource HomeProfileCardImage}" IsHitTestVisible="False">
                                                                         <Border.Style>
@@ -4271,6 +4315,7 @@
                                                                             <StaticResource ResourceKey="AnikiHubProfileCardBackgroundStyle"/>
                                                                         </Border.Style>
                                                                     </Border>
+                                                                    <Border CornerRadius="19" Style="{StaticResource AnikiHubProfileCardPageImageStyle}" />
                                                                     <!-- Profile card artwork (StatView fallback) -->
                                                                     <Border CornerRadius="19" Background="{DynamicResource HomeProfileCardImage}" IsHitTestVisible="False">
                                                                         <Border.Style>
@@ -4922,6 +4967,7 @@
                                                                             <StaticResource ResourceKey="AnikiHubProfileCardBackgroundStyle"/>
                                                                         </Border.Style>
                                                                     </Border>
+                                                                    <Border CornerRadius="19" Style="{StaticResource AnikiHubProfileCardPageImageStyle}" />
                                                                     <!-- Profile card artwork (StatView fallback) -->
                                                                     <Border CornerRadius="19" Background="{DynamicResource HomeProfileCardImage}" IsHitTestVisible="False">
                                                                         <Border.Style>
