@@ -3018,10 +3018,21 @@
                                            DecodeWidth="560"
                                            Stretch="Uniform"
                                            MaxWidth="560"
-                                           MaxHeight="225"
                                            HorizontalAlignment="Left"
                                            VerticalAlignment="Bottom"
-                                           RenderOptions.BitmapScalingMode="Fant" />
+                                           RenderOptions.BitmapScalingMode="Fant">
+                                           <!-- Smaller while the Steam download panel is shown: a header taller than its room is clipped, button outline included -->
+                                        <aniui:AnikiImage.Style>
+                                            <Style TargetType="aniui:AnikiImage">
+                                                <Setter Property="MaxHeight" Value="225" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=SteamSelectedDownloadVisible}" Value="True">
+                                                        <Setter Property="MaxHeight" Value="150" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </aniui:AnikiImage.Style>
+                                    </aniui:AnikiImage>
                                     <TextBlock Text="{Binding Game.Name}"
                                                Visibility="{Binding ElementName=AnikiDetailsLogoPath, Path=Text, Converter={StaticResource AnikiDetailsLogo}, ConverterParameter=Name}"
                                                Style="{StaticResource TextBlockBaseStyle}"
@@ -3136,28 +3147,6 @@
                                             <TextBlock Text="{PluginSettings Plugin=PlayniteAchievements, Path=Unlocked, FallbackValue='-'}" Style="{StaticResource AnikiDetailsChipText}" />
                                             <TextBlock Text=" / " Style="{StaticResource AnikiDetailsChipText}" />
                                             <TextBlock Text="{PluginSettings Plugin=PlayniteAchievements, Path=Total, FallbackValue='-'}" Style="{StaticResource AnikiDetailsChipText}" />
-                                        </StackPanel>
-                                    </Border>
-                                    <!-- How long to beat: main story -->
-                                    <Border>
-                                        <Border.Style>
-                                            <Style TargetType="Border" BasedOn="{StaticResource AnikiDetailsChip}">
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=DurationHasData}" Value="{x:Null}">
-                                                        <Setter Property="Visibility" Value="Collapsed" />
-                                                    </DataTrigger>
-                                                    <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=DurationMainStoryFormat}" Value="--">
-                                                        <Setter Property="Visibility" Value="Collapsed" />
-                                                    </DataTrigger>
-                                                    <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=Options[NoHLTBDetails]}" Value="True">
-                                                        <Setter Property="Visibility" Value="Collapsed" />
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </Border.Style>
-                                        <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text="&#xE916;" Style="{StaticResource AnikiDetailsChipIcon}" />
-                                            <TextBlock Text="{PluginSettings Plugin=AnikiHelper, Path=DurationMainStoryFormat}" Style="{StaticResource AnikiDetailsChipText}" />
                                         </StackPanel>
                                     </Border>
                                     <!-- Install size (Aniki Helper) -->
@@ -3749,66 +3738,130 @@
                                 </StackPanel>
                             </StackPanel>
 
-                            <!-- Steam feature icons, under the buttons (outside the header so the header stays where My games has it) -->
-                            <ItemsControl x:Name="Features"
-                                          Margin="152,0,0,327"
-                                          ItemsSource="{Binding Game.Features}"
-                                          Focusable="False"
-                                          FocusVisualStyle="{x:Null}"
-                                          HorizontalAlignment="Left"
-                                          VerticalAlignment="Bottom">
-                                <ItemsControl.Style>
-                                    <Style TargetType="ItemsControl">
-                                        <Setter Property="Visibility" Value="Visible" />
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=HasItems}" Value="False">
-                                                <Setter Property="Visibility" Value="Collapsed" />
-                                            </DataTrigger>
-                                            <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=Options[FeaturesSteam]}" Value="True">
-                                                <Setter Property="Visibility" Value="Collapsed" />
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </ItemsControl.Style>
-                                <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <WrapPanel HorizontalAlignment="Left" />
-                                    </ItemsPanelTemplate>
-                                </ItemsControl.ItemsPanel>
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Grid>
-                                        <Image x:Name="FeatureIcon" Width="40"
-                                               Height="40"
-                                               Margin="0,0,6,0"
-                                               Opacity="0.8"
-                                               Stretch="Uniform"
-                                               Source="{ThemeFileBinding Name, PathFormat='Icons/Features/{0}.png'}"
-                                               RenderOptions.BitmapScalingMode="Fant">
-                                            <Image.Style>
-                                                <Style TargetType="Image">
-                                                    <Setter Property="Opacity" Value="0.9" />
-                                                    <Setter Property="Visibility" Value="Visible" />
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Source}" Value="{x:Null}">
-                                                            <Setter Property="Visibility" Value="Collapsed" />
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </Image.Style>
-                                        </Image>
-                                        <!-- Light palettes: white icon in the text colour -->
-                                        <Rectangle Fill="{DynamicResource ThemeIconTintBrush}" IsHitTestVisible="False" Margin="{Binding Margin, ElementName=FeatureIcon}"
-                                                   Width="{Binding ActualWidth, ElementName=FeatureIcon}" Height="{Binding ActualHeight, ElementName=FeatureIcon}"
-                                                   Visibility="{Binding Visibility, ElementName=FeatureIcon}" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                            <Rectangle.OpacityMask>
-                                                <ImageBrush ImageSource="{Binding Source, ElementName=FeatureIcon}" Stretch="Fill"/>
-                                            </Rectangle.OpacityMask>
-                                        </Rectangle>
-                                        </Grid>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
+                            <!-- Steam feature icons and completion times, under the buttons (outside the header so the header stays where My games has it) -->
+                            <StackPanel Orientation="Horizontal" Height="40" Margin="152,0,0,327" HorizontalAlignment="Left" VerticalAlignment="Bottom">
+                                <ItemsControl x:Name="Features"
+                                              Margin="0,0,14,0"
+                                              ItemsSource="{Binding Game.Features}"
+                                              Focusable="False"
+                                              FocusVisualStyle="{x:Null}"
+                                              HorizontalAlignment="Left"
+                                              VerticalAlignment="Center">
+                                    <ItemsControl.Style>
+                                        <Style TargetType="ItemsControl">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=HasItems}" Value="False">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=Options[FeaturesSteam]}" Value="True">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </ItemsControl.Style>
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <WrapPanel HorizontalAlignment="Left" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid>
+                                            <Image x:Name="FeatureIcon" Width="40"
+                                                   Height="40"
+                                                   Margin="0,0,6,0"
+                                                   Opacity="0.8"
+                                                   Stretch="Uniform"
+                                                   Source="{ThemeFileBinding Name, PathFormat='Icons/Features/{0}.png'}"
+                                                   RenderOptions.BitmapScalingMode="Fant">
+                                                <Image.Style>
+                                                    <Style TargetType="Image">
+                                                        <Setter Property="Opacity" Value="0.9" />
+                                                        <Setter Property="Visibility" Value="Visible" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Source}" Value="{x:Null}">
+                                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Image.Style>
+                                            </Image>
+                                            <!-- Light palettes: white icon in the text colour -->
+                                            <Rectangle Fill="{DynamicResource ThemeIconTintBrush}" IsHitTestVisible="False" Margin="{Binding Margin, ElementName=FeatureIcon}"
+                                                       Width="{Binding ActualWidth, ElementName=FeatureIcon}" Height="{Binding ActualHeight, ElementName=FeatureIcon}"
+                                                       Visibility="{Binding Visibility, ElementName=FeatureIcon}" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                <Rectangle.OpacityMask>
+                                                    <ImageBrush ImageSource="{Binding Source, ElementName=FeatureIcon}" Stretch="Fill"/>
+                                                </Rectangle.OpacityMask>
+                                            </Rectangle>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <!-- How long to beat: main story, with extras, 100% (a missing time is left out) -->
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Opacity="0.85">
+                                    <StackPanel.Style>
+                                        <Style TargetType="StackPanel">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=DurationHasData}" Value="{x:Null}">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                </DataTrigger>
+                                                <MultiDataTrigger>
+                                                    <MultiDataTrigger.Conditions>
+                                                        <Condition Binding="{PluginSettings Plugin=AnikiHelper, Path=DurationMainStoryFormat}" Value="--" />
+                                                        <Condition Binding="{PluginSettings Plugin=AnikiHelper, Path=DurationMainExtraFormat}" Value="--" />
+                                                        <Condition Binding="{PluginSettings Plugin=AnikiHelper, Path=DurationCompletionistFormat}" Value="--" />
+                                                    </MultiDataTrigger.Conditions>
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                </MultiDataTrigger>
+                                                <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=Options[NoHLTBDetails]}" Value="True">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </StackPanel.Style>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,20,0">
+                                        <StackPanel.Style>
+                                            <Style TargetType="StackPanel">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=DurationMainStoryFormat}" Value="--">
+                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </StackPanel.Style>
+                                        <TextBlock Text="&#xE906;" FontFamily="{DynamicResource FontIcomoon}" FontSize="22" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" />
+                                        <TextBlock Text="{PluginSettings Plugin=AnikiHelper, Path=DurationMainStoryFormat}" Style="{StaticResource TextBlockBaseStyle}" FontSize="19" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" Margin="7,0,0,0" />
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,20,0">
+                                        <StackPanel.Style>
+                                            <Style TargetType="StackPanel">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=DurationMainExtraFormat}" Value="--">
+                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </StackPanel.Style>
+                                        <TextBlock Text="&#xE909;" FontFamily="{DynamicResource FontIcomoon}" FontSize="22" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" />
+                                        <TextBlock Text="{PluginSettings Plugin=AnikiHelper, Path=DurationMainExtraFormat}" Style="{StaticResource TextBlockBaseStyle}" FontSize="19" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" Margin="7,0,0,0" />
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,20,0">
+                                        <StackPanel.Style>
+                                            <Style TargetType="StackPanel">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=DurationCompletionistFormat}" Value="--">
+                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </StackPanel.Style>
+                                        <TextBlock Text="&#xE910;" FontFamily="{DynamicResource FontIcomoon}" FontSize="22" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" />
+                                        <TextBlock Text="{PluginSettings Plugin=AnikiHelper, Path=DurationCompletionistFormat}" Style="{StaticResource TextBlockBaseStyle}" FontSize="19" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" Margin="7,0,0,0" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </StackPanel>
 
                             <!-- Picture row, in place of the My games cover row: one card per page, each opens its page.
                                  Pictures load with the game page (Aniki Helper previews); the game background stands in meanwhile -->
@@ -3827,6 +3880,10 @@
                                             </Setter.Value>
                                         </Setter>
                                         <Style.Triggers>
+                                            <!-- The pages stay reachable with the tabs of the top bar -->
+                                            <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=Options[HideDetailsCards]}" Value="True">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
                                             <MultiDataTrigger>
                                                 <MultiDataTrigger.Conditions>
                                                     <Condition Binding="{Binding ElementName=PART_ElemGameDetails, Path=Visibility}" Value="Visible" />
