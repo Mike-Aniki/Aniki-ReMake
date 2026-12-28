@@ -160,6 +160,10 @@
                                                 <Trigger Property="Text" Value="">
                                                     <Setter Property="Visibility" Value="Collapsed"/>
                                                 </Trigger>
+                                                <!-- Shown in large on the right while loading -->
+                                                <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=SteamInstallLoading}" Value="True">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                </DataTrigger>
                                             </Style.Triggers>
                                         </Style>
                                     </TextBlock.Style>
@@ -177,14 +181,10 @@
                                            Foreground="{DynamicResource TextBrush}"
                                            Opacity="0.75"
                                            Margin="4,0,0,14"/>
-                                <TextBlock Grid.Row="1"
-                                           Text="{DynamicResource LOCAnikiSteamInstallLoading}"
-                                           VerticalAlignment="Top"
-                                           Margin="4,6,0,0"
-                                           FontSize="20"
-                                           Foreground="{DynamicResource TextDetailBrush}">
-                                    <TextBlock.Style>
-                                        <Style TargetType="TextBlock">
+                                <!-- Current step: opening Steam, then reading its libraries -->
+                                <Border Grid.Row="1" VerticalAlignment="Top" Margin="2,0,14,0" Padding="28,26">
+                                    <Border.Style>
+                                        <Style TargetType="Border" BasedOn="{StaticResource SiBlockStyle}">
                                             <Setter Property="Visibility" Value="Collapsed"/>
                                             <Style.Triggers>
                                                 <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=SteamInstallLoading}" Value="True">
@@ -192,8 +192,37 @@
                                                 </DataTrigger>
                                             </Style.Triggers>
                                         </Style>
-                                    </TextBlock.Style>
-                                </TextBlock>
+                                    </Border.Style>
+                                    <StackPanel>
+                                        <TextBlock FontSize="32"
+                                                   FontWeight="SemiBold"
+                                                   FontFamily="{DynamicResource FontMain}"
+                                                   TextWrapping="Wrap"
+                                                   Foreground="{DynamicResource TextBrush}">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Text" Value="{DynamicResource LOCAnikiSteamInstallLoading}"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=SteamInstallOpeningSteam}" Value="True">
+                                                            <Setter Property="Text" Value="{DynamicResource SteamEnhancer_StartingSteam}"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                        <Grid Height="6" Margin="0,22,0,0">
+                                            <Border CornerRadius="3" Background="{DynamicResource AnikiSettingsFlatRowLine}"/>
+                                            <ProgressBar Height="6"
+                                                         IsIndeterminate="True"
+                                                         Minimum="0"
+                                                         Maximum="100"
+                                                         Background="#00FFFFFF"
+                                                         BorderThickness="0"
+                                                         Foreground="{DynamicResource ProgressBrush}"
+                                                         Focusable="False"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
                                 <ScrollViewer x:Name="SteamInstallLibrariesScroll"
                                               Grid.Row="1"
                                               Focusable="False"
