@@ -381,15 +381,57 @@
                     <!-- Game notes -->
                     <ButtonEx x:Name="AnikiSpotlightNotes"
                               Command="{PluginSettings Plugin=AnikiHelper, Path=OpenGameNotesCommand}"
-                              Style="{StaticResource AnikiSpotlightIconButton}">
+                              FocusVisualStyle="{x:Null}">
+                        <ButtonEx.Style>
+                            <Style TargetType="ButtonEx" BasedOn="{StaticResource AnikiSpotlightIconButton}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=Options[MyGamesNotesButton]}" Value="False">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ButtonEx.Style>
                         <TextBlock Text="&#xE70B;" FontFamily="{DynamicResource FontIcons}" FontSize="22" HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </ButtonEx>
 
-                    <!-- Trailer in fullscreen -->
+                    <!-- Trailer in fullscreen: only when the game has one -->
                     <ButtonEx x:Name="AnikiSpotlightTrailer"
                               Command="{PluginSettings Plugin=AnikiHelper, Path=SpotlightTrailerCommand}"
-                              Style="{StaticResource AnikiSpotlightIconButton}">
-                        <TextBlock Text="&#xE714;" FontFamily="{DynamicResource FontIcons}" FontSize="22" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                              FocusVisualStyle="{x:Null}">
+                        <ButtonEx.Style>
+                            <Style TargetType="ButtonEx" BasedOn="{StaticResource AnikiSpotlightIconButton}">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=SelectedGameHasTrailer}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=Options[MyGamesTrailerButton]}" Value="False">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ButtonEx.Style>
+                        <Control Template="{StaticResource AnikiTrailerIconTemplate}" Width="26" Height="23" Focusable="False" IsHitTestVisible="False" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </ButtonEx>
+
+                    <!-- YouTube videos of the game: hidden when the profile has no web browser -->
+                    <ButtonEx x:Name="AnikiSpotlightYouTube"
+                              Command="{PluginSettings Plugin=AnikiHelper, Path=OpenSelectedGameYouTubeCommand}"
+                              FocusVisualStyle="{x:Null}">
+                        <ButtonEx.Style>
+                            <Style TargetType="ButtonEx" BasedOn="{StaticResource AnikiSpotlightIconButton}">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=ProfileWebBrowserAllowed}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=Options[MyGamesYouTubeButton]}" Value="False">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ButtonEx.Style>
+                        <Control Template="{StaticResource AnikiYouTubeIconTemplate}" Width="26" Height="20" Focusable="False" IsHitTestVisible="False" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </ButtonEx>
                 </StackPanel>
             </StackPanel>

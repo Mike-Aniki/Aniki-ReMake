@@ -1,5 +1,6 @@
 ﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:aniui="clr-namespace:AnikiHelper.Services.UI;assembly=AnikiHelper">
 
     <!-- Game options: the game on the left, its actions on the right -->
     <Style x:Key="GameOptionsWindowStyle" TargetType="ContentControl">
@@ -68,6 +69,9 @@
                                         <Style TargetType="ButtonEx" BasedOn="{StaticResource OptFrameStyle}">
                                             <Setter Property="Height" Value="60"/>
                                             <Style.Triggers>
+                                                <DataTrigger Binding="{Binding HasDetail}" Value="True">
+                                                    <Setter Property="Height" Value="72"/>
+                                                </DataTrigger>
                                                 <DataTrigger Binding="{Binding HasThumbnail}" Value="True">
                                                     <Setter Property="Height" Value="92"/>
                                                 </DataTrigger>
@@ -82,29 +86,81 @@
                                             <ColumnDefinition Width="Auto"/>
                                             <ColumnDefinition Width="*"/>
                                             <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
                                         <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource OptIconTemplate}" VerticalAlignment="Center"/>
                                         <!-- Videos: picture over the icon, which stays until it is loaded -->
-                                        <Image Source="{Binding Thumbnail}" Height="72" Stretch="UniformToFill" Margin="-8,0,0,0" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="Fant">
-                                            <Image.Clip>
-                                                <RectangleGeometry Rect="0,0,128,72" RadiusX="8" RadiusY="8"/>
-                                            </Image.Clip>
-                                            <Image.Style>
+                                        <aniui:AnikiImage ImagePath="{Binding Thumbnail}" DecodeWidth="200" CacheWeb="True" Height="72" Stretch="UniformToFill" Margin="-8,0,0,0" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="Fant">
+                                            <aniui:AnikiImage.Style>
                                                 <Style TargetType="Image">
                                                     <Setter Property="Visibility" Value="Collapsed"/>
                                                     <Setter Property="Width" Value="0"/>
+                                                    <Setter Property="Clip">
+                                                        <Setter.Value>
+                                                            <RectangleGeometry Rect="0,0,128,72" RadiusX="8" RadiusY="8"/>
+                                                        </Setter.Value>
+                                                    </Setter>
                                                     <Style.Triggers>
                                                         <DataTrigger Binding="{Binding HasThumbnail}" Value="True">
                                                             <Setter Property="Visibility" Value="Visible"/>
                                                             <Setter Property="Width" Value="128"/>
                                                         </DataTrigger>
+                                                        <!-- Covers -->
+                                                        <DataTrigger Binding="{Binding IsTallThumbnail}" Value="True">
+                                                            <Setter Property="Width" Value="51"/>
+                                                            <Setter Property="Clip">
+                                                                <Setter.Value>
+                                                                    <RectangleGeometry Rect="0,0,51,72" RadiusX="6" RadiusY="6"/>
+                                                                </Setter.Value>
+                                                            </Setter>
+                                                        </DataTrigger>
+                                                        <!-- Steam's pictures -->
+                                                        <DataTrigger Binding="{Binding IsWideThumbnail}" Value="True">
+                                                            <Setter Property="Width" Value="191"/>
+                                                            <Setter Property="Clip">
+                                                                <Setter.Value>
+                                                                    <RectangleGeometry Rect="0,0,191,72" RadiusX="8" RadiusY="8"/>
+                                                                </Setter.Value>
+                                                            </Setter>
+                                                        </DataTrigger>
                                                     </Style.Triggers>
                                                 </Style>
-                                            </Image.Style>
-                                        </Image>
-                                        <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="20" Margin="14,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                            </aniui:AnikiImage.Style>
+                                        </aniui:AnikiImage>
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}" FontSize="20" Margin="14,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                                                    Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ButtonEx}}"/>
-                                        <Border Grid.Column="2" CornerRadius="10" Padding="12,3" Margin="14,0,0,0" VerticalAlignment="Center">
+                                            <!-- Second line -->
+                                            <TextBlock Text="{Binding Detail}" FontSize="15" Margin="14,2,0,0" TextTrimming="CharacterEllipsis"
+                                                       Foreground="{DynamicResource TextDetailBrush}">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding HasDetail}" Value="True">
+                                                                <Setter Property="Visibility" Value="Visible"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </StackPanel>
+                                        <!-- Value in use -->
+                                        <TextBlock Grid.Column="2" Text="{Binding Value}" FontSize="17" Margin="14,0,0,0" MaxWidth="460" VerticalAlignment="Center"
+                                                   TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextDetailBrush}">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding HasValue}" Value="True">
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                        <Border Grid.Column="3" CornerRadius="10" Padding="12,3" Margin="14,0,0,0" VerticalAlignment="Center">
                                             <Border.Style>
                                                 <Style TargetType="Border">
                                                     <Setter Property="Visibility" Value="Collapsed"/>
@@ -132,7 +188,7 @@
                                                 </TextBlock.Style>
                                             </TextBlock>
                                         </Border>
-                                        <TextBlock Grid.Column="2" Text="&#xE76C;" FontFamily="{DynamicResource FontIcons}" FontSize="17" Margin="14,0,0,0"
+                                        <TextBlock Grid.Column="4" Text="&#xE76C;" FontFamily="{DynamicResource FontIcons}" FontSize="17" Margin="14,0,0,0"
                                                    Foreground="{DynamicResource TextDetailBrush}" VerticalAlignment="Center">
                                             <TextBlock.Style>
                                                 <Style TargetType="TextBlock">
@@ -147,6 +203,86 @@
                                         </TextBlock>
                                     </Grid>
                                 </ButtonEx>
+                            </DataTemplate>
+
+                            <!-- One of two texts to choose from -->
+                            <DataTemplate x:Key="OptTextTemplate">
+                                <ButtonEx Margin="0,0,12,12" Padding="22,16" Width="576" Height="630" Style="{StaticResource OptFrameStyle}"
+                                          Command="{PluginSettings Plugin=AnikiHelper, Path=GameOptionsRunCommand}" CommandParameter="{Binding}">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="42"/>
+                                            <RowDefinition Height="*"/>
+                                        </Grid.RowDefinitions>
+                                        <TextBlock Text="{Binding Name}" FontSize="20" FontWeight="SemiBold" Margin="0,0,40,0" Foreground="{DynamicResource TextHighlightBrush}"/>
+                                        <Grid VerticalAlignment="Top">
+                                            <Border CornerRadius="13" Width="26" Height="26" HorizontalAlignment="Right" VerticalAlignment="Center" Background="{DynamicResource TextHighlightBrush}">
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding HasState}" Value="True">
+                                                                <Setter Property="Visibility" Value="Visible"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                                <TextBlock Text="{Binding State}" FontFamily="{DynamicResource FontIcons}" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                           Foreground="{DynamicResource SecondaryViewBackground}"/>
+                                            </Border>
+                                        </Grid>
+                                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                                            <TextBlock Text="{Binding Detail}" FontSize="18" LineHeight="27" TextWrapping="Wrap" Margin="0,0,12,0" Foreground="{DynamicResource TextBrush}"/>
+                                        </ScrollViewer>
+                                    </Grid>
+                                </ButtonEx>
+                            </DataTemplate>
+
+                            <!-- Picture to choose, its number under it -->
+                            <DataTemplate x:Key="OptPictureTemplate">
+                                <ButtonEx Margin="0,0,12,12" Padding="6" Style="{StaticResource OptFrameStyle}"
+                                          Command="{PluginSettings Plugin=AnikiHelper, Path=GameOptionsRunCommand}" CommandParameter="{Binding}">
+                                    <StackPanel>
+                                        <Grid Width="{Binding TileWidth}" Height="{Binding TileHeight}">
+                                            <TextBlock Text="&#xE91B;" FontFamily="{DynamicResource FontIcons}" FontSize="34" Opacity="0.4"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextDetailBrush}"/>
+                                            <aniui:AnikiImage ImagePath="{Binding Thumbnail}" DecodeWidth="380" CacheWeb="True" Stretch="Uniform" RenderOptions.BitmapScalingMode="Fant"/>
+                                        </Grid>
+                                        <Grid Height="34">
+                                            <TextBlock Text="{Binding Name}" FontSize="16" Margin="6,0,40,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                                       Foreground="{DynamicResource TextDetailBrush}"/>
+                                            <Border CornerRadius="13" Width="26" Height="26" HorizontalAlignment="Right" VerticalAlignment="Center" Background="{DynamicResource TextHighlightBrush}">
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding HasState}" Value="True">
+                                                                <Setter Property="Visibility" Value="Visible"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                                <TextBlock Text="{Binding State}" FontFamily="{DynamicResource FontIcons}" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                           Foreground="{DynamicResource SecondaryViewBackground}"/>
+                                            </Border>
+                                        </Grid>
+                                    </StackPanel>
+                                </ButtonEx>
+                            </DataTemplate>
+
+                            <DataTemplate x:Key="OptTileTemplate">
+                                <ContentControl Content="{Binding}" Focusable="False" IsTabStop="False">
+                                    <ContentControl.Style>
+                                        <Style TargetType="ContentControl">
+                                            <Setter Property="ContentTemplate" Value="{StaticResource OptPictureTemplate}"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsText}" Value="True">
+                                                    <Setter Property="ContentTemplate" Value="{StaticResource OptTextTemplate}"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </ContentControl.Style>
+                                </ContentControl>
                             </DataTemplate>
 
                             <Style x:Key="OptSectionTitle" TargetType="TextBlock">
@@ -164,8 +300,8 @@
 
 
                         <!-- Game background, faded -->
-                        <Image Grid.RowSpan="2"
-                               Source="{PluginSettings Plugin=AnikiHelper, Path=GameOptionsBackground}"
+                        <aniui:AnikiImage Grid.RowSpan="2"
+                               ImagePath="{PluginSettings Plugin=AnikiHelper, Path=GameOptionsBackground}" DecodeWidth="1920"
                                Stretch="UniformToFill"
                                Opacity="0.35"
                                IsHitTestVisible="False"/>
@@ -210,7 +346,7 @@
 </Style>
 </Image.Style>
 </Image>
-<Image Source="{PluginSettings Plugin=AnikiHelper, Path=GameOptionsCover}" Stretch="UniformToFill"/>
+<aniui:AnikiImage ImagePath="{PluginSettings Plugin=AnikiHelper, Path=GameOptionsCover}" DecodeWidth="360" Stretch="UniformToFill"/>
 </Grid>
                                 </Border>
                                 <TextBlock Text="{PluginSettings Plugin=AnikiHelper, Path=GameOptionsGame.Name}" Style="{DynamicResource TextBlockBaseStyle}"
@@ -331,7 +467,18 @@
                                                           ItemTemplate="{StaticResource OptRowTemplate}"
                                                           Focusable="False"/>
                                         </StackPanel>
-                                        <TextBlock Text="{DynamicResource GameOptions_Manage}" Style="{StaticResource OptSectionTitle}"/>
+                                        <TextBlock Text="{DynamicResource GameOptions_Manage}">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock" BasedOn="{StaticResource OptSectionTitle}">
+                                                    <Style.Triggers>
+                                                        <!-- Nothing here for the other profiles -->
+                                                        <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=GameOptionsNoManage}" Value="True">
+                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
                                         <ItemsControl ItemsSource="{PluginSettings Plugin=AnikiHelper, Path=GameOptionsManage}"
                                                       ItemTemplate="{StaticResource OptRowTemplate}"
                                                       Focusable="False"/>
@@ -354,9 +501,26 @@
                                         <RowDefinition Height="Auto"/>
                                         <RowDefinition Height="*"/>
                                     </Grid.RowDefinitions>
-                                    <TextBlock Text="{PluginSettings Plugin=AnikiHelper, Path=GameOptionsSubPath}"
-                                               Style="{StaticResource OptSectionTitle}"
-                                               TextTrimming="CharacterEllipsis"/>
+                                    <StackPanel>
+                                        <TextBlock Text="{PluginSettings Plugin=AnikiHelper, Path=GameOptionsSubPath}"
+                                                   Style="{StaticResource OptSectionTitle}"
+                                                   TextTrimming="CharacterEllipsis"/>
+                                        <!-- What the list is for -->
+                                        <TextBlock Text="{PluginSettings Plugin=AnikiHelper, Path=GameOptionsSubInfo}"
+                                                   FontSize="16" LineHeight="24" Margin="4,-4,0,14" TextWrapping="Wrap"
+                                                   Foreground="{DynamicResource TextDetailBrush}">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=GameOptionsHasSubInfo}" Value="True">
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </StackPanel>
                                     <!-- Virtualized: a field can list thousands of values -->
                                     <ItemsControl x:Name="GameOptionsSubList"
                                                   Grid.Row="1"
@@ -367,6 +531,15 @@
                                                   VirtualizingPanel.VirtualizationMode="Standard"
                                                   VirtualizingPanel.ScrollUnit="Pixel"
                                                   ScrollViewer.CanContentScroll="True">
+                                        <ItemsControl.Style>
+                                            <Style TargetType="ItemsControl">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=GameOptionsInPictures}" Value="True">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </ItemsControl.Style>
                                         <ItemsControl.ItemsPanel>
                                             <ItemsPanelTemplate>
                                                 <VirtualizingStackPanel/>
@@ -380,6 +553,32 @@
                                                               CanContentScroll="True"
                                                               Focusable="False"
                                                               Padding="2,0,14,0">
+                                                    <ItemsPresenter/>
+                                                </ScrollViewer>
+                                            </ControlTemplate>
+                                        </ItemsControl.Template>
+                                    </ItemsControl>
+                                    <!-- Download metadata: pictures to choose from -->
+                                    <ItemsControl x:Name="GameOptionsPictureList" Grid.Row="1" ItemsSource="{PluginSettings Plugin=AnikiHelper, Path=GameOptionsSubItems}" Focusable="False" ItemTemplate="{StaticResource OptTileTemplate}">
+                                        <ItemsControl.Style>
+                                            <Style TargetType="ItemsControl">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=GameOptionsInPictures}" Value="True">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </ItemsControl.Style>
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <WrapPanel/>
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.Template>
+                                            <ControlTemplate TargetType="ItemsControl">
+                                                <ScrollViewer x:Name="GameOptionsPictureScroll" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled"
+                                                              Focusable="False" Padding="2,0,0,0">
                                                     <ItemsPresenter/>
                                                 </ScrollViewer>
                                             </ControlTemplate>
@@ -410,6 +609,25 @@
                                       Focusable="False"
                                       IsTabStop="False"
                                       IsHitTestVisible="False"/>
+                            <!-- Steam page only -->
+                            <Grid>
+                                <Grid.Style>
+                                    <Style TargetType="Grid">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=GameOptionsCanSearch}" Value="True">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Grid.Style>
+                                <ButtonEx Style="{DynamicResource ButtonBottomMenuDark}"
+                                          Tag="Y"
+                                          Content="{DynamicResource GameImages_EditSearch}"
+                                          Command="{PluginSettings Plugin=AnikiHelper, Path=GameOptionsSearchCommand}"
+                                          Focusable="False"
+                                          IsTabStop="False"/>
+                            </Grid>
                             <ButtonEx Style="{DynamicResource ButtonBottomMenuDark}"
                                       Tag="B"
                                       Content="{DynamicResource LOCBackLabel}"

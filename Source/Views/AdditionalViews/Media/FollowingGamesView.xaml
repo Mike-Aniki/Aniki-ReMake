@@ -1,0 +1,528 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="clr-namespace:AnikiHelper.Services.UI;assembly=AnikiHelper">
+
+    <!-- Games to follow: covers, opened with X in Explore > Following and from the settings -->
+    <Style x:Key="FollowingGamesWindowStyle" TargetType="ContentControl">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <Grid x:Name="FollowingGamesRoot" Background="{DynamicResource SecondaryViewBackground}"
+                          KeyboardNavigation.DirectionalNavigation="Contained" KeyboardNavigation.TabNavigation="Contained"
+                          UseLayoutRounding="True" SnapsToDevicePixels="True"
+                          TextElement.FontFamily="{DynamicResource FontMain}" TextElement.Foreground="{DynamicResource TextBrush}">
+                        <Grid.Resources>
+                            <Style x:Key="FollowingGameTileStyle" TargetType="ButtonEx">
+                                <Setter Property="Tag" Value="GalleryTile"/>
+                                <Setter Property="Focusable" Value="True"/>
+                                <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                                <Setter Property="Width" Value="180"/>
+                                <Setter Property="Margin" Value="15,12,15,14"/>
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ButtonEx">
+                                            <StackPanel Background="Transparent">
+                                                <Grid x:Name="Picture" Height="270" RenderTransformOrigin="0.5,0.5">
+                                                    <Grid.RenderTransform>
+                                                        <ScaleTransform ScaleX="1" ScaleY="1"/>
+                                                    </Grid.RenderTransform>
+                                                    <Border CornerRadius="{DynamicResource AnikiCornerRow}" Background="{DynamicResource AnikiLoadingCardBrush}"
+                                                            BorderBrush="{DynamicResource AnikiLoadingCardLine}" BorderThickness="1.5"/>
+                                                    <!-- Name behind the cover, for games without one -->
+                                                    <TextBlock Text="{Binding Name}" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap" TextAlignment="Center"
+                                                               Margin="14" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextBrush}"/>
+                                                    <Grid Width="180" Height="270">
+                                                        <Grid.Clip>
+                                                            <RectangleGeometry Rect="0,0,180,270" RadiusX="15" RadiusY="15"/>
+                                                        </Grid.Clip>
+                                                        <ui:AnikiImage ImagePath="{Binding CoverPath}" DecodeWidth="290" Stretch="UniformToFill"
+                                                                       HorizontalAlignment="Center" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                    </Grid>
+                                                    <!-- Followed -->
+                                                    <Border Width="34" Height="34" CornerRadius="17" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,9,9,0"
+                                                            Background="{DynamicResource TextHighlightBrush}" BorderBrush="{DynamicResource GameImageSourceTabActiveForeground}" BorderThickness="1">
+                                                        <Border.Style>
+                                                        <Style TargetType="Border">
+                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsFollowed}" Value="True">
+                                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                        </Border.Style>
+                                                        <TextBlock Text="&#xE73E;" FontFamily="Segoe MDL2 Assets" FontSize="17" Foreground="{DynamicResource GameImageSourceTabActiveForeground}"
+                                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                    </Border>
+                                                    <Border x:Name="Ring" Tag="1.05"
+                                                            CornerRadius="{DynamicResource AnikiCornerRow}"
+                                                            BorderThickness="3"
+                                                            BorderBrush="{DynamicResource FocusGameBorderBrush}"
+                                                            Visibility="Collapsed"/>
+                                                </Grid>
+                                                <TextBlock x:Name="Hint" Text="{Binding Name}" FontSize="17" FontWeight="SemiBold" Opacity="0.72"
+                                                           Foreground="{DynamicResource TextBrush}" TextTrimming="CharacterEllipsis" Margin="2,12,0,0"/>
+                                                <TextBlock Text="{Binding Reason}" FontSize="15" Height="20" Foreground="{DynamicResource TextDetailBrush}"
+                                                           TextTrimming="CharacterEllipsis" Margin="2,2,0,0"/>
+                                            </StackPanel>
+<ControlTemplate.Triggers>
+                                        <Trigger Property="IsKeyboardFocused" Value="True">
+                                            <Setter TargetName="Ring" Property="Visibility" Value="Visible"/>
+                                            <Setter TargetName="Hint" Property="Opacity" Value="1"/>
+                                        </Trigger>
+                                        <MultiDataTrigger>
+                                            <MultiDataTrigger.Conditions>
+                                                <Condition Binding="{Binding IsKeyboardFocused, RelativeSource={RelativeSource Self}}" Value="True"/>
+                                                <Condition Binding="{PluginSettings Plugin=AnikiHelper, Path=Options[FocusOutlineSlideEnabled], FallbackValue=True}" Value="False"/>
+                                                <Condition Binding="{PluginSettings Plugin=AnikiHelper, Path=FocusEffectsPaused, FallbackValue=False}" Value="False"/>
+                                            </MultiDataTrigger.Conditions>
+                                            <MultiDataTrigger.EnterActions>
+                                                <BeginStoryboard>
+                                                    <Storyboard>
+                                                        <DoubleAnimation Storyboard.TargetName="Picture"
+                                                                         Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                                                                         To="1.05"
+                                                                         Duration="0:0:0.22">
+                                                            <DoubleAnimation.EasingFunction>
+                                                                <CubicEase EasingMode="EaseOut"/>
+                                                            </DoubleAnimation.EasingFunction>
+                                                        </DoubleAnimation>
+                                                        <DoubleAnimation Storyboard.TargetName="Picture"
+                                                                         Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                                                         To="1.05"
+                                                                         Duration="0:0:0.22">
+                                                            <DoubleAnimation.EasingFunction>
+                                                                <CubicEase EasingMode="EaseOut"/>
+                                                            </DoubleAnimation.EasingFunction>
+                                                        </DoubleAnimation>
+                                                    </Storyboard>
+                                                </BeginStoryboard>
+                                            </MultiDataTrigger.EnterActions>
+                                            <MultiDataTrigger.ExitActions>
+                                                <BeginStoryboard>
+                                                    <Storyboard>
+                                                        <DoubleAnimation Storyboard.TargetName="Picture"
+                                                                         Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                                                                         To="1"
+                                                                         Duration="0:0:0.18">
+                                                            <DoubleAnimation.EasingFunction>
+                                                                <CubicEase EasingMode="EaseOut"/>
+                                                            </DoubleAnimation.EasingFunction>
+                                                        </DoubleAnimation>
+                                                        <DoubleAnimation Storyboard.TargetName="Picture"
+                                                                         Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                                                         To="1"
+                                                                         Duration="0:0:0.18">
+                                                            <DoubleAnimation.EasingFunction>
+                                                                <CubicEase EasingMode="EaseOut"/>
+                                                            </DoubleAnimation.EasingFunction>
+                                                        </DoubleAnimation>
+                                                    </Storyboard>
+                                                </BeginStoryboard>
+                                            </MultiDataTrigger.ExitActions>
+                                        </MultiDataTrigger>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Ring" Property="Visibility" Value="Visible"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                            <!-- A row of covers: the buttons inside take the focus -->
+                            <Style x:Key="FollowingGameRowStyle" TargetType="ListBoxItem">
+                                <Setter Property="Focusable" Value="False"/>
+                                <Setter Property="IsTabStop" Value="False"/>
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ListBoxItem">
+                                            <ContentPresenter/>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                            <!-- Option rows, drawn like the settings -->
+                            <Style x:Key="FollowingOptionRowStyle" TargetType="ButtonEx" BasedOn="{StaticResource AnikiSideListRowStyle}">
+                                <Setter Property="Height" Value="70"/>
+                                <Setter Property="MinHeight" Value="70"/>
+                                <Setter Property="Margin" Value="0,0,0,10"/>
+                                <Setter Property="FontSize" Value="22"/>
+                            </Style>
+                            <Style x:Key="FollowingOptionHeading" TargetType="TextBlock">
+                                <Setter Property="FontSize" Value="24"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                                <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+                            </Style>
+                            <Style x:Key="FollowingOptionDetail" TargetType="TextBlock">
+                                <Setter Property="FontSize" Value="18"/>
+                                <Setter Property="TextWrapping" Value="Wrap"/>
+                                <Setter Property="Foreground" Value="{DynamicResource TextDetailBrush}"/>
+                                <Setter Property="Margin" Value="0,6,0,16"/>
+                            </Style>
+                        </Grid.Resources>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="136"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="72"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- Same image as the notification center (given by AnikiHelper) -->
+                        <Border Grid.RowSpan="3" Opacity="0.14" IsHitTestVisible="False" Background="{PluginSettings Plugin=AnikiHelper, Path=FollowingGamesBackground}">
+                            <Border.OpacityMask>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                    <GradientStop Color="#00FFFFFF" Offset="0"/>
+                                    <GradientStop Color="#FFFFFFFF" Offset="0.1"/>
+                                    <GradientStop Color="#FFFFFFFF" Offset="0.9"/>
+                                    <GradientStop Color="#00FFFFFF" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.OpacityMask>
+                        </Border>
+
+                        <!-- Title on a rule across the page, like the notification center -->
+                        <Grid VerticalAlignment="Bottom" Margin="106,0,110,20">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{DynamicResource Discover_FollowingManage}" FontSize="58" FontWeight="Light" Foreground="{DynamicResource TextBrush}"/>
+                            <TextBlock Grid.Column="1" Text="{PluginSettings Plugin=AnikiHelper, Path=FollowingGamesSearchText}" FontSize="26" Margin="28,0,28,11"
+                                       Foreground="{DynamicResource TextDetailBrush}" VerticalAlignment="Bottom" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Grid.Column="2" Text="{PluginSettings Plugin=AnikiHelper, Path=FollowingGamesCountText}" FontSize="20" VerticalAlignment="Bottom" Margin="0,0,0,13"
+                                       Foreground="{DynamicResource TextHighlightBrush}"/>
+                        </Grid>
+                        <Border Height="2" VerticalAlignment="Bottom" Background="{DynamicResource AnikiSettingsFlatRowLine}"/>
+
+                        <Grid x:Name="FollowingGamesPageBody" Grid.Row="1" Margin="140,0,95,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="360"/>
+                                <ColumnDefinition Width="65"/>
+                                <ColumnDefinition Width="1260"/>
+                            </Grid.ColumnDefinitions>
+                            <!-- The covers come first, so the page opens on them -->
+                            <ListBox x:Name="FollowingGamesList" Grid.Column="2" Margin="0,12,0,0"
+                                     ItemsSource="{PluginSettings Plugin=AnikiHelper, Path=FollowingGamesRows}"
+                                     ItemContainerStyle="{StaticResource FollowingGameRowStyle}"
+                                     Background="Transparent" BorderThickness="0" Padding="0" HorizontalAlignment="Left" Width="1260"
+                                     Focusable="False" FocusVisualStyle="{x:Null}"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Hidden"
+                                     ScrollViewer.CanContentScroll="True"
+                                     VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" VirtualizingPanel.ScrollUnit="Pixel"
+                                     VirtualizingPanel.CacheLengthUnit="Item" VirtualizingPanel.CacheLength="2">
+                                <ListBox.Template>
+                                    <ControlTemplate TargetType="ListBox">
+                                        <ScrollViewer Focusable="False" Uid="AnikiArrowsPass" Padding="0">
+                                            <ItemsPresenter/>
+                                        </ScrollViewer>
+                                    </ControlTemplate>
+                                </ListBox.Template>
+                                <ListBox.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <VirtualizingStackPanel/>
+                                    </ItemsPanelTemplate>
+                                </ListBox.ItemsPanel>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <!-- Marked on the row, inside the scroll area: the glide starts before the instant jump of WPF -->
+                                        <ItemsControl Uid="AnikiSmoothScroll" ItemsSource="{Binding Items}" Focusable="False">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <StackPanel Orientation="Horizontal"/>
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <ButtonEx Style="{StaticResource FollowingGameTileStyle}"
+                                                              Command="{PluginSettings Plugin=AnikiHelper, Path=ToggleFollowingGameCommand}" CommandParameter="{Binding}"/>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                            <TextBlock Grid.Column="2" Text="{PluginSettings Plugin=AnikiHelper, Path=FollowingGamesEmptyText}" FontSize="24" Foreground="{DynamicResource TextDetailBrush}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
+                                <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=FollowingGamesIsEmpty}" Value="True">
+                                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                            <!-- Menu: one row per section, with its count -->
+                            <StackPanel VerticalAlignment="Top" Margin="0,24,0,0">
+                                <ButtonEx x:Name="FollowingGamesMenu_followed" Command="{PluginSettings Plugin=AnikiHelper, Path=FollowingGamesTabCommand}" CommandParameter="followed">
+                                    <ButtonEx.Style>
+                                        <Style TargetType="ButtonEx" BasedOn="{StaticResource AnikiSideMenuRowStyle}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=FollowingGamesTab}" Value="followed">
+                                                    <Setter Property="Foreground" Value="{DynamicResource TextHighlightBrush}"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </ButtonEx.Style>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="52"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="&#xEA8F;" FontFamily="{DynamicResource FontIcons}" FontSize="24" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="1" Text="{DynamicResource FollowingGames_TabFollowed}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Grid.Column="2" Text="{PluginSettings Plugin=AnikiHelper, Path=FollowingGamesFollowedCount}" FontSize="18" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                                    </Grid>
+                                </ButtonEx>
+                                <ButtonEx x:Name="FollowingGamesMenu_all" Command="{PluginSettings Plugin=AnikiHelper, Path=FollowingGamesTabCommand}" CommandParameter="all">
+                                    <ButtonEx.Style>
+                                        <Style TargetType="ButtonEx" BasedOn="{StaticResource AnikiSideMenuRowStyle}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=FollowingGamesTab}" Value="all">
+                                                    <Setter Property="Foreground" Value="{DynamicResource TextHighlightBrush}"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </ButtonEx.Style>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="52"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="&#xE8FD;" FontFamily="{DynamicResource FontIcons}" FontSize="24" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="1" Text="{DynamicResource FollowingGames_TabAll}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Grid.Column="2" Text="{PluginSettings Plugin=AnikiHelper, Path=FollowingGamesTotalCount}" FontSize="18" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                                    </Grid>
+                                </ButtonEx>
+                                <Border Height="2" Margin="16,12,16,16" Background="{DynamicResource AnikiSettingsFlatRowLine}"/>
+                                <ButtonEx x:Name="FollowingGamesMenu_removed" Command="{PluginSettings Plugin=AnikiHelper, Path=FollowingGamesTabCommand}" CommandParameter="removed">
+                                    <ButtonEx.Style>
+                                        <Style TargetType="ButtonEx" BasedOn="{StaticResource AnikiSideMenuRowStyle}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=FollowingGamesTab}" Value="removed">
+                                                    <Setter Property="Foreground" Value="{DynamicResource TextHighlightBrush}"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </ButtonEx.Style>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="52"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="&#xE7ED;" FontFamily="{DynamicResource FontIcons}" FontSize="24" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="1" Text="{DynamicResource Discover_FollowingExcludedTitle}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Grid.Column="2" Text="{PluginSettings Plugin=AnikiHelper, Path=FollowingGamesRemovedCount}" FontSize="18" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                                    </Grid>
+                                </ButtonEx>
+                                <ButtonEx x:Name="FollowingGamesMenu_options" Command="{PluginSettings Plugin=AnikiHelper, Path=FollowingGamesTabCommand}" CommandParameter="options">
+                                    <ButtonEx.Style>
+                                        <Style TargetType="ButtonEx" BasedOn="{StaticResource AnikiSideMenuRowStyle}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=FollowingGamesTab}" Value="options">
+                                                    <Setter Property="Foreground" Value="{DynamicResource TextHighlightBrush}"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </ButtonEx.Style>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="52"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="&#xE713;" FontFamily="{DynamicResource FontIcons}" FontSize="24" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="1" Text="{DynamicResource LOCOptions}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                    </Grid>
+                                </ButtonEx>
+                            </StackPanel>
+
+                            <!-- Options: the same settings as in Settings > Steam -->
+                            <StackPanel Grid.Column="2" Width="1000" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,30,0,0">
+                                <StackPanel.Style>
+                                    <Style TargetType="StackPanel">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=FollowingGamesTab}" Value="options">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </StackPanel.Style>
+                                <TextBlock Style="{StaticResource FollowingOptionHeading}" Text="{DynamicResource Discover_FollowingSourcesTitle}"/>
+                                <TextBlock Style="{StaticResource FollowingOptionDetail}" Text="{DynamicResource Discover_FollowingSourcesDesc}"/>
+                                <ButtonEx x:Name="FollowingGamesOption_0" Style="{StaticResource FollowingOptionRowStyle}"
+                                          Command="{PluginSettings Plugin=AnikiHelper, Path=FollowingGamesOptionCommand}" CommandParameter="recent">
+                                    <Grid Margin="22,0">
+                                        <TextBlock Text="{DynamicResource Discover_FollowingSourceRecent}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,70,0"/>
+                                        <Border Width="48" Height="26" CornerRadius="13" BorderThickness="2" BorderBrush="{DynamicResource TextDetailAltBrush}"
+                                                HorizontalAlignment="Right" VerticalAlignment="Center">
+                                            <Ellipse Width="16" Height="16" Margin="3">
+                                                <Ellipse.Style>
+                                                    <Style TargetType="Ellipse">
+                                                        <Setter Property="HorizontalAlignment" Value="Left"/>
+                                                        <Setter Property="Fill" Value="{DynamicResource TextDetailAltBrush}"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=DiscoverFollowRecentEnabled}" Value="True">
+                                                                <Setter Property="HorizontalAlignment" Value="Right"/>
+                                                                <Setter Property="Fill" Value="{DynamicResource TextHighlightBrush}"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Ellipse.Style>
+                                            </Ellipse>
+                                        </Border>
+                                    </Grid>
+                                </ButtonEx>
+                                <ButtonEx x:Name="FollowingGamesOption_1" Style="{StaticResource FollowingOptionRowStyle}"
+                                          Command="{PluginSettings Plugin=AnikiHelper, Path=FollowingGamesOptionCommand}" CommandParameter="favorites">
+                                    <Grid Margin="22,0">
+                                        <TextBlock Text="{DynamicResource Discover_FollowingSourceFavorites}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,70,0"/>
+                                        <Border Width="48" Height="26" CornerRadius="13" BorderThickness="2" BorderBrush="{DynamicResource TextDetailAltBrush}"
+                                                HorizontalAlignment="Right" VerticalAlignment="Center">
+                                            <Ellipse Width="16" Height="16" Margin="3">
+                                                <Ellipse.Style>
+                                                    <Style TargetType="Ellipse">
+                                                        <Setter Property="HorizontalAlignment" Value="Left"/>
+                                                        <Setter Property="Fill" Value="{DynamicResource TextDetailAltBrush}"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=DiscoverFollowFavoritesEnabled}" Value="True">
+                                                                <Setter Property="HorizontalAlignment" Value="Right"/>
+                                                                <Setter Property="Fill" Value="{DynamicResource TextHighlightBrush}"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Ellipse.Style>
+                                            </Ellipse>
+                                        </Border>
+                                    </Grid>
+                                </ButtonEx>
+                                <ButtonEx x:Name="FollowingGamesOption_2" Style="{StaticResource FollowingOptionRowStyle}"
+                                          Command="{PluginSettings Plugin=AnikiHelper, Path=FollowingGamesOptionCommand}" CommandParameter="updated">
+                                    <Grid Margin="22,0">
+                                        <TextBlock Text="{DynamicResource Discover_FollowingSourceUpdated}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,70,0"/>
+                                        <Border Width="48" Height="26" CornerRadius="13" BorderThickness="2" BorderBrush="{DynamicResource TextDetailAltBrush}"
+                                                HorizontalAlignment="Right" VerticalAlignment="Center">
+                                            <Ellipse Width="16" Height="16" Margin="3">
+                                                <Ellipse.Style>
+                                                    <Style TargetType="Ellipse">
+                                                        <Setter Property="HorizontalAlignment" Value="Left"/>
+                                                        <Setter Property="Fill" Value="{DynamicResource TextDetailAltBrush}"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=DiscoverFollowUpdatedEnabled}" Value="True">
+                                                                <Setter Property="HorizontalAlignment" Value="Right"/>
+                                                                <Setter Property="Fill" Value="{DynamicResource TextHighlightBrush}"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Ellipse.Style>
+                                            </Ellipse>
+                                        </Border>
+                                    </Grid>
+                                </ButtonEx>
+                                <TextBlock Style="{StaticResource FollowingOptionHeading}" Text="{DynamicResource Discover_FollowingDisplayTitle}" Margin="0,24,0,16"/>
+                                <ButtonEx x:Name="FollowingGamesOption_3" Style="{StaticResource FollowingOptionRowStyle}"
+                                          Command="{PluginSettings Plugin=AnikiHelper, Path=FollowingGamesOptionCommand}" CommandParameter="days">
+                                    <DockPanel Margin="22,0">
+                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <TextBlock Text="30" Margin="26,0,0,0">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="{DynamicResource TextDetailBrush}"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=DiscoverFollowingDays}" Value="30">
+                                                                <Setter Property="Foreground" Value="{DynamicResource TextHighlightBrush}"/>
+                                                                <Setter Property="FontWeight" Value="Bold"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                            <TextBlock Text="45" Margin="26,0,0,0">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="{DynamicResource TextDetailBrush}"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=DiscoverFollowingDays}" Value="45">
+                                                                <Setter Property="Foreground" Value="{DynamicResource TextHighlightBrush}"/>
+                                                                <Setter Property="FontWeight" Value="Bold"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                            <TextBlock Text="60" Margin="26,0,0,0">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="{DynamicResource TextDetailBrush}"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=DiscoverFollowingDays}" Value="60">
+                                                                <Setter Property="Foreground" Value="{DynamicResource TextHighlightBrush}"/>
+                                                                <Setter Property="FontWeight" Value="Bold"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </StackPanel>
+                                        <TextBlock Text="{DynamicResource Discover_FollowingPeriod}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                    </DockPanel>
+                                </ButtonEx>
+                                <ButtonEx x:Name="FollowingGamesOption_4" Style="{StaticResource FollowingOptionRowStyle}"
+                                          Command="{PluginSettings Plugin=AnikiHelper, Path=FollowingGamesOptionCommand}" CommandParameter="posts">
+                                    <DockPanel Margin="22,0">
+                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <TextBlock Text="2" Margin="26,0,0,0">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="{DynamicResource TextDetailBrush}"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=DiscoverFollowingPostsPerGame}" Value="2">
+                                                                <Setter Property="Foreground" Value="{DynamicResource TextHighlightBrush}"/>
+                                                                <Setter Property="FontWeight" Value="Bold"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                            <TextBlock Text="4" Margin="26,0,0,0">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="{DynamicResource TextDetailBrush}"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{PluginSettings Plugin=AnikiHelper, Path=DiscoverFollowingPostsPerGame}" Value="4">
+                                                                <Setter Property="Foreground" Value="{DynamicResource TextHighlightBrush}"/>
+                                                                <Setter Property="FontWeight" Value="Bold"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </StackPanel>
+                                        <TextBlock Text="{DynamicResource Discover_FollowingPostsPerGameLabel}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                    </DockPanel>
+                                </ButtonEx>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Input hints -->
+                        <Border Grid.Row="2" Background="{DynamicResource TopBar}" Opacity="{DynamicResource OpacityBar}"
+                                BorderBrush="{DynamicResource SeparatorTopBarBrush}" BorderThickness="0,1,0,0"/>
+                        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,30,0" Effect="{DynamicResource SoftTextShadow}">
+                            <ButtonEx Tag="Y" Content="{DynamicResource LOCSearchLabel}" Style="{DynamicResource ButtonBottomMenuDark}" Focusable="False" IsTabStop="False"
+                                      Command="{PluginSettings Plugin=AnikiHelper, Path=FollowingGamesSearchCommand}" Cursor="Hand"/>
+                            <ButtonEx Style="{DynamicResource ButtonBottomMenuShouldersDark}" Content="{DynamicResource LOCSwitchSection}" Focusable="False" IsTabStop="False" IsHitTestVisible="False"/>
+                            <ButtonEx Tag="A" Style="{DynamicResource ButtonBottomMenuDark}" Content="{PluginSettings Plugin=AnikiHelper, Path=FollowingGamesActionText}" Focusable="False" IsTabStop="False" IsHitTestVisible="False"/>
+                            <ButtonEx Style="{DynamicResource ButtonBottomMenuDark}" Tag="B" Content="{DynamicResource LOCBackLabel}" Focusable="False" IsTabStop="False"
+                                      Command="{PluginSettings Plugin=AnikiHelper, Path=ThemeBackCommand}" Cursor="Hand"/>
+                        </StackPanel>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>
